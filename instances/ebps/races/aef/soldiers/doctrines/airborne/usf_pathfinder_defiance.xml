@@ -419,7 +419,7 @@
 								<float name="z" value="0" />
 							</group>
 							<enum name="type" value="default" />
-							<instance_reference name="weapon" value="weapon\aef\small_arms\machine_gun\sub_machine_gun\m3_grease_gun_re_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+							<instance_reference name="weapon" value="weapon\aef\small_arms\machine_gun\sub_machine_gun\m3_grease_gun_pathfinder_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 						</group>
 					</list>
 					<bool name="receives_attack_commands" value="False" />
@@ -740,7 +740,7 @@
 		<template_reference name="exts" value="ebpextensions\camouflage_ext">
 			<float name="attack_priority" value="5" />
 			<enum name="camouflage_type" value="tp_global" />
-			<bool name="chain_revealer" value="False" />
+			<bool name="chain_revealer" value="True" />
 			<float name="detection_radius" value="1" />
 			<bool name="must_be_fully_constructed" value="False" />
 			<bool name="permanently_activated" value="False" />
@@ -799,6 +799,15 @@
 													<enum name="usage_type" value="multiplication" />
 													<float name="value" value="1.5" />
 													<instance_reference name="tooltip" value="modifier_tooltip\accuracy_weapon_modifier" />
+												</template_reference>
+												<template_reference name="modifier" value="modifiers\cooldown_weapon_modifier">
+													<enum name="application_type" value="apply_to_weapon" />
+													<bool name="exclusive" value="False" />
+													<string name="modifier_id" value="" />
+													<string name="target_type_name" value="hardpoint_01" />
+													<enum name="usage_type" value="multiplication" />
+													<float name="value" value="0.8" />
+													<instance_reference name="tooltip" value="modifier_tooltip\cooldown_weapon_modifier" />
 												</template_reference>
 											</list>
 											<uniqueid name="id" value="1073796116" />

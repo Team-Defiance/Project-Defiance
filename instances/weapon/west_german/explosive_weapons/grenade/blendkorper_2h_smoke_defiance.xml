@@ -35,9 +35,9 @@
 		</group>
 		<group name="area_effect">
 			<group name="accuracy">
-				<float name="far" value="15" />
-				<float name="near" value="15" />
-				<float name="mid" value="15" />
+				<float name="far" value="6" />
+				<float name="near" value="10" />
+				<float name="mid" value="8" />
 			</group>
 			<group name="area_info">
 				<float name="angle_left" value="0" />
@@ -48,16 +48,16 @@
 			<group name="damage">
 				<float name="far" value="0.5" />
 				<float name="near" value="1" />
-				<float name="mid" value="0.75" />
+				<float name="mid" value="0.6" />
 			</group>
 			<group name="damage_friendly">
 				<float name="far" value="0.25" />
 				<float name="near" value="0.5" />
-				<float name="mid" value="0.375" />
+				<float name="mid" value="0.3" />
 			</group>
 			<group name="distance">
 				<float name="far" value="3" />
-				<float name="near" value="0.5" />
+				<float name="near" value="1" />
 				<float name="mid" value="2" />
 			</group>
 			<bool name="has_friendly_fire" value="True" />
@@ -80,10 +80,10 @@
 			</template_reference>
 			<group name="building_damage">
 				<float name="near" value="1" />
-				<float name="mid" value="0.375" />
+				<float name="mid" value="0.3" />
 				<float name="far" value="0.005" />
 			</group>
-			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_no_change" />
+			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_grenade_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<enum name="aoe_origin_and_direction" value="hit_position_and_direction" />
 			<int name="damage_max_members_per_squad" value="-1" />
 		</group>
@@ -321,8 +321,8 @@
 			</template_reference>
 		</group>
 		<group name="deflection">
-			<float name="deflection_damage_multiplier" value="0.5" />
-			<bool name="has_deflection_damage" value="False" />
+			<float name="deflection_damage_multiplier" value="0.25" />
+			<bool name="has_deflection_damage" value="True" />
 			<list name="on_deflected_actions">
 			</list>
 		</group>
@@ -401,7 +401,7 @@
 		</group>
 		<group name="projectile">
 			<bool name="delete_previous_on_hit" value="False" />
-			<instance_reference name="projectile" value="ebps\projectile\smoke_blendkorper_2h_grenade_mp" />
+			<instance_reference name="projectile" value="ebps\projectile\smoke_blendkorper_2h_grenade_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 		</group>
 		<group name="range">
 			<float name="max" value="15" />

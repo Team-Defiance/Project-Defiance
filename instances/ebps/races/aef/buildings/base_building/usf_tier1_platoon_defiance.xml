@@ -192,9 +192,9 @@
 			</group>
 			<instance_reference name="placement_valid" value="ui_rectangle\construction_placement_valid" />
 			<instance_reference name="placement_invalid" value="ui_rectangle\construction_placement_invalid" />
-			<instance_reference name="ui_range" value="" />
-			<float name="ui_range_radius" value="0" />
-			<instance_reference name="ui_setfacing" value="ui_setfacing\construction_base_building" />
+			<instance_reference name="ui_range" value="ui_reticule\construction_range_hq" />
+			<float name="ui_range_radius" value="30" />
+			<instance_reference name="ui_setfacing" value="" />
 			<bool name="query_weapon_for_range_ui" value="True" />
 			<bool name="squad_ignore_pathfinding" value="False" />
 			<bool name="must_not_be_in_command_territory" value="False" />
@@ -332,7 +332,7 @@
 			<bool name="animated_spawning" value="False" />
 			<float name="animated_spawning_seconds" value="0" />
 			<bool name="must_be_in_supply" value="True" />
-			<float name="reinforce_radius" value="20" />
+			<float name="reinforce_radius" value="30" />
 			<list name="spawn_items">
 				<group name="spawn_item">
 					<int name="ui_position" value="11" />
@@ -468,6 +468,45 @@
 						<locstring name="phrase" value="0" />
 					</template_reference>
 				</template_reference>
+				<template_reference name="action" value="action\requirement_action">
+					<bool name="check_self" value="False" />
+					<bool name="global_fire_and_forget_on_success" value="False" />
+					<bool name="instant_requirement_check" value="False" />
+					<bool name="kill_action_on_failed_requirements" value="False" />
+					<bool name="no_retrigger" value="False" />
+					<bool name="validate_all_sub_actions" value="True" />
+					<list name="requirement_table">
+						<template_reference name="required" value="requirements\required_player_upgrade">
+							<enum name="reason" value="usage" />
+							<locstring name="ui_name" value="0" />
+							<bool name="is_present" value="True" />
+							<float name="max_completed" value="100" />
+							<float name="min_completed" value="1" />
+							<instance_reference name="upgrade_name" value="upgrade\aef\research\tier_1\recon_support_authorization_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+						</template_reference>
+					</list>
+					<list name="action_table">
+						<template_reference name="action" value="action\add_aura">
+							<instance_reference name="aura" value="aura\aef\base_repair_aura_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+							<group name="area_info">
+								<float name="angle_left" value="0" />
+								<float name="angle_right" value="0" />
+								<enum name="area_type" value="circle" />
+								<float name="radius" value="50" />
+							</group>
+							<template_reference name="target_info" value="type_ability_target_type\all">
+							</template_reference>
+							<bool name="permanent" value="True" />
+							<uniqueid name="id" value="1073802202" />
+						</template_reference>
+					</list>
+					<uniqueid name="id" value="1073802201" />
+					<bool name="fire_and_forget_non_global" value="False" />
+					<template_reference name="ui_help_text" value="tables\help_text_phrase">
+						<int name="phrase_order" value="0" />
+						<locstring name="phrase" value="0" />
+					</template_reference>
+				</template_reference>
 			</list>
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\demolishable_ext">
@@ -477,7 +516,7 @@
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\ability_ext">
 			<list name="abilities">
-				<instance_reference name="ability" value="abilities\pm\american\commanders\airborne\perk_abilities\pm_airborne_dispatch_pathfinders" />
+				<instance_reference name="ability" value="abilities\aef\passive_ability\corrective_maintenance_ui_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			</list>
 		</template_reference>
 	</list>

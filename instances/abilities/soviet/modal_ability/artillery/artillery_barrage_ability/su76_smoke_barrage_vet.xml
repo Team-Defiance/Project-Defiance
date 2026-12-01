@@ -54,7 +54,7 @@
 			<float name="command" value="0" />
 			<float name="fuel" value="0" />
 			<float name="manpower" value="0" />
-			<float name="munition" value="15" />
+			<float name="munition" value="0" />
 			<float name="popcap" value="0" />
 		</group>
 		<string name="cursor_ghost_blueprint" value="" />
@@ -77,7 +77,7 @@
 		<bool name="is_default_action" value="False" />
 		<bool name="move_back" value="False" />
 		<float name="move_back_distance" value="10" />
-		<float name="range" value="90" />
+		<float name="range" value="100" />
 		<bool name="range_ignore" value="False" />
 		<float name="recharge_time" value="80" />
 		<bool name="refundable" value="True" />
@@ -104,7 +104,7 @@
 		<float name="toggled_recharge_time_on" value="0" />
 		<group name="ui_cursor">
 			<string name="cursor_bad" value="modal_ability_cancel" />
-			<string name="cursor_good" value="modal_attack" />
+			<string name="cursor_good" value="modal_ability" />
 			<string name="cursor_nonmodal_good" value="" />
 		</group>
 		<group name="ui_info">
@@ -173,6 +173,21 @@
 				<locstring name="ui_name" value="0" />
 				<float name="veterancy_rank" value="4" />
 			</template_reference>
+			<template_reference name="required" value="requirements\required_not">
+				<enum name="reason" value="usage" />
+				<locstring name="ui_name" value="1816" mod="84428889d71d41a48e2eff09c2425d54" />
+				<list name="requirement_table">
+					<template_reference name="required" value="requirements\required_slot_item">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<bool name="check_item_on_entity" value="True" />
+						<bool name="display_requirement" value="True" />
+						<float name="max_owned" value="10" />
+						<float name="min_owned" value="1" />
+						<instance_reference name="slot_item" value="slot_item\soviet\self_repair_dummy_slot_item" />
+					</template_reference>
+				</list>
+			</template_reference>
 		</list>
 		<enum name="ability_super" value="tp_none" />
 		<int name="ui_position" value="32" />
@@ -180,7 +195,7 @@
 		<bool name="facing_ignore_during_active" value="False" />
 		<instance_reference name="ui_range" value="ui_reticule\ability_range_artillery_barrage" />
 		<instance_reference name="ui_reticule" value="ui_reticule\ability_target_dispatch" />
-		<float name="ui_reticule_radius_min" value="5.5" />
+		<float name="ui_reticule_radius_min" value="5" />
 		<float name="ui_reticule_radius_max" value="9.5" />
 		<enum name="pending_ability_out_of_range_behaviour" value="chase" />
 		<enum name="ui_group" value="group_primary" />

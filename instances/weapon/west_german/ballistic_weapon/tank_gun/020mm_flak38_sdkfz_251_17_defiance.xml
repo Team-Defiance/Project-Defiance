@@ -35,9 +35,9 @@
 		</group>
 		<group name="area_effect">
 			<group name="accuracy">
-				<float name="far" value="1.5" />
-				<float name="near" value="6" />
-				<float name="mid" value="3" />
+				<float name="far" value="6" />
+				<float name="near" value="10" />
+				<float name="mid" value="8" />
 			</group>
 			<group name="area_info">
 				<float name="angle_left" value="0" />
@@ -83,7 +83,7 @@
 				<float name="mid" value="0.125" />
 				<float name="far" value="0.00075" />
 			</group>
-			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_no_change" />
+			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_he_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<enum name="aoe_origin_and_direction" value="hit_position_and_direction" />
 			<int name="damage_max_members_per_squad" value="-1" />
 		</group>
@@ -175,14 +175,14 @@
 				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_garrison_cover">
-				<float name="accuracy_multiplier" value="0.4" />
-				<float name="damage_multiplier" value="0.25" />
+				<float name="accuracy_multiplier" value="0.5" />
+				<float name="damage_multiplier" value="0.3" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="0" />
 			</group>
 			<group name="tp_garrison_halftrack">
 				<float name="accuracy_multiplier" value="0.5" />
-				<float name="damage_multiplier" value="0.5" />
+				<float name="damage_multiplier" value="0.3" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="0" />
 			</group>
@@ -202,7 +202,7 @@
 				<float name="accuracy_multiplier" value="1" />
 				<float name="damage_multiplier" value="1.1" />
 				<float name="penetration_multiplier" value="1" />
-				<float name="suppression_multiplier" value="1.25" />
+				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_open">
 				<float name="accuracy_multiplier" value="1.25" />
@@ -224,7 +224,7 @@
 			</group>
 			<group name="tp_water">
 				<float name="accuracy_multiplier" value="1" />
-				<float name="damage_multiplier" value="1" />
+				<float name="damage_multiplier" value="1.1" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="1" />
 			</group>
@@ -284,8 +284,8 @@
 			</template_reference>
 		</group>
 		<group name="deflection">
-			<float name="deflection_damage_multiplier" value="0" />
-			<bool name="has_deflection_damage" value="False" />
+			<float name="deflection_damage_multiplier" value="0.025" />
+			<bool name="has_deflection_damage" value="True" />
 			<list name="on_deflected_actions">
 				<template_reference name="action" value="action\requirement_action">
 					<bool name="check_self" value="False" />
@@ -402,16 +402,16 @@
 		<group name="reload">
 			<group name="duration">
 				<float name="max" value="3.9" />
-				<float name="min" value="3.6" />
+				<float name="min" value="3.7" />
 			</group>
 			<group name="duration_multiplier">
 				<float name="far" value="1" />
-				<float name="near" value="0.8" />
-				<float name="mid" value="0.9" />
+				<float name="near" value="1" />
+				<float name="mid" value="1" />
 			</group>
 			<group name="frequency">
-				<float name="max" value="11" />
-				<float name="min" value="11" />
+				<float name="max" value="9" />
+				<float name="min" value="9" />
 			</group>
 			<list name="on_reload_actions">
 			</list>
@@ -422,7 +422,7 @@
 			<float name="delay_bracket_change_chance" value="0.5" />
 			<float name="distance_bracket_count_air" value="2" />
 			<float name="distance_bracket_count_ground" value="5" />
-			<float name="distance_scatter_max" value="4.6" />
+			<float name="distance_scatter_max" value="5.4" />
 			<float name="distance_scatter_obj_hit_min" value="10" />
 			<float name="distance_scatter_offset" value="0" />
 			<float name="distance_scatter_ratio" value="0.2" />
@@ -462,7 +462,7 @@
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="0.5" />
 			</group>
-			<float name="amount" value="0.00075" />
+			<float name="amount" value="0.075" />
 		</group>
 		<group name="teardown">
 			<float name="duration" value="0" />
@@ -504,7 +504,7 @@
 					<float name="accuracy_multiplier" value="1.5" />
 					<float name="damage_multiplier" value="1" />
 					<float name="penetration_multiplier" value="1" />
-					<float name="suppression_multiplier" value="100" />
+					<float name="suppression_multiplier" value="1" />
 				</group>
 			</group>
 		</list>

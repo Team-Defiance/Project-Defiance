@@ -279,7 +279,7 @@
 					<list name="subactions">
 						<template_reference name="action" value="action\modify_resources">
 							<template_reference name="resource_to_modify" value="tables\resource_table">
-								<float name="action" value="425" />
+								<float name="action" value="250" />
 								<float name="command" value="0" />
 								<float name="fuel" value="0" />
 								<float name="manpower" value="0" />
@@ -306,9 +306,9 @@
 			</group>
 			<instance_reference name="placement_valid" value="ui_rectangle\construction_placement_valid" />
 			<instance_reference name="placement_invalid" value="ui_rectangle\construction_placement_invalid" />
-			<instance_reference name="ui_range" value="" />
-			<float name="ui_range_radius" value="0" />
-			<instance_reference name="ui_setfacing" value="ui_setfacing\construction_base_building" />
+			<instance_reference name="ui_range" value="ui_reticule\construction_range_hq" />
+			<float name="ui_range_radius" value="30" />
+			<instance_reference name="ui_setfacing" value="" />
 			<bool name="query_weapon_for_range_ui" value="False" />
 			<bool name="squad_ignore_pathfinding" value="False" />
 			<bool name="must_not_be_in_command_territory" value="False" />
@@ -438,36 +438,30 @@
 			<bool name="animated_spawning" value="False" />
 			<float name="animated_spawning_seconds" value="0" />
 			<bool name="must_be_in_supply" value="True" />
-			<float name="reinforce_radius" value="20" />
+			<float name="reinforce_radius" value="30" />
 			<list name="spawn_items">
 				<group name="spawn_item">
-					<int name="ui_position" value="-1" />
+					<int name="ui_position" value="11" />
+					<instance_reference name="entity" value="" />
+					<instance_reference name="squad" value="sbps\races\british\tier_1\assault_officer_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<bool name="spawn_at_map_entry_point" value="False" />
+				</group>
+				<group name="spawn_item">
+					<int name="ui_position" value="12" />
+					<instance_reference name="entity" value="" />
+					<instance_reference name="squad" value="sbps\races\british\tier_1\lovat_sharpshooter_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<bool name="spawn_at_map_entry_point" value="False" />
+				</group>
+				<group name="spawn_item">
+					<int name="ui_position" value="13" />
 					<instance_reference name="entity" value="" />
 					<instance_reference name="squad" value="sbps\races\british\tier_1\6_pounder_at_gun_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<bool name="spawn_at_map_entry_point" value="True" />
 				</group>
 				<group name="spawn_item">
-					<int name="ui_position" value="-1" />
-					<instance_reference name="entity" value="" />
-					<instance_reference name="squad" value="sbps\races\british\tier_1\assault_officer_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-					<bool name="spawn_at_map_entry_point" value="True" />
-				</group>
-				<group name="spawn_item">
-					<int name="ui_position" value="-1" />
+					<int name="ui_position" value="14" />
 					<instance_reference name="entity" value="" />
 					<instance_reference name="squad" value="sbps\races\british\tier_1\aec_armoured_car_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-					<bool name="spawn_at_map_entry_point" value="True" />
-				</group>
-				<group name="spawn_item">
-					<int name="ui_position" value="-1" />
-					<instance_reference name="entity" value="" />
-					<instance_reference name="squad" value="sbps\races\british\forward_assembly\ml_3_inch_mortar_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-					<bool name="spawn_at_map_entry_point" value="True" />
-				</group>
-				<group name="spawn_item">
-					<int name="ui_position" value="-1" />
-					<instance_reference name="entity" value="" />
-					<instance_reference name="squad" value="sbps\races\british\tier_1\lovat_sharpshooter_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<bool name="spawn_at_map_entry_point" value="True" />
 				</group>
 			</list>
@@ -481,7 +475,7 @@
 			<bool name="must_be_in_supply" value="False" />
 			<float name="number_of_standard_slots" value="-1" />
 			<list name="standard_upgrades">
-				<instance_reference name="upgrade" value="upgrade\british\research\tier_1\weapon_racks_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="upgrade" value="upgrade\british\research\tier_1\bolster_squads_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 				<instance_reference name="upgrade" value="upgrade\british\research\tier_1\platoon_aec_research" mod="84428889d71d41a48e2eff09c2425d54" />
 			</list>
 		</template_reference>
@@ -877,10 +871,6 @@
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\ability_ext">
 			<list name="abilities">
-				<instance_reference name="ability" value="abilities\british\core_dispatch\tier_1\assault_officer_standard_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="ability" value="abilities\british\core_dispatch\tier_1\lovat_sharpshooter_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="ability" value="abilities\british\core_dispatch\tier_1\aec_armoured_car_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="ability" value="abilities\british\core_dispatch\tier_1\6_pounder_at_gun_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 				<instance_reference name="ability" value="abilities\british\modal_ability\artillery\artillery_barrage_ability\25pdr_barrage_short" mod="84428889d71d41a48e2eff09c2425d54" />
 				<instance_reference name="ability" value="abilities\british\modal_ability\artillery\artillery_barrage_ability\25pdr_barrage_long" mod="84428889d71d41a48e2eff09c2425d54" />
 				<instance_reference name="ability" value="abilities\british\modal_ability\artillery\artillery_barrage_ability\qf_25lb_smoke_screen_base_mp" />

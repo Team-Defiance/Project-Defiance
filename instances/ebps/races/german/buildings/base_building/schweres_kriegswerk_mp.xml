@@ -191,6 +191,30 @@
 					<instance_reference name="upgrade" value="upgrade\german\research\german_equipment_dummy_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<uniqueid name="id" value="1073751918" />
 				</template_reference>
+				<template_reference name="action" value="action\player_target_action">
+					<bool name="allies" value="False" />
+					<bool name="enemies" value="False" />
+					<bool name="neutral" value="False" />
+					<bool name="self" value="True" />
+					<list name="subactions">
+						<template_reference name="action" value="action\modify_resources">
+							<template_reference name="resource_to_modify" value="tables\resource_table">
+								<float name="action" value="575" />
+								<float name="command" value="0" />
+								<float name="fuel" value="0" />
+								<float name="manpower" value="0" />
+								<float name="munition" value="0" />
+								<float name="soviet_progression" value="0" />
+								<float name="soviet_227" value="0" />
+								<float name="popcap" value="0" />
+							</template_reference>
+							<bool name="modify_per_second" value="False" />
+							<bool name="ignore_resource_cap" value="False" />
+							<uniqueid name="id" value="1073802030" />
+						</template_reference>
+					</list>
+					<uniqueid name="id" value="1073802031" />
+				</template_reference>
 			</list>
 			<list name="materials">
 			</list>
@@ -202,8 +226,8 @@
 			</group>
 			<instance_reference name="placement_valid" value="ui_rectangle\construction_placement_valid" />
 			<instance_reference name="placement_invalid" value="ui_rectangle\construction_placement_invalid" />
-			<instance_reference name="ui_range" value="" />
-			<float name="ui_range_radius" value="0" />
+			<instance_reference name="ui_range" value="ui_reticule\construction_range_hq" />
+			<float name="ui_range_radius" value="30" />
 			<instance_reference name="ui_setfacing" value="" />
 			<bool name="query_weapon_for_range_ui" value="True" />
 			<bool name="squad_ignore_pathfinding" value="False" />
@@ -266,7 +290,7 @@
 			<bool name="ap_loss_kicker" value="True" />
 			<bool name="cullsphere_selectable" value="False" />
 			<float name="decorator_offset" value="0" />
-			<string name="extra_text_deprecated" value="Orders in the Sturmpanzer IV, Panther &quot;Medium&quot; Tank, the Panzerwerfer 42 Rocket Launcher, and doctrinal units." />
+			<string name="extra_text_deprecated" value="Orders in the Sturmpanzer IV, Panther &quot;Medium&quot; Tank, Panzerwerfer 42 MRL, and doctrinal units." />
 			<bool name="ghost_enable" value="True" />
 			<bool name="has_speech_code" value="True" />
 			<locstring name="help_text" value="3272" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -514,7 +538,7 @@
 			<bool name="animated_spawning" value="False" />
 			<float name="animated_spawning_seconds" value="0" />
 			<bool name="must_be_in_supply" value="True" />
-			<float name="reinforce_radius" value="20" />
+			<float name="reinforce_radius" value="30" />
 			<list name="spawn_items">
 				<group name="spawn_item">
 					<int name="ui_position" value="12" />
@@ -525,7 +549,7 @@
 				<group name="spawn_item">
 					<int name="ui_position" value="13" />
 					<instance_reference name="entity" value="" />
-					<instance_reference name="squad" value="sbps\races\german\vehicles\panzerwerfer_squad\panzerwerfer_squad_mp" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="squad" value="sbps\races\german\vehicles\panzerwerfer_squad\panzerwerfer_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<bool name="spawn_at_map_entry_point" value="True" />
 				</group>
 				<group name="spawn_item">

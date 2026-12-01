@@ -54,7 +54,7 @@
 			<float name="action" value="0" />
 			<float name="command" value="0" />
 			<float name="fuel" value="30" />
-			<float name="manpower" value="400" />
+			<float name="manpower" value="390" />
 			<float name="munition" value="15" />
 			<float name="popcap" value="0" />
 		</group>
@@ -117,6 +117,12 @@
 				</list>
 				<uniqueid name="id" value="1073751949" />
 			</template_reference>
+			<template_reference name="action" value="action\upgrade_add">
+				<bool name="apply_to_entities_in_squad" value="False" />
+				<bool name="trigger_publish_event" value="False" />
+				<instance_reference name="upgrade" value="upgrade\page_1" mod="84428889d71d41a48e2eff09c2425d54" />
+				<uniqueid name="id" value="1073802984" />
+			</template_reference>
 		</list>
 		<list name="abilities">
 			<instance_reference name="ability" value="abilities\aef\modal_ability\dispatch_ability\aef_hq_engineer_call_in" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -135,20 +141,31 @@
 			<instance_reference name="ability" value="abilities\aef\commander\armor_company\05_m4_jumbo_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\armor_company\06_240mm_offmap_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\airborne_company_selection" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\01_m8_hmc_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\02_raid_tactics_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\03_pathfinders_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\04_paratroopers_paradrop_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\01_raid_tactics_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\02_pathfinders_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\03_paratroopers_paradrop_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\04_team_weapons_paradrop_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\05_p47_strafing_run" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\airborne_company\06_p47_rocket_attack" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\mechanized\assault_engineer_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\tact_support\tact_support_selection" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\tact_support\01_m36_jackson_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\tact_support\01_sherman_assault_kit_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\tact_support\02_breakthrough_equipment_usf" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\aef\commander\tact_support\03_riflemen_1919_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\tact_support\04_team_weapons_paradrop_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\tact_support\05_p47_recon_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\aef\commander\tact_support\06_man_the_defenses_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\tact_support\04_p47_recon_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\tact_support\05_man_the_defenses_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\tact_support\06_t34_calliope_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\m3_half_track_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\mechanized\sherman_105_dispatch_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\rifle_company_selection" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\01_advanced_infantry_equipment_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\02_support_corpsman" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\03_infantry_field_defenses_2_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\04_m16_mgmc_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\05_priest_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\aef\commander\rifle_company\06_time_on_target_artillery" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\global\pagination\page_1_selection" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\global\pagination\page_2_selection" mod="84428889d71d41a48e2eff09c2425d54" />
 		</list>
 		<group name="resource_max_cap">
 			<template_reference name="resource" value="tables\resource_table">
@@ -425,9 +442,9 @@
 					</group>
 				</list>
 				<list name="player_upgrades">
-					<instance_reference name="player_upgrade" value="upgrade\aef\research\lieutenant_dispatched_upgrade_mp" />
-					<instance_reference name="player_upgrade" value="upgrade\aef\research\captain_dispatched_upgrade_mp" />
-					<instance_reference name="player_upgrade" value="upgrade\aef\research\major_dispatched_upgrade_mp" />
+					<instance_reference name="player_upgrade" value="upgrade\aef\research\aef_tech_up\tier_1_platoon_unlock_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="player_upgrade" value="upgrade\aef\research\aef_tech_up\tier_2_company_unlock_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="player_upgrade" value="upgrade\aef\research\aef_tech_up\tier_3_battalion_unlock_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 				</list>
 			</group>
 		</list>

@@ -16,7 +16,7 @@
 					<list name="requirement_table">
 						<template_reference name="required" value="requirements\required_all_in_list">
 							<enum name="reason" value="usage" />
-							<locstring name="ui_name" value="0" />
+							<locstring name="ui_name" value="11043026" />
 							<list name="requirements">
 								<template_reference name="requirement" value="requirements\required_critical">
 									<enum name="reason" value="usage" />
@@ -112,6 +112,24 @@
 									<enum name="reason" value="usage" />
 									<locstring name="ui_name" value="0" />
 									<instance_reference name="critical_name" value="critical\vehicle_damage_engine_snare" />
+									<bool name="is_present" value="False" />
+								</template_reference>
+								<template_reference name="requirement" value="requirements\required_critical">
+									<enum name="reason" value="usage" />
+									<locstring name="ui_name" value="0" />
+									<instance_reference name="critical_name" value="critical\vehicle_engine_damage_light_snare_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+									<bool name="is_present" value="False" />
+								</template_reference>
+								<template_reference name="requirement" value="requirements\required_critical">
+									<enum name="reason" value="usage" />
+									<locstring name="ui_name" value="0" />
+									<instance_reference name="critical_name" value="critical\vehicle_damage_engine_snare_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+									<bool name="is_present" value="False" />
+								</template_reference>
+								<template_reference name="requirement" value="requirements\required_critical">
+									<enum name="reason" value="usage" />
+									<locstring name="ui_name" value="0" />
+									<instance_reference name="critical_name" value="critical\vehicle_engine_damage_light_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 									<bool name="is_present" value="False" />
 								</template_reference>
 							</list>
@@ -336,7 +354,7 @@
 									<string name="modifier_id" value="" />
 									<string name="target_type_name" value="hardpoint_01" />
 									<enum name="usage_type" value="multiplication" />
-									<float name="value" value="1.25" />
+									<float name="value" value="1.1" />
 									<instance_reference name="tooltip" value="modifier_tooltip\accuracy_weapon_modifier" />
 								</template_reference>
 								<template_reference name="modifier" value="modifiers\sight_radius_modifier">
@@ -454,7 +472,7 @@
 			</template_reference>
 			<template_reference name="required" value="requirements\required_all_in_list">
 				<enum name="reason" value="usage" />
-				<locstring name="ui_name" value="0" />
+				<locstring name="ui_name" value="11043026" />
 				<list name="requirements">
 					<template_reference name="requirement" value="requirements\required_critical">
 						<enum name="reason" value="usage" />
@@ -551,6 +569,39 @@
 						<locstring name="ui_name" value="0" />
 						<instance_reference name="critical_name" value="critical\vehicle_damage_engine_snare" />
 						<bool name="is_present" value="False" />
+					</template_reference>
+					<template_reference name="requirement" value="requirements\required_critical">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<instance_reference name="critical_name" value="critical\vehicle_engine_damage_light_snare_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+						<bool name="is_present" value="False" />
+					</template_reference>
+					<template_reference name="requirement" value="requirements\required_critical">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<instance_reference name="critical_name" value="critical\vehicle_damage_engine_snare_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+						<bool name="is_present" value="False" />
+					</template_reference>
+					<template_reference name="requirement" value="requirements\required_critical">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<instance_reference name="critical_name" value="critical\vehicle_engine_damage_light_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+						<bool name="is_present" value="False" />
+					</template_reference>
+				</list>
+			</template_reference>
+			<template_reference name="required" value="requirements\required_not">
+				<enum name="reason" value="usage" />
+				<locstring name="ui_name" value="1816" mod="84428889d71d41a48e2eff09c2425d54" />
+				<list name="requirement_table">
+					<template_reference name="required" value="requirements\required_slot_item">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<bool name="check_item_on_entity" value="True" />
+						<bool name="display_requirement" value="True" />
+						<float name="max_owned" value="10" />
+						<float name="min_owned" value="1" />
+						<instance_reference name="slot_item" value="slot_item\soviet\self_repair_dummy_slot_item" />
 					</template_reference>
 				</list>
 			</template_reference>

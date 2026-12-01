@@ -117,6 +117,12 @@
 				</list>
 				<uniqueid name="id" value="1073747044" />
 			</template_reference>
+			<template_reference name="action" value="action\upgrade_add">
+				<bool name="apply_to_entities_in_squad" value="False" />
+				<bool name="trigger_publish_event" value="False" />
+				<instance_reference name="upgrade" value="upgrade\page_1" mod="84428889d71d41a48e2eff09c2425d54" />
+				<uniqueid name="id" value="1073803395" />
+			</template_reference>
 		</list>
 		<list name="abilities">
 			<instance_reference name="ability" value="abilities\west_german\modal_ability\dispatch_ability\wg_hq_pioneer_call_in" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -124,7 +130,7 @@
 			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\02_infiltration_nades_and_stg" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\03_radio_silence_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\04_stuka_smoke_bomb" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\05_37mm_at_strafe_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\05_75mm_at_strafe_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\06_command_panther_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\spec_ops\spec_ops_selection" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\urban_assault\01_volksgrenadiere" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -134,14 +140,14 @@
 			<instance_reference name="ability" value="abilities\west_german\commander\urban_assault\05_artillery_105mm" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\urban_assault\06_sturmtiger_pe_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\urban_assault\urban_assault_selection" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\01_breakthrough_equipment" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\02_vehicle_crew_repair" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\01_breakthrough_equipment_wg" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\02_elite_vehicle_crew" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\03_vehicle_speed_passive" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\04_special_shells" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\05_breakthrough_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\06_king_tiger_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\elite_armor\elite_armor_selection" mod="84428889d71d41a48e2eff09c2425d54" />
-			<instance_reference name="ability" value="abilities\west_german\commander\grand_offensive\opel_blitz_heart_of_the_reich" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="" />
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\01_early_warning_systems_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\02_heavy_fortifications_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\03_for_the_fatherland_defensive_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -149,6 +155,16 @@
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\05_wg_lefh_emplacement" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\06_zeroing_artillery_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<instance_reference name="ability" value="abilities\west_german\commander\fortifications\fortifications_selection" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\06_jagdtiger_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\global\pagination\page_1_selection" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\global\pagination\page_2_selection" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\01_kubelwagen" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\02_sturmoffizer" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\03_opel" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\04_heat_leig" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\05_breaktrhough_arty" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\06_jagdtiger_dispatch" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="ability" value="abilities\west_german\commander\breakthrough\breakthrough_selection" mod="84428889d71d41a48e2eff09c2425d54" />
 		</list>
 		<group name="resource_max_cap">
 			<template_reference name="resource" value="tables\resource_table">
@@ -239,30 +255,30 @@
 		</list>
 		<group name="ai_production_info">
 			<list name="base_building_list">
-				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\okw_tier1_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\okw_tier2_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
-				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\okw_tier3_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_mp" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\heavy_armor_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\infantry_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="base_building" value="ebps\races\west_german\buildings\base_building\light_armor_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 			</list>
 			<list name="unlocking_upgrade_list">
 				<group name="unlocking_upgrade_info">
 					<instance_reference name="upgrade_pbg" value="upgrade\west_german\research\t1_hospital_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<instance_reference name="unlocked_ability" value="" />
-					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\okw_tier1_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\heavy_armor_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 					<list name="upgraded_squads">
 					</list>
 				</group>
 				<group name="unlocking_upgrade_info">
 					<instance_reference name="upgrade_pbg" value="upgrade\west_german\research\t2_engineer_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<instance_reference name="unlocked_ability" value="" />
-					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\okw_tier2_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\light_armor_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 					<list name="upgraded_squads">
 					</list>
 				</group>
 				<group name="unlocking_upgrade_info">
 					<instance_reference name="upgrade_pbg" value="upgrade\west_german\research\t3_tank_unlock_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 					<instance_reference name="unlocked_ability" value="" />
-					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\okw_tier3_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="unlocked_building" value="ebps\races\west_german\buildings\base_building\infantry_support_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 					<list name="upgraded_squads">
 					</list>
 				</group>
@@ -318,7 +334,7 @@
 		<list name="starting_buildings">
 			<group name="starting_building">
 				<string name="key" value="default" />
-				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 				<list name="starting_squads">
 					<group name="starting_squad">
 						<instance_reference name="squad" value="sbps\races\west_german\soldiers\panzer_pioneer_squad\panzer_pioneer_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -330,7 +346,7 @@
 			</group>
 			<group name="starting_building">
 				<string name="key" value="default_mp" />
-				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\hq\west_german_hq_mp" mod="84428889d71d41a48e2eff09c2425d54" />
 				<list name="starting_squads">
 					<group name="starting_squad">
 						<instance_reference name="squad" value="sbps\races\west_german\soldiers\panzer_pioneer_squad\panzer_pioneer_squad_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
@@ -350,7 +366,7 @@
 			</group>
 			<group name="starting_building">
 				<string name="key" value="tier1" />
-				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\reserve_tier1_hq_defiance_unused" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="building" value="" />
 				<list name="starting_squads">
 				</list>
 				<list name="player_upgrades">
@@ -358,7 +374,7 @@
 			</group>
 			<group name="starting_building">
 				<string name="key" value="tier2" />
-				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\kombat_tier2_hq_defiance_unused" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="building" value="" />
 				<list name="starting_squads">
 				</list>
 				<list name="player_upgrades">
@@ -366,7 +382,7 @@
 			</group>
 			<group name="starting_building">
 				<string name="key" value="tier3" />
-				<instance_reference name="building" value="ebps\races\west_german\buildings\base_building\panzer_tier3_hq_defiance_unused" mod="84428889d71d41a48e2eff09c2425d54" />
+				<instance_reference name="building" value="" />
 				<list name="starting_squads">
 				</list>
 				<list name="player_upgrades">

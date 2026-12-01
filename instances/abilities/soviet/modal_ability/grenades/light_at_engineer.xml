@@ -34,7 +34,7 @@
 			<float name="command" value="0" />
 			<float name="fuel" value="0" />
 			<float name="manpower" value="0" />
-			<float name="munition" value="15" />
+			<float name="munition" value="20" />
 			<float name="popcap" value="0" />
 		</group>
 		<string name="cursor_ghost_blueprint" value="" />
@@ -137,12 +137,69 @@
 					</template_reference>
 				</list>
 			</template_reference>
-			<template_reference name="required" value="requirements\required_squad_upgrade">
+			<template_reference name="required" value="requirements\required_any_in_list">
+				<enum name="reason" value="usage" />
+				<locstring name="ui_name" value="0" />
+				<list name="requirements">
+					<template_reference name="requirement" value="requirements\required_structure">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<instance_reference name="structure_name" value="ebps\races\soviet\buildings\base_building\motorpool_mp" mod="84428889d71d41a48e2eff09c2425d54" />
+						<int name="required_structure_count" value="1" />
+						<bool name="check_team" value="False" />
+						<bool name="require_construction_complete" value="True" />
+					</template_reference>
+					<template_reference name="requirement" value="requirements\required_player_upgrade">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<bool name="is_present" value="True" />
+						<float name="max_completed" value="100" />
+						<float name="min_completed" value="1" />
+						<instance_reference name="upgrade_name" value="upgrade\soviet\research\mobilize_reserves_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					</template_reference>
+				</list>
+			</template_reference>
+			<template_reference name="required" value="requirements\required_not">
 				<enum name="reason" value="usage_and_display" />
 				<locstring name="ui_name" value="0" />
-				<bool name="include_queued" value="False" />
-				<bool name="is_present" value="False" />
-				<instance_reference name="upgrade_name" value="upgrade\soviet\items\scout_package_saperi" mod="84428889d71d41a48e2eff09c2425d54" />
+				<list name="requirement_table">
+					<template_reference name="required" value="requirements\required_all_in_list">
+						<enum name="reason" value="usage" />
+						<locstring name="ui_name" value="0" />
+						<list name="requirements">
+							<template_reference name="requirement" value="requirements\required_player_upgrade">
+								<enum name="reason" value="usage" />
+								<locstring name="ui_name" value="0" />
+								<bool name="is_present" value="True" />
+								<float name="max_completed" value="100" />
+								<float name="min_completed" value="1" />
+								<instance_reference name="upgrade_name" value="upgrade\soviet\commander\unlock\lend_lease_tactic_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+							</template_reference>
+							<template_reference name="requirement" value="requirements\required_player_upgrade">
+								<enum name="reason" value="usage" />
+								<locstring name="ui_name" value="0" />
+								<bool name="is_present" value="True" />
+								<float name="max_completed" value="100" />
+								<float name="min_completed" value="1" />
+								<instance_reference name="upgrade_name" value="upgrade\soviet\research\commander_choice_2" mod="84428889d71d41a48e2eff09c2425d54" />
+							</template_reference>
+							<template_reference name="requirement" value="requirements\required_resource">
+								<enum name="reason" value="usage" />
+								<locstring name="ui_name" value="0" />
+								<template_reference name="resource" value="tables\resource_table">
+									<float name="action" value="0" />
+									<float name="command" value="3" />
+									<float name="fuel" value="0" />
+									<float name="manpower" value="0" />
+									<float name="munition" value="0" />
+									<float name="soviet_progression" value="0" />
+									<float name="soviet_227" value="0" />
+									<float name="popcap" value="0" />
+								</template_reference>
+							</template_reference>
+						</list>
+					</template_reference>
+				</list>
 			</template_reference>
 		</list>
 		<enum name="ability_super" value="tp_none" />
@@ -151,8 +208,8 @@
 		<bool name="facing_ignore_during_active" value="False" />
 		<instance_reference name="ui_range" value="ui_reticule\ability_range_default" />
 		<instance_reference name="ui_reticule" value="ui_reticule\ability_target_vehicle" />
-		<float name="ui_reticule_radius_min" value="1" />
-		<float name="ui_reticule_radius_max" value="1" />
+		<float name="ui_reticule_radius_min" value="1.2" />
+		<float name="ui_reticule_radius_max" value="1.2" />
 		<enum name="pending_ability_out_of_range_behaviour" value="ignore_range" />
 		<enum name="ui_group" value="group_primary" />
 		<string name="ui_targetable_sm_key" value="" />
@@ -174,19 +231,6 @@
 		<instance_reference name="cursor_ghost_ebp" value="" />
 		<bool name="can_cast_whilst_constructing" value="False" />
 		<list name="requirements_self_recharge">
-			<template_reference name="required" value="requirements\required_not">
-				<enum name="reason" value="usage" />
-				<locstring name="ui_name" value="0" />
-				<list name="requirement_table">
-					<template_reference name="required" value="requirements\required_squad_upgrade">
-						<enum name="reason" value="usage" />
-						<locstring name="ui_name" value="0" />
-						<bool name="include_queued" value="False" />
-						<bool name="is_present" value="True" />
-						<instance_reference name="upgrade_name" value="upgrade\german\ability_lock_out\ability_lock_infiltration_abilities_mp" />
-					</template_reference>
-				</list>
-			</template_reference>
 		</list>
 		<bool name="can_cast_outside_active_battle_field" value="False" />
 		<bool name="ability_super_event_cue" value="False" />

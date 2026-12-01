@@ -32,7 +32,7 @@
 						<instance_reference name="weapon_03" value="" />
 					</group>
 					<float name="num_salvo" value="5" />
-					<float name="use_hardpoint" value="5" />
+					<float name="use_hardpoint" value="6" />
 					<bool name="face_to_target" value="False" />
 					<uniqueid name="id" value="1073751092" />
 					<bool name="target_override_direction_times_max_range" value="False" />
@@ -72,7 +72,7 @@
 		<bool name="is_default_action" value="False" />
 		<bool name="move_back" value="False" />
 		<float name="move_back_distance" value="10" />
-		<float name="range" value="65" />
+		<float name="range" value="60" />
 		<bool name="range_ignore" value="False" />
 		<float name="recharge_time" value="80" />
 		<bool name="refundable" value="True" />
@@ -137,11 +137,6 @@
 						<float name="veterancy_rank" value="5" />
 					</template_reference>
 				</list>
-			</template_reference>
-			<template_reference name="required" value="requirements\required_squad_veterancy">
-				<enum name="reason" value="usage" />
-				<locstring name="ui_name" value="1763" mod="84428889d71d41a48e2eff09c2425d54" />
-				<float name="veterancy_rank" value="1" />
 			</template_reference>
 			<template_reference name="required" value="requirements\required_not">
 				<enum name="reason" value="usage" />

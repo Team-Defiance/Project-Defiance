@@ -10,7 +10,7 @@
 						<locstring name="extra_text" value="1070" mod="84428889d71d41a48e2eff09c2425d54" />
 						<bool name="has_speech_code" value="True" />
 						<locstring name="help_text" value="1069" mod="84428889d71d41a48e2eff09c2425d54" />
-						<string name="hotkey_name" value="G" />
+						<string name="hotkey_name" value="B" />
 						<icon name="icon_name" value="Icons_vehicles_vehicle_west_german_ig18_infantry_support_gun" />
 						<bool name="minimap_team_only" value="False" />
 						<icon name="minimap_texture" value="" />
@@ -212,13 +212,13 @@
 						<bool name="tacmap_team_only" value="False" />
 						<int name="ui_priority" value="28" />
 						<bool name="use_random_entity_speaker" value="False" />
-						<icon name="portrait_name_winter" value="Icons_portraits_vehicle_west_german_ig18_infantry_support_gun_w_portrait" />
+						<icon name="portrait_name_winter" value="ModIcons_84428889d71d41a48e2eff09c2425d54_soviet_symbols_portraits_leig_winter" />
 						<group name="speaker_specific_alt">
 							<string name="code_1" value="" />
 							<string name="code_2" value="" />
 							<string name="code_3" value="" />
 						</group>
-						<icon name="portrait_name_summer" value="Icons_portraits_vehicle_west_german_ig18_infantry_support_gun_s_portrait" />
+						<icon name="portrait_name_summer" value="ModIcons_84428889d71d41a48e2eff09c2425d54_soviet_symbols_portraits_leig_summer" />
 						<float name="minimap_texture_scale" value="1" />
 						<locstring name="brief_text" value="11051473" />
 						<locstring name="screen_name_short" value="11051476" />
@@ -514,36 +514,11 @@
 							<float name="min_completed" value="1" />
 							<instance_reference name="upgrade_name" value="upgrade\west_german\research\t3_tank_unlock_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 						</template_reference>
-						<template_reference name="required" value="requirements\required_not">
-							<enum name="reason" value="usage" />
-							<locstring name="ui_name" value="0" />
-							<list name="requirement_table">
-								<template_reference name="required" value="requirements\required_squad_veterancy">
-									<enum name="reason" value="usage" />
-									<locstring name="ui_name" value="0" />
-									<float name="veterancy_rank" value="1" />
-								</template_reference>
-							</list>
-						</template_reference>
 					</list>
 					<list name="action_table">
 						<template_reference name="action" value="action\veterancy_action">
-							<float name="number_of_experience_points" value="-560" />
-							<uniqueid name="id" value="1073754618" />
-						</template_reference>
-						<template_reference name="action" value="action\delay">
-							<float name="delay" value="5" />
-							<float name="delay_min" value="0" />
-							<bool name="progress_bar" value="False" />
-							<bool name="randomize" value="False" />
-							<list name="delayed_actions">
-								<template_reference name="action" value="action\veterancy_action">
-									<float name="number_of_experience_points" value="560" />
-									<uniqueid name="id" value="1073754619" />
-								</template_reference>
-							</list>
-							<uniqueid name="id" value="1073754620" />
-							<bool name="can_prevent_refund" value="True" />
+							<float name="number_of_experience_points" value="480" />
+							<uniqueid name="id" value="1073802477" />
 						</template_reference>
 					</list>
 					<uniqueid name="id" value="1073754621" />
@@ -599,6 +574,50 @@
 				</template_reference>
 			</list>
 			<list name="squad_entity_actions">
+				<template_reference name="action" value="action\requirement_action">
+					<bool name="check_self" value="False" />
+					<bool name="global_fire_and_forget_on_success" value="False" />
+					<bool name="instant_requirement_check" value="False" />
+					<bool name="kill_action_on_failed_requirements" value="False" />
+					<bool name="no_retrigger" value="False" />
+					<bool name="validate_all_sub_actions" value="True" />
+					<list name="requirement_table">
+						<template_reference name="required" value="requirements\required_not">
+							<enum name="reason" value="usage" />
+							<locstring name="ui_name" value="0" />
+							<list name="requirement_table">
+								<template_reference name="required" value="requirements\required_interactive_stage">
+									<locstring name="ui_name" value="0" />
+									<enum name="reason" value="" />
+								</template_reference>
+							</list>
+						</template_reference>
+					</list>
+					<list name="action_table">
+						<template_reference name="action" value="action\apply_modifiers_action">
+							<float name="duration" value="0" />
+							<bool name="permanent" value="False" />
+							<list name="modifiers">
+								<template_reference name="modifier" value="modifiers\posture_speed_modifier">
+									<enum name="application_type" value="apply_to_entity" />
+									<bool name="exclusive" value="False" />
+									<string name="modifier_id" value="" />
+									<string name="target_type_name" value="" />
+									<enum name="usage_type" value="addition" />
+									<float name="value" value="2" />
+									<instance_reference name="tooltip" value="modifier_tooltip\posture_speed_modifier" />
+								</template_reference>
+							</list>
+							<uniqueid name="id" value="1073802802" />
+						</template_reference>
+					</list>
+					<uniqueid name="id" value="1073802803" />
+					<bool name="fire_and_forget_non_global" value="False" />
+					<template_reference name="ui_help_text" value="tables\help_text_phrase">
+						<int name="phrase_order" value="0" />
+						<locstring name="phrase" value="0" />
+					</template_reference>
+				</template_reference>
 			</list>
 		</template_reference>
 		<template_reference name="squadexts" value="sbpextensions\squad_combat_behaviour_ext">
@@ -845,7 +864,7 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.75" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
 														<enum name="application_type" value="apply_to_ability" />
@@ -854,7 +873,7 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.75" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 												</list>
 												<uniqueid name="id" value="1073748211" />
@@ -906,7 +925,7 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.8" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
 														<enum name="application_type" value="apply_to_ability" />
@@ -915,7 +934,7 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.8" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
 														<enum name="application_type" value="apply_to_ability" />
@@ -924,7 +943,7 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.8" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
 														<enum name="application_type" value="apply_to_ability" />
@@ -933,7 +952,25 @@
 														<enum name="usage_type" value="multiplication" />
 														<float name="value" value="0.8" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
+													</template_reference>
+													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
+														<enum name="application_type" value="apply_to_ability" />
+														<bool name="exclusive" value="False" />
+														<string name="modifier_id" value="" />
+														<enum name="usage_type" value="multiplication" />
+														<float name="value" value="0.8" />
+														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_incendiary_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+													</template_reference>
+													<template_reference name="modifier" value="modifiers\ability_recharge_time_modifier">
+														<enum name="application_type" value="apply_to_ability" />
+														<bool name="exclusive" value="False" />
+														<string name="modifier_id" value="" />
+														<enum name="usage_type" value="multiplication" />
+														<float name="value" value="0.8" />
+														<instance_reference name="tooltip" value="modifier_tooltip\ability_recharge_time_modifier" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_incendiary_barrage_vet" mod="84428889d71d41a48e2eff09c2425d54" />
 													</template_reference>
 												</list>
 												<uniqueid name="id" value="1073748215" />
@@ -982,7 +1019,7 @@
 														<enum name="application_type" value="apply_to_ability" />
 														<bool name="exclusive" value="False" />
 														<string name="modifier_id" value="" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 														<enum name="usage_type" value="addition" />
 														<float name="value" value="10" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_max_range_modifier" />
@@ -991,7 +1028,16 @@
 														<enum name="application_type" value="apply_to_ability" />
 														<bool name="exclusive" value="False" />
 														<string name="modifier_id" value="" />
-														<instance_reference name="target_type_name" value="abilities\german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_smoke_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
+														<enum name="usage_type" value="addition" />
+														<float name="value" value="10" />
+														<instance_reference name="tooltip" value="modifier_tooltip\ability_max_range_modifier" />
+													</template_reference>
+													<template_reference name="modifier" value="modifiers\ability_max_range_modifier">
+														<enum name="application_type" value="apply_to_ability" />
+														<bool name="exclusive" value="False" />
+														<string name="modifier_id" value="" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\artillery\mortar_barrage_ability\leig_75_incendiary_barrage" mod="84428889d71d41a48e2eff09c2425d54" />
 														<enum name="usage_type" value="addition" />
 														<float name="value" value="10" />
 														<instance_reference name="tooltip" value="modifier_tooltip\ability_max_range_modifier" />
@@ -1112,6 +1158,15 @@
 												<float name="value" value="0.85" />
 												<instance_reference name="tooltip" value="modifier_tooltip\reload_weapon_modifier" />
 											</template_reference>
+											<template_reference name="modifier" value="modifiers\reload_weapon_modifier">
+												<enum name="application_type" value="apply_to_weapon" />
+												<bool name="exclusive" value="False" />
+												<string name="modifier_id" value="" />
+												<string name="target_type_name" value="hardpoint_04" />
+												<enum name="usage_type" value="multiplication" />
+												<float name="value" value="0.85" />
+												<instance_reference name="tooltip" value="modifier_tooltip\reload_weapon_modifier" />
+											</template_reference>
 											<template_reference name="modifier" value="modifiers\weapon_scatter">
 												<enum name="application_type" value="apply_to_weapon" />
 												<bool name="exclusive" value="False" />
@@ -1126,6 +1181,15 @@
 												<bool name="exclusive" value="False" />
 												<string name="modifier_id" value="" />
 												<string name="target_type_name" value="hardpoint_02" />
+												<enum name="usage_type" value="multiplication" />
+												<float name="value" value="0.8" />
+												<instance_reference name="tooltip" value="modifier_tooltip\weapon_scatter" />
+											</template_reference>
+											<template_reference name="modifier" value="modifiers\weapon_scatter">
+												<enum name="application_type" value="apply_to_weapon" />
+												<bool name="exclusive" value="False" />
+												<string name="modifier_id" value="" />
+												<string name="target_type_name" value="hardpoint_04" />
 												<enum name="usage_type" value="multiplication" />
 												<float name="value" value="0.8" />
 												<instance_reference name="tooltip" value="modifier_tooltip\weapon_scatter" />
@@ -1148,7 +1212,7 @@
 			</group>
 			<group name="ui_info">
 				<locstring name="extra_text" value="0" />
-				<locstring name="help_text" value="11075049" />
+				<locstring name="help_text" value="5224" mod="84428889d71d41a48e2eff09c2425d54" />
 				<string name="hotkey_name" value="reinforce" />
 				<icon name="icon_name" value="Icons_odds_reinforce" />
 				<string name="overlay_name" value="" />

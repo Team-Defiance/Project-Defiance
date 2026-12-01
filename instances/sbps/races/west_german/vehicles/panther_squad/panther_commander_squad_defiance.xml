@@ -7,11 +7,11 @@
 				<group name="race_data">
 					<group name="info">
 						<bool name="allow_spawner_production" value="False" />
-						<locstring name="extra_text" value="11053825" />
+						<locstring name="extra_text" value="5088" mod="84428889d71d41a48e2eff09c2425d54" />
 						<bool name="has_speech_code" value="True" />
 						<locstring name="help_text" value="3427" mod="84428889d71d41a48e2eff09c2425d54" />
 						<string name="hotkey_name" value="A" />
-						<icon name="icon_name" value="Icons_vehicles_vehicle_west_german_panther_command_tank" />
+						<icon name="icon_name" value="ModIcons_84428889d71d41a48e2eff09c2425d54_west_german_symbols_portraits_command_panther_small" />
 						<bool name="minimap_team_only" value="False" />
 						<icon name="minimap_texture" value="" />
 						<instance_reference name="modal_ability" value="" />
@@ -41,13 +41,13 @@
 						<bool name="tacmap_team_only" value="False" />
 						<int name="ui_priority" value="49" />
 						<bool name="use_random_entity_speaker" value="False" />
-						<icon name="portrait_name_winter" value="Icons_portraits_vehicle_west_german_command_panther_w_portrait" />
+						<icon name="portrait_name_winter" value="ModIcons_84428889d71d41a48e2eff09c2425d54_west_german_symbols_portraits_command_panther_winter" />
 						<group name="speaker_specific_alt">
 							<string name="code_1" value="" />
 							<string name="code_2" value="" />
 							<string name="code_3" value="" />
 						</group>
-						<icon name="portrait_name_summer" value="Icons_portraits_vehicle_west_german_command_panther_s_portrait" />
+						<icon name="portrait_name_summer" value="ModIcons_84428889d71d41a48e2eff09c2425d54_west_german_symbols_portraits_command_panther_summer" />
 						<float name="minimap_texture_scale" value="1.05" />
 						<locstring name="brief_text" value="11053824" />
 						<locstring name="screen_name_short" value="11053828" />
@@ -162,7 +162,7 @@
 			<list name="unit_list">
 				<group name="loadout_data">
 					<float name="num" value="1" />
-					<instance_reference name="type" value="ebps\races\west_german\vehicles\command_panther_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
+					<instance_reference name="type" value="ebps\races\west_german\vehicles\panther_sdkfz_171\command_panther_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 				</group>
 			</list>
 			<float name="squad_female_chance" value="0" />
@@ -453,14 +453,23 @@
 														<float name="value" value="1.1" />
 														<instance_reference name="tooltip" value="modifier_tooltip\horizontal_speed_weapon_modifier" />
 													</template_reference>
-													<template_reference name="modifier" value="modifiers\armor_modifier">
-														<enum name="application_type" value="apply_to_entity" />
-														<bool name="exclusive" value="True" />
+													<template_reference name="modifier" value="modifiers\ability_max_range_modifier">
+														<enum name="application_type" value="apply_to_ability" />
+														<bool name="exclusive" value="False" />
 														<string name="modifier_id" value="" />
-														<string name="target_type_name" value="" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\command_panther_mark_target_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 														<enum name="usage_type" value="addition" />
-														<float name="value" value="10" />
-														<instance_reference name="tooltip" value="modifier_tooltip\armor_modifier" />
+														<float name="value" value="5" />
+														<instance_reference name="tooltip" value="modifier_tooltip\ability_max_range_modifier" />
+													</template_reference>
+													<template_reference name="modifier" value="modifiers\ability_max_range_modifier">
+														<enum name="application_type" value="apply_to_ability" />
+														<bool name="exclusive" value="False" />
+														<string name="modifier_id" value="" />
+														<instance_reference name="target_type_name" value="abilities\west_german\modal_ability\command_panther_stuka_air_recon" mod="84428889d71d41a48e2eff09c2425d54" />
+														<enum name="usage_type" value="addition" />
+														<float name="value" value="5" />
+														<instance_reference name="tooltip" value="modifier_tooltip\ability_max_range_modifier" />
 													</template_reference>
 												</list>
 												<uniqueid name="id" value="1073750048" />
@@ -468,14 +477,6 @@
 										</list>
 										<enum name="change_target_type" value="entities" />
 										<uniqueid name="id" value="1073750049" />
-									</template_reference>
-									<template_reference name="action" value="action\animator_set_state">
-										<string name="do_action_state_name" value="on" />
-										<string name="state_machine_name" value="Upgrade_Armor" />
-										<bool name="apply_to_leader_only" value="False" />
-										<bool name="retrigger" value="False" />
-										<string name="undo_action_state_name" value="" />
-										<uniqueid name="id" value="1073750050" />
 									</template_reference>
 									<template_reference name="action" value="action\requirement_action">
 										<bool name="check_self" value="False" />
@@ -544,11 +545,6 @@
 											</template_reference>
 										</list>
 										<uniqueid name="id" value="1073750053" />
-									</template_reference>
-									<template_reference name="action" value="action\slot_item_add">
-										<instance_reference name="slot_item" value="slot_item\west_german\wg_panzer_iv_armored_skirts" />
-										<bool name="permanent" value="True" />
-										<uniqueid name="id" value="1073800061" />
 									</template_reference>
 								</list>
 								<list name="squad_entity_actions">

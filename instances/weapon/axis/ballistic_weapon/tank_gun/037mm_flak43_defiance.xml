@@ -2,8 +2,8 @@
 	<group name="weapon_bag">
 		<group name="accuracy">
 			<float name="near" value="0.07" />
-			<float name="far" value="0.015" />
-			<float name="mid" value="0.0425" />
+			<float name="far" value="0.025" />
+			<float name="mid" value="0.0475" />
 		</group>
 		<group name="aim">
 			<group name="fire_aim_time">
@@ -35,9 +35,9 @@
 		</group>
 		<group name="area_effect">
 			<group name="accuracy">
-				<float name="far" value="2" />
-				<float name="near" value="8" />
-				<float name="mid" value="4" />
+				<float name="far" value="6" />
+				<float name="near" value="10" />
+				<float name="mid" value="8" />
 			</group>
 			<group name="area_info">
 				<float name="angle_left" value="0" />
@@ -83,7 +83,7 @@
 				<float name="mid" value="1" />
 				<float name="far" value="1" />
 			</group>
-			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_no_change" />
+			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_he_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<enum name="aoe_origin_and_direction" value="hit_position_and_direction" />
 			<int name="damage_max_members_per_squad" value="-1" />
 		</group>
@@ -175,14 +175,14 @@
 				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_garrison_cover">
-				<float name="accuracy_multiplier" value="0.4" />
-				<float name="damage_multiplier" value="0.25" />
+				<float name="accuracy_multiplier" value="0.5" />
+				<float name="damage_multiplier" value="0.3" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="0" />
 			</group>
 			<group name="tp_garrison_halftrack">
 				<float name="accuracy_multiplier" value="0.5" />
-				<float name="damage_multiplier" value="0.5" />
+				<float name="damage_multiplier" value="0.3" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="0" />
 			</group>
@@ -202,7 +202,7 @@
 				<float name="accuracy_multiplier" value="1" />
 				<float name="damage_multiplier" value="1.1" />
 				<float name="penetration_multiplier" value="1" />
-				<float name="suppression_multiplier" value="1.25" />
+				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_open">
 				<float name="accuracy_multiplier" value="1.25" />
@@ -224,7 +224,7 @@
 			</group>
 			<group name="tp_water">
 				<float name="accuracy_multiplier" value="1" />
-				<float name="damage_multiplier" value="1" />
+				<float name="damage_multiplier" value="1.1" />
 				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="1" />
 			</group>
@@ -392,6 +392,22 @@
 												</template_reference>
 											</list>
 											<uniqueid name="id" value="1073746371" />
+										</template_reference>
+										<template_reference name="action" value="action\change_target_action">
+											<list name="actions">
+												<template_reference name="action" value="action\ui_unit_modifier_action">
+													<bool name="die_with_creator" value="True" />
+													<template_reference name="ui_info" value="tables\ui_info">
+														<locstring name="screen_name" value="4933" mod="84428889d71d41a48e2eff09c2425d54" />
+														<locstring name="help_text" value="4937" mod="84428889d71d41a48e2eff09c2425d54" />
+														<icon name="icon_name" value="Icons_abilities_ability_soviet_button_vehicle" />
+														<string name="hotkey_name" value="" />
+													</template_reference>
+													<uniqueid name="id" value="1073802425" />
+												</template_reference>
+											</list>
+											<enum name="change_target_type" value="squad" />
+											<uniqueid name="id" value="1073802426" />
 										</template_reference>
 									</list>
 									<uniqueid name="id" value="1073746369" />
@@ -735,7 +751,7 @@
 		</group>
 		<group name="reload">
 			<group name="duration">
-				<float name="max" value="5.4" />
+				<float name="max" value="5.5" />
 				<float name="min" value="5.1" />
 			</group>
 			<group name="duration_multiplier">
@@ -756,7 +772,7 @@
 			<float name="delay_bracket_change_chance" value="0" />
 			<float name="distance_bracket_count_air" value="0" />
 			<float name="distance_bracket_count_ground" value="1" />
-			<float name="distance_scatter_max" value="5" />
+			<float name="distance_scatter_max" value="5.8" />
 			<float name="distance_scatter_obj_hit_min" value="10" />
 			<float name="distance_scatter_offset" value="0" />
 			<float name="distance_scatter_ratio" value="0.2" />
@@ -821,9 +837,9 @@
 		<instance_reference name="ui_range" value="ui_reticule\ability_target_120mm_mortar_barrage" />
 		<instance_reference name="ui_setfacing" value="" />
 		<group name="penetration">
-			<float name="near" value="28" />
-			<float name="far" value="28" />
-			<float name="mid" value="28" />
+			<float name="near" value="30" />
+			<float name="far" value="30" />
+			<float name="mid" value="30" />
 		</group>
 		<group name="ui_map_colour">
 			<int name="red" value="0" />

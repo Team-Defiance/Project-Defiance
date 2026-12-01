@@ -123,8 +123,8 @@
 		<group name="burst">
 			<bool name="can_burst" value="True" />
 			<group name="duration">
-				<float name="max" value="1" />
-				<float name="min" value="0.9" />
+				<float name="max" value="0.95" />
+				<float name="min" value="0.75" />
 			</group>
 			<group name="incremental_target_table">
 				<float name="accuracy_multiplier" value="1.025" />
@@ -202,7 +202,7 @@
 				<float name="accuracy_multiplier" value="1.1" />
 				<float name="damage_multiplier" value="1" />
 				<float name="penetration_multiplier" value="1" />
-				<float name="suppression_multiplier" value="1.25" />
+				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_open">
 				<float name="accuracy_multiplier" value="1.25" />
@@ -223,9 +223,9 @@
 				<float name="suppression_multiplier" value="0" />
 			</group>
 			<group name="tp_water">
-				<float name="accuracy_multiplier" value="1.5" />
-				<float name="damage_multiplier" value="1.5" />
-				<float name="penetration_multiplier" value="0.5" />
+				<float name="accuracy_multiplier" value="1.1" />
+				<float name="damage_multiplier" value="1" />
+				<float name="penetration_multiplier" value="1" />
 				<float name="suppression_multiplier" value="1" />
 			</group>
 			<group name="tp_z_bunker">
@@ -307,7 +307,7 @@
 		<locstring name="help_text" value="0" />
 		<icon name="icon_name" value="" />
 		<group name="moving">
-			<float name="accuracy_multiplier" value="0.75" />
+			<float name="accuracy_multiplier" value="0.7" />
 			<float name="burst_multiplier" value="0.5" />
 			<float name="cooldown_multiplier" value="0.5" />
 			<bool name="disable_moving_firing" value="False" />
@@ -341,9 +341,9 @@
 			<float name="max" value="35" />
 			<float name="min" value="0" />
 			<group name="distance">
-				<float name="near" value="10" />
+				<float name="near" value="9" />
 				<float name="far" value="30" />
-				<float name="mid" value="18" />
+				<float name="mid" value="17" />
 			</group>
 		</group>
 		<group name="reload">

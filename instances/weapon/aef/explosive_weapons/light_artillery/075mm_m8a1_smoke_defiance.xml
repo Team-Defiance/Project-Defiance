@@ -35,9 +35,9 @@
 		</group>
 		<group name="area_effect">
 			<group name="accuracy">
-				<float name="far" value="0.6" />
-				<float name="near" value="5" />
-				<float name="mid" value="2.8" />
+				<float name="far" value="6" />
+				<float name="near" value="10" />
+				<float name="mid" value="8" />
 			</group>
 			<group name="area_info">
 				<float name="angle_left" value="0" />
@@ -291,7 +291,7 @@
 		</group>
 		<group name="fire">
 			<float name="wind_down" value="1" />
-			<float name="wind_up" value="0.6" />
+			<float name="wind_up" value="0.625" />
 			<list name="on_fire_actions">
 			</list>
 		</group>
@@ -309,7 +309,7 @@
 		<group name="moving">
 			<float name="accuracy_multiplier" value="0.5" />
 			<float name="burst_multiplier" value="1" />
-			<float name="cooldown_multiplier" value="1.5" />
+			<float name="cooldown_multiplier" value="1" />
 			<bool name="disable_moving_firing" value="False" />
 			<float name="moving_end_time" value="0" />
 			<float name="moving_start_time" value="0" />
@@ -348,8 +348,8 @@
 		</group>
 		<group name="reload">
 			<group name="duration">
-				<float name="max" value="3" />
-				<float name="min" value="2.8" />
+				<float name="max" value="2.475" />
+				<float name="min" value="2.275" />
 			</group>
 			<group name="duration_multiplier">
 				<float name="far" value="1" />
@@ -369,7 +369,7 @@
 			<float name="delay_bracket_change_chance" value="0" />
 			<float name="distance_bracket_count_air" value="0" />
 			<float name="distance_bracket_count_ground" value="1" />
-			<float name="distance_scatter_max" value="10" />
+			<float name="distance_scatter_max" value="8" />
 			<float name="distance_scatter_obj_hit_min" value="10" />
 			<float name="distance_scatter_offset" value="0" />
 			<float name="distance_scatter_ratio" value="0.1" />

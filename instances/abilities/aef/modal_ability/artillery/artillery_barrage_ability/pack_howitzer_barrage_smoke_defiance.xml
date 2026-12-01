@@ -82,7 +82,7 @@
 		<float name="move_back_distance" value="10" />
 		<float name="range" value="120" />
 		<bool name="range_ignore" value="False" />
-		<float name="recharge_time" value="50" />
+		<float name="recharge_time" value="45" />
 		<bool name="refundable" value="True" />
 		<bool name="require_no_shot_block" value="False" />
 		<enum name="shared_timer" value="squad_ability_1" />
@@ -107,11 +107,11 @@
 		<float name="toggled_recharge_time_on" value="0" />
 		<group name="ui_cursor">
 			<string name="cursor_bad" value="modal_ability_cancel" />
-			<string name="cursor_good" value="modal_attack" />
+			<string name="cursor_good" value="modal_ability" />
 			<string name="cursor_nonmodal_good" value="" />
 		</group>
 		<group name="ui_info">
-			<locstring name="extra_text" value="0" />
+			<locstring name="extra_text" value="5274" mod="84428889d71d41a48e2eff09c2425d54" />
 			<locstring name="help_text" value="4459" mod="84428889d71d41a48e2eff09c2425d54" />
 			<string name="hotkey_name" value="C" />
 			<icon name="icon_name" value="Icons_abilities_ability_aef_m8a1_smoke_barrage" />

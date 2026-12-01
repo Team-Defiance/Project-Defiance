@@ -20,6 +20,7 @@
 				<instance_reference name="ability" value="abilities\german\toggle_ability\handbrake_mode_new_mp" />
 				<instance_reference name="ability" value="abilities\aef\toggle_ability\usf_hold_fire_mp" />
 				<instance_reference name="ability" value="abilities\german\modal_ability\healing_251" />
+				<instance_reference name="ability" value="abilities\west_german\toggle_ability\ea_vehicle_crew_repair_toggle_light_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			</list>
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\action_apply_ext">
@@ -109,6 +110,57 @@
 					<string name="undo_action_state_name" value="" />
 					<uniqueid name="id" value="1073798986" />
 				</template_reference>
+				<template_reference name="action" value="action\requirement_action">
+					<bool name="check_self" value="False" />
+					<bool name="global_fire_and_forget_on_success" value="False" />
+					<bool name="instant_requirement_check" value="False" />
+					<bool name="kill_action_on_failed_requirements" value="False" />
+					<bool name="no_retrigger" value="False" />
+					<bool name="validate_all_sub_actions" value="True" />
+					<list name="requirement_table">
+						<template_reference name="required" value="requirements\required_player_upgrade">
+							<enum name="reason" value="usage" />
+							<locstring name="ui_name" value="0" />
+							<bool name="is_present" value="True" />
+							<float name="max_completed" value="100" />
+							<float name="min_completed" value="1" />
+							<instance_reference name="upgrade_name" value="upgrade\west_german\research\combat_halftracks_global_okw" mod="84428889d71d41a48e2eff09c2425d54" />
+						</template_reference>
+					</list>
+					<list name="action_table">
+						<template_reference name="action" value="action\apply_modifiers_action">
+							<float name="duration" value="0" />
+							<bool name="permanent" value="False" />
+							<list name="modifiers">
+								<template_reference name="modifier" value="modifiers\armor_modifier">
+									<enum name="application_type" value="apply_to_entity" />
+									<bool name="exclusive" value="True" />
+									<string name="modifier_id" value="" />
+									<string name="target_type_name" value="" />
+									<enum name="usage_type" value="addition" />
+									<float name="value" value="4" />
+									<instance_reference name="tooltip" value="modifier_tooltip\armor_modifier" />
+								</template_reference>
+								<template_reference name="modifier" value="modifiers\health_maximum_modifier">
+									<enum name="application_type" value="apply_to_entity" />
+									<bool name="exclusive" value="False" />
+									<string name="modifier_id" value="" />
+									<string name="target_type_name" value="" />
+									<enum name="usage_type" value="addition" />
+									<float name="value" value="40" />
+									<instance_reference name="tooltip" value="modifier_tooltip\health_maximum_modifier" />
+								</template_reference>
+							</list>
+							<uniqueid name="id" value="1073802360" />
+						</template_reference>
+					</list>
+					<uniqueid name="id" value="1073802361" />
+					<bool name="fire_and_forget_non_global" value="False" />
+					<template_reference name="ui_help_text" value="tables\help_text_phrase">
+						<int name="phrase_order" value="0" />
+						<locstring name="phrase" value="0" />
+					</template_reference>
+				</template_reference>
 			</list>
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\cost_ext">
@@ -116,12 +168,12 @@
 				<group name="cost">
 					<float name="action" value="0" />
 					<float name="command" value="0" />
-					<float name="fuel" value="15" />
-					<float name="manpower" value="210" />
+					<float name="fuel" value="10" />
+					<float name="manpower" value="220" />
 					<float name="munition" value="0" />
 					<float name="popcap" value="0" />
 				</group>
-				<float name="time_seconds" value="40" />
+				<float name="time_seconds" value="25" />
 			</group>
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\health_ext">
@@ -852,7 +904,7 @@
 		<template_reference name="exts" value="ebpextensions\hold_ext">
 			<group name="acceptable_types">
 				<enum name="acceptable_type_01" value="hold_infantry" />
-				<enum name="acceptable_type_02" value="" />
+				<enum name="acceptable_type_02" value="hold_sniper" />
 				<enum name="acceptable_type_03" value="" />
 				<enum name="acceptable_type_04" value="" />
 				<enum name="acceptable_type_05" value="" />
@@ -993,6 +1045,62 @@
 						</template_reference>
 					</list>
 					<uniqueid name="id" value="1073799085" />
+					<bool name="fire_and_forget_non_global" value="False" />
+					<template_reference name="ui_help_text" value="tables\help_text_phrase">
+						<int name="phrase_order" value="0" />
+						<locstring name="phrase" value="0" />
+					</template_reference>
+				</template_reference>
+				<template_reference name="action" value="action\requirement_action">
+					<bool name="check_self" value="False" />
+					<bool name="global_fire_and_forget_on_success" value="False" />
+					<bool name="instant_requirement_check" value="False" />
+					<bool name="kill_action_on_failed_requirements" value="False" />
+					<bool name="no_retrigger" value="False" />
+					<bool name="validate_all_sub_actions" value="True" />
+					<list name="requirement_table">
+						<template_reference name="required" value="requirements\required_any_in_list">
+							<enum name="reason" value="usage" />
+							<locstring name="ui_name" value="0" />
+							<list name="requirements">
+								<template_reference name="requirement" value="requirements\required_unit_type">
+									<enum name="reason" value="usage" />
+									<locstring name="ui_name" value="0" />
+									<enum name="unit_type" value="snipers" />
+									<template_reference name="qualify_option" value="options\none">
+									</template_reference>
+									<bool name="search_load_out" value="False" />
+									<bool name="owned_by_player_only" value="True" />
+								</template_reference>
+							</list>
+						</template_reference>
+					</list>
+					<list name="action_table">
+						<template_reference name="action" value="action\change_target_action">
+							<list name="actions">
+								<template_reference name="action" value="action\override_weapon_target_prereq_action">
+									<list name="requirement_table">
+										<template_reference name="required" value="requirements\required_unit_type">
+											<enum name="reason" value="usage" />
+											<locstring name="ui_name" value="0" />
+											<enum name="unit_type" value="infantry" />
+											<template_reference name="qualify_option" value="options\none">
+											</template_reference>
+											<bool name="search_load_out" value="False" />
+											<bool name="owned_by_player_only" value="True" />
+										</template_reference>
+									</list>
+									<instance_reference name="weapon_to_override" value="" />
+									<uniqueid name="id" value="1073801436" />
+									<bool name="auto_attack_only" value="True" />
+									<bool name="persist_on_weapon_change" value="True" />
+								</template_reference>
+							</list>
+							<enum name="change_target_type" value="entities" />
+							<uniqueid name="id" value="1073801434" />
+						</template_reference>
+					</list>
+					<uniqueid name="id" value="1073801435" />
 					<bool name="fire_and_forget_non_global" value="False" />
 					<template_reference name="ui_help_text" value="tables\help_text_phrase">
 						<int name="phrase_order" value="0" />
