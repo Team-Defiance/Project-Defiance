@@ -1,0 +1,273 @@
+{
+  "_schema": "Keys are blueprint keys (never display names). Unit entries: {description (\\n = separate hero bullets), cost:{time,manpower,munitions,fuel}, upkeep:{...}, reinforce:{...}, capture, detection, veterancy:[{level,bonuses (\\n = bullet lines)}], upgrades:[{key,category,title,description,costs:{time,manpower,munitions}}], abilities:[{key,category,title,description,costs:{...}}]}. Weapon entries: {description, dot:{deflection_multiplier, infantry_penetrated, vehicle_penetrated, infantry_deflected, vehicle_deflected} — dot extras enable a DoT DPS model; without them DoT weapons show tick data only}. HP, sight, speed, armor, target size and magazine come from the exported ebps/sbps/weapon data, never from here. Only hand-authored values appear; nothing is fabricated.\n\nFaction blocks (soviet, aef, german, british, west_german): {tagline?, hq_buildings:{T1..T5: {building, name, hitpoint, description, costs:{time,manpower,munitions,fuel}, units:[squad keys], upgrades:[{key,title}], note?}}}. hq_buildings is authored here because the exporter does not read building spawn lists or upgrade lists. building is the real ebps key; name is hand-authored copy for you to rename (the game's locstrings are not available in the repo). hitpoint and costs are read from the building XML (health_ext / cost_ext); units and upgrades are the real spawner_ext / upgrade_ext references. A tier with no real structure keeps hitpoint null, empty arrays and a note.",
+  "soviet": {
+    "hq_buildings": {
+      "T1": {
+        "building": "hq_mp",
+        "name": "Headquarters",
+        "hitpoint": 3000,
+        "description": "The opening tech structure. Holds the line infantry, the pioneer crew and the first heavy machine gun team, and researches medic and reserve support.\nCan reinforce infantry.",
+        "costs": { "time": 90, "manpower": 500, "munitions": 0, "fuel": 0 },
+        "units": ["strelki_riflemen_squad_defiance", "soviet_engineer_squad_defiance", "dshk38_hmgsquad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/soviet/research/hq_medics_defiance", "title": "Field Medics" },
+          { "key": "upgrade/soviet/research/mobilize_reserves_defiance", "title": "Mobilize Reserves" }
+        ]
+      },
+      "T2": {
+        "building": "barracks_mp",
+        "name": "Conscript Barracks",
+        "hitpoint": 1500,
+        "description": "The cheap infantry branch: penal battalions, scout snipers and the first scout car, with a light anti-tank team attached.\nCan reinforce infantry.",
+        "costs": { "time": 50, "manpower": 150, "munitions": 0, "fuel": 15 },
+        "units": ["penal_battalion_squad_defiance", "scout_sniper_squad_defiance", "m3_scout_car_transport_squad_defiance", "m63_45mm_squad"],
+        "upgrades": []
+      },
+      "T3": {
+        "building": "weapon_support_center_mp",
+        "name": "Weapon Support Centre",
+        "hitpoint": 1500,
+        "description": "The crew-served weapons branch: Maxim heavy machine gun, 82mm mortar, 76mm infantry gun and the 120mm heavy mortar.\nProduces artillery and anti-tank teams.",
+        "costs": { "time": 60, "manpower": 160, "munitions": 0, "fuel": 20 },
+        "units": ["maxim_hmg_squad_defiance", "pm41_82mm_mortar_squad_defiance", "zis3_76mm_squad_defiance", "120mm_hm38_squad_defiance"],
+        "upgrades": []
+      },
+      "T4": {
+        "building": "motorpool_mp",
+        "name": "Motor Pool",
+        "hitpoint": 2000,
+        "description": "The light vehicle branch: M5 halftrack, T-70 light tank and the SU-76 self-propelled gun.\nDeploys light vehicles.",
+        "costs": { "time": 90, "manpower": 160, "munitions": 0, "fuel": 75 },
+        "units": ["m5_soviet_halftrack_squad_defiance", "t70_light_tank_squad_defiance", "su76_tank_destroyer_squad_defiance"],
+        "upgrades": []
+      },
+      "T5": {
+        "building": "tank_depot_mp",
+        "name": "Tank Depot",
+        "hitpoint": 2000,
+        "description": "The heavy armour and artillery branch: T-34, KV-1, SU-85 and the Katyusha rocket battery, plus the commander-locked lend-lease and counterattack vehicles.\nDeploys heavy armour.",
+        "costs": { "time": 150, "manpower": 240, "munitions": 0, "fuel": 110 },
+        "units": ["t34_76mm_squad_defiance", "kv1_heavy_tank_squad_defiance", "su85_squad", "katyusha_132mm_squad", "t_3485_squad_counterattack", "su_100_squad_defiance", "sherman_m4a2_76"],
+        "upgrades": [],
+        "note": "The Soviet tech tree runs to a fifth structure; every other faction stops at four tiers."
+      }
+    }
+  },
+  "aef": {
+    "hq_buildings": {
+      "T1": {
+        "building": "usf_tier0_barracks_defiance",
+        "name": "Rifle Company HQ",
+        "hitpoint": 1500,
+        "description": "Rifle company and support platoon: riflemen, rear echelon, transport trucks, an ambulance and the captain.\nCan reinforce infantry.",
+        "costs": { "time": 160, "manpower": 200, "munitions": 0, "fuel": 40 },
+        "units": ["rifleman_squad_defiance", "rear_echelon_squad_defiance", "usf_wc51_transport_squad_defiance", "usf_wc54_ambulance_squad_defiance", "captain_squad_defiance_ai"],
+        "upgrades": [
+          { "key": "upgrade/aef/research/tier_0/explosives_package_defiance", "title": "Explosives Package" },
+          { "key": "upgrade/aef/research/tier_0/weapon_rack_upgrade_defiance", "title": "Weapon Racks" }
+        ]
+      },
+      "T2": {
+        "building": "usf_tier1_platoon_defiance",
+        "name": "Recon & Artillery Platoon",
+        "hitpoint": 2000,
+        "description": "The observation and indirect-fire branch: 81mm mortar, designated marksman, M2HB heavy machine gun and the M20 scout car.\nProduces reconnaissance and artillery.",
+        "costs": { "time": 290, "manpower": 275, "munitions": 0, "fuel": 90 },
+        "units": ["usf_81mm_mortar_squad_defiance", "designated_marksman_squad_defiance", "m2hb_hmg_squad_defiance", "m20_scout_car_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/aef/research/aef_tech_up/tier_1_platoon_unlock_defiance", "title": "Platoon Unlock" },
+          { "key": "upgrade/aef/research/tier_1/recon_support_authorization_defiance", "title": "Recon Support Authorization" }
+        ]
+      },
+      "T3": {
+        "building": "usf_tier2_company_defiance",
+        "name": "Heavy Weapons Company",
+        "hitpoint": 1500,
+        "description": "The anti-tank and wheeled armour branch: 57mm anti-tank gun, 75mm pack howitzer, M8 Greyhound and the M15AAA halftrack.\nProduces anti-tank guns and armoured cars.",
+        "costs": { "time": 196, "manpower": 240, "munitions": 0, "fuel": 50 },
+        "units": ["usf_57mm_atgun_squad_defiance", "75mm_pack_howitzer_squad", "m8_greyhound_squad_defiance", "m15aa_halftrack_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/aef/research/aef_tech_up/tier_2_company_unlock_defiance", "title": "Company Unlock" },
+          { "key": "upgrade/aef/research/tier_2/mobile_combat_group_authorization_defiance", "title": "Mobile Combat Group Authorization" }
+        ]
+      },
+      "T4": {
+        "building": "usf_tier3_battalion_defiance",
+        "name": "Tank Destroyer Battalion",
+        "hitpoint": 2000,
+        "description": "The tracked armour branch: M10 GMC, Sherman 75mm and 76mm, M8 Scott and the M36 Jackson.\nDeploys tanks and tank destroyers.",
+        "costs": { "time": 290, "manpower": 275, "munitions": 0, "fuel": 90 },
+        "units": ["m10_gmc_squad_defiance", "m4a3_sherman_75mm_squad_defiance", "m4a3e8_sherman_76mm_squad_defiance", "m8_scott_squad_defiance", "m36_jackson_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/aef/research/aef_tech_up/tier_3_battalion_unlock_defiance", "title": "Battalion Unlock" },
+          { "key": "upgrade/aef/research/tier_3/heavy_support_authorization_defiance", "title": "Heavy Support Authorization" },
+          { "key": "upgrade/aef/research/tier_3/unit_readiness_training_defiance", "title": "Unit Readiness Training" }
+        ]
+      }
+    }
+  },
+  "german": {
+    "hq_buildings": {
+      "T1": {
+        "building": "german_hq_mp",
+        "name": "Headquarters",
+        "hitpoint": 3000,
+        "description": "The opening tech structure: pioneers, the MG42 heavy machine gun team and Panzergrenadiere. Carries the battle-phase research that opens the later tiers.\nCan reinforce infantry.",
+        "costs": { "time": 90, "manpower": 500, "munitions": 0, "fuel": 0 },
+        "units": ["pioniere_defiance", "hmg42_machine_gun_squad_defiance", "panzergrenadiere_defiance"],
+        "upgrades": [
+          { "key": "upgrade/german/research/battle_phase_2_mp", "title": "Battle Phase 2" },
+          { "key": "upgrade/german/research/battle_phase_3_mp", "title": "Battle Phase 3" },
+          { "key": "upgrade/german/research/battle_phase_4_mp", "title": "Battle Phase 4" },
+          { "key": "upgrade/german/research/medkit_upgrade_defiance", "title": "Medical Kits" },
+          { "key": "upgrade/german/research/vehicle_skirts_global_wehr", "title": "Vehicle Side Skirts" }
+        ]
+      },
+      "T2": {
+        "building": "bereich_festung_mp",
+        "name": "Festung Position",
+        "hitpoint": 1500,
+        "description": "The infantry branch: grenadiere, the GrW 42 81mm mortar team and snipers.\nCan reinforce infantry.",
+        "costs": { "time": 50, "manpower": 80, "munitions": 0, "fuel": 10 },
+        "units": ["grenadiere_defiance", "grw42_81mm_mortar_team_defiance", "ger_sniper_defiance"],
+        "upgrades": []
+      },
+      "T3": {
+        "building": "dolch_aktionen_mp",
+        "name": "Dolch Aktionen",
+        "hitpoint": 1500,
+        "description": "The anti-tank and wheeled armour branch: Pak 40 anti-tank gun, SdKfz 251 halftrack and the Panzer II Luchs.\nProduces anti-tank guns and scout vehicles.",
+        "costs": { "time": 80, "manpower": 100, "munitions": 0, "fuel": 20 },
+        "units": ["pak40_at_squad_defiance", "sdkfz_251_halftrack_squad_mp", "panzer_ii_luchs_squad_defiance"],
+        "upgrades": [],
+        "note": "The halftrack squad is a multiplayer-variant blueprint; the mod has no single-player version of it."
+      },
+      "T4": {
+        "building": "hintere_panzerwerk_mp",
+        "name": "Hintere Panzerwerk",
+        "hitpoint": 2000,
+        "description": "The rear armour works: StuG III assault gun, Ostwind flak tank and the Panzer IV.\nDeploys assault guns and tanks.",
+        "costs": { "time": 120, "manpower": 100, "munitions": 0, "fuel": 15 },
+        "units": ["stug_iii_142_1_squad", "ostwind_squad_defiance", "panzer_iv_squad_defiance"],
+        "upgrades": []
+      },
+      "T4 Heavy": {
+        "building": "schweres_kriegswerk_mp",
+        "name": "Schweres Kriegswerk",
+        "hitpoint": 2000,
+        "description": "The costlier fourth-tier alternative: Panther, Panzerwerfer and the Stupa squad.\nDeploys heavy armour.",
+        "costs": { "time": 120, "manpower": 100, "munitions": 0, "fuel": 15 },
+        "units": ["panther_squad_defiance", "panzerwerfer_squad_defiance", "stupa_squad_defiance"],
+        "upgrades": [],
+        "note": "Wehrmacht has two fourth-tier armour works; they produce different squads at the same price."
+      }
+    }
+  },
+  "british": {
+    "hq_buildings": {
+      "T1": {
+        "building": "british_hq_truck_mp",
+        "name": "Headquarters Truck",
+        "hitpoint": 3000,
+        "description": "The opening tech structure: infantry section, Royal Engineers, Vickers machine gun and the Universal Carrier. Researches ordnance, the medic corps, weapon racks and the two anvil buildings.\nCan reinforce infantry.",
+        "costs": { "time": 90, "manpower": 500, "munitions": 0, "fuel": 0 },
+        "units": ["infantry_section_squad_defiance", "royal_engineer_squad_defiance", "vickers_machine_gun_squad_defiance", "universal_carrier_standard_defiance"],
+        "upgrades": [
+          { "key": "upgrade/british/research/tier_0/explosive_ordnance_defiance", "title": "Explosive Ordnance" },
+          { "key": "upgrade/british/research/tier_0/royal_medic_corps_defiance", "title": "Royal Medic Corps" },
+          { "key": "upgrade/british/research/tier_0/weapon_racks_defiance", "title": "Weapon Racks" },
+          { "key": "upgrade/british/research/tech_structure_1_mp", "title": "Anvil Building 1" },
+          { "key": "upgrade/british/research/tech_structure_2_mp", "title": "Anvil Building 2" }
+        ]
+      },
+      "T2": {
+        "building": "british_building_1_mp",
+        "name": "Anvil Building 1",
+        "hitpoint": 1500,
+        "description": "The precision branch: assault officer, Lovat sharpshooters, the 6-pounder anti-tank gun and the AEC armoured car.\nProduces officers, anti-tank guns and armoured cars.",
+        "costs": { "time": 17.3, "manpower": 0, "munitions": 0, "fuel": 0 },
+        "units": ["assault_officer_squad_defiance", "lovat_sharpshooter_squad_defiance", "6_pounder_at_gun_squad_defiance", "aec_armoured_car_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/british/research/tier_1/bolster_squads_defiance", "title": "Bolster Squads" },
+          { "key": "upgrade/british/research/tier_1/platoon_aec_research", "title": "AEC Platoon Research" }
+        ]
+      },
+      "T3": {
+        "building": "british_building_2_mp",
+        "name": "Anvil Building 2",
+        "hitpoint": 2000,
+        "description": "The cruiser and infantry tank branch: Centaur SPAA, Cromwell IV, Churchill VII, Sherman Firefly, Comet A34 and Sherman IV.\nDeploys tanks.",
+        "costs": { "time": 44.8, "manpower": 0, "munitions": 0, "fuel": 0 },
+        "units": ["centaur_spaa_squad_defiance", "cromwell_iv_cruiser_squad_defiance", "churchill_vii_squad_defiance", "sherman_firefly_squad_defiance", "comet_a34_cruiser_squad_defiance", "sherman_iv_75mm_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/british/research/tier_2/heavy_armour_authorisation_defiance", "title": "Heavy Armour Authorisation" }
+        ]
+      },
+      "T4": {
+        "building": null,
+        "name": "Fourth tier",
+        "hitpoint": null,
+        "description": "UK Forces has no fourth-tier tech structure in the mod.",
+        "costs": null,
+        "units": [],
+        "upgrades": [],
+        "note": "Tier-3-era British armour is fielded through doctrine squads, not a fourth building."
+      }
+    }
+  },
+  "west_german": {
+    "hq_buildings": {
+      "T1": {
+        "building": "west_german_hq_mp",
+        "name": "Headquarters",
+        "hitpoint": 3000,
+        "description": "The opening tech structure: panzer pioneers, panzerfusiliere, the MG34 heavy machine gun, the Raketenwerfer anti-tank gun, a SdKfz 251, Volksgrenadiere and the Kubelwagen.\nCan reinforce infantry.",
+        "costs": { "time": 90, "manpower": 500, "munitions": 0, "fuel": 0 },
+        "units": ["panzer_pioneer_squad_defiance", "panzerfusilier_squad_defiance", "mg34_hmg_squad_defiance", "raketenwerfer_squad_defiance", "sws_halftrack_generic_squad_defiance", "volksgrenadier_squad_defiance", "kubelwagen_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/west_german/research/combat_halftracks_global_okw", "title": "Combat Halftracks" }
+        ]
+      },
+      "T2": {
+        "building": "heavy_armor_support_mp",
+        "name": "Heavy Armour Support",
+        "hitpoint": 1920,
+        "description": "The sustainment branch: SdKfz 250 transport, SdKfz 221 scout car and the light infantry gun, plus hospital, reinforcement and withdrawal research.\nRepairs and reinforces.",
+        "costs": { "time": 45, "manpower": 150, "munitions": 0, "fuel": 15 },
+        "units": ["wg_sdkfz_250_halftrack_transport_defiance", "nachtjager_squad_defiance", "sdkfz_221_squad_defiance", "leig_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/west_german/research/t1_hospital_defiance", "title": "Field Hospital" },
+          { "key": "upgrade/west_german/research/t1_reinforcements_defiance", "title": "Reinforcements" },
+          { "key": "upgrade/west_german/research/t1_retreat_upgrade_defiance", "title": "Withdrawal" }
+        ]
+      },
+      "T3": {
+        "building": "light_armor_support_mp",
+        "name": "Light Armour Support",
+        "hitpoint": 1920,
+        "description": "The halftrack and wheeled branch: SdKfz 251 in infantry, infrared and flak variants plus the SdKfz 234, with engineer and side-tech research.\nDeploys armoured halftracks.",
+        "costs": { "time": 45, "manpower": 150, "munitions": 0, "fuel": 15 },
+        "units": ["wg_sdkfz_251_halftrack_squad_defiance", "sdkfz_251_ir_squad_defiance", "sdkfz_251_flak_squad_defiance", "sdkfz_234_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/west_german/research/t2_engineer_defiance", "title": "Pioneer Support" },
+          { "key": "upgrade/west_german/research/t2_sidetech_defiance", "title": "Side Tech" }
+        ]
+      },
+      "T4": {
+        "building": "infantry_support_mp",
+        "name": "Infantry Support",
+        "hitpoint": 1600,
+        "description": "The heavy branch: Panzer Lehr grenadiere, Panzer IV, Jagdpanzer IV, Panther, the Wurfrahmen 40 and the Ostwind flak tank, with the tank unlock and vehicle skirts.\nDeploys heavy armour.",
+        "costs": { "time": 45, "manpower": 100, "munitions": 0, "fuel": 75 },
+        "units": ["panzer_lehr_grenadiere_squad_defiance", "wg_panzer_iv_squad_defiance", "jagdpanzer_iv_squad_defiance", "wg_panther_squad_defiance", "sdkfz_251_wurfrahmen_40_squad_defiance", "wg_ostwind_squad_defiance"],
+        "upgrades": [
+          { "key": "upgrade/west_german/research/t3_tank_unlock_defiance", "title": "Heavy Tank Unlock" },
+          { "key": "upgrade/west_german/research/vehicle_skirts_global_okw", "title": "Vehicle Armour Plates" }
+        ]
+      }
+    }
+  },
+  "rifleman_squad_defiance": {
+    "description": "Tier 0 infantry unit of the US Forces."
+  }
+}

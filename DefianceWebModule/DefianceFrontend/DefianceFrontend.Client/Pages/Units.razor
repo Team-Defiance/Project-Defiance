@@ -1,0 +1,144 @@
+@page "/units"
+@inject DataStore Data
+@inject IJSRuntime JS
+
+@if (!Data.Ready)
+{
+    <main class="container my-4">
+        <p class="text-muted mono">Loading data…</p>
+    </main>
+}
+else
+{
+    <main class="container my-4">
+
+        <!-- Header block (anchor pattern: icon · h2 with accent bar · lead · hr) -->
+        <div class="row align-items-center mb-3">
+            <div class="col-auto">
+                <img src="img/defdeflogo_border.png" width="80" alt="Defiance logo">
+            </div>
+            <div class="col">
+                <h2>Units</h2>
+                <p class="mb-0">Every visible blueprint grouped by faction. Variant blueprints (<span class="mono">_defunc</span> / <span class="mono">_mp</span>) are hidden.</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+            <select class="form-select form-select-sm form-select-dark" aria-label="Filter by faction" @value="_faction" @onchange="OnFaction">
+                <option value="">All factions</option>
+                @foreach (var f in Factions.Order)
+                {
+                    <option value="@f">@Factions.Label(f)</option>
+                }
+            </select>
+            <input class="form-control form-control-sm form-control-dark" placeholder="Filter by key…" aria-label="Filter units" value="@_query" @oninput="OnQuery" />
+        </div>
+
+        <div class="accordion">
+            @foreach (var faction in Factions.Order)
+            {
+                var squads = Data.SquadsFor(faction);
+                var cards = FilterCards(squads);
+                @if ((_faction == "" || _faction == faction) && cards.Count > 0)
+                {
+                    var open = _open == faction;
+                    <div class="accordion-item" id="faction-@faction">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button @(open ? "" : "collapsed")" type="button" @onclick="() => Toggle(faction)">
+                                @Factions.Label(faction) <span class="label ms-2">@squads.Count units</span>
+                            </button>
+                        </h2>
+                        <div class="accordion-collapse collapse @(open ? "show" : "")">
+                            <div class="accordion-body">
+                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                                    @foreach (var squad in cards)
+                                    {
+                                        <div class="col">
+                                            <div class="card p-3 h-100">
+                                                <a class="card-title mono" href="unit/@squad.Key">@squad.Key</a>
+                                                <div class="entry d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="label">Pop / Slots</span>
+                                                    <span class="value">@PopSlots(squad)</span>
+                                                </div>
+                                                <div class="entry d-flex justify-content-between align-items-center">
+                                                    <span class="label">Weapons resolved</span>
+                                                    <span class="value">@Resolved(squad)</span>
+                                                </div>
+                                                <div class="mt-2">
+                                                    @foreach (var t in squad.SquadTypes.Take(4))
+                                                    {
+                                                        <span class="chip"><span class="num">@t</span></span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+    </main>
+}
+
+@code {
+    private string _faction = "";
+    private string _query = "";
+    private string _open = Factions.Order[0];
+    private bool _hashApplied;
+
+    protected override async Task OnInitializedAsync() => await Data.LoadAsync();
+
+    /// <summary>location.hash picks the faction on first render, like units.html did.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The "Loading data…" pass uses up firstRender, so track the hash pass ourselves.
+        if (_hashApplied || !Data.Ready) return;
+        _hashApplied = true;
+
+        var hash = await JS.InvokeAsync<string>("eval", "location.hash.slice(1).toLowerCase()") ?? "";
+        if (Factions.Names.ContainsKey(hash))
+        {
+            _faction = hash;
+            _open = hash;
+            StateHasChanged();
+            await JS.InvokeVoidAsync(
+                "eval",
+                "const el = document.getElementById('faction-' + location.hash.slice(1));" +
+                "if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });");
+        }
+    }
+
+    private void Toggle(string faction) => _open = _open == faction ? "" : faction;
+
+    private void OnQuery(ChangeEventArgs e) => _query = e.Value?.ToString() ?? "";
+
+    private void OnFaction(ChangeEventArgs e)
+    {
+        _faction = e.Value?.ToString() ?? "";
+        if (_faction.Length > 0) _open = _faction;
+    }
+
+    // Filtering mirrors units.html applyFilters: faction select + case-insensitive key search.
+    private IReadOnlyList<SquadEntry> FilterCards(IReadOnlyList<SquadEntry> squads)
+    {
+        var q = _query.Trim().ToLowerInvariant();
+        if (q.Length == 0) return squads;
+        return squads.Where(s => CardText(s).Contains(q)).ToList();
+    }
+
+    private static string CardText(SquadEntry s) =>
+        string.Join(" ", s.Key, PopSlots(s), Resolved(s).ToString(), string.Join(" ", s.SquadTypes)).ToLowerInvariant();
+
+    private static int Resolved(SquadEntry s) => s.Weapons.Count(w => w.Resolves);
+
+    private static string PopSlots(SquadEntry s) => $"{Num(s.PersonnelPop)} / {Num(s.NumSlots)}";
+
+    private static string Num(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+}

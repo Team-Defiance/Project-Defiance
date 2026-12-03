@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Units — Defiance DPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+3:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="css/bootstrap.min.css" rel="stylesheet">
+<link href="css/theme.css" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm border-bottom">
+        <div class="container-fluid container-xl">
+
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="img/defdeflogo_border.png" width="34" height="34" alt="Defiance logo" class="me-2">
+                <span class="h4 mb-0 text-light">
+                    Defiance
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-light" href="#" data-bs-toggle="dropdown">
+                            Factions
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="units.html#soviet">Soviet Union</a></li>
+                            <li><a class="dropdown-item" href="units.html#german">Wehrmacht</a></li>
+                            <li><a class="dropdown-item" href="units.html#aef">US Forces</a></li>
+                            <li><a class="dropdown-item" href="units.html#british">UK Forces</a></li>
+                            <li><a class="dropdown-item" href="units.html#west_german">Oberkommando West</a></li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item"><a class="nav-link text-light" href="units.html">Units</a></li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container my-4">
+
+    <!-- Header block (anchor pattern: icon · h2 with accent bar · lead · hr) -->
+    <div class="row align-items-center mb-3">
+        <div class="col-auto">
+            <img src="img/defdeflogo_border.png" width="80" alt="Defiance logo">
+        </div>
+        <div class="col">
+            <h2>Units</h2>
+            <p class="mb-0">Every visible blueprint grouped by faction. Variant blueprints (<span class="mono">_defunc</span> / <span class="mono">_mp</span>) are hidden.</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+        <select id="faction-filter" class="form-select form-select-sm form-select-dark" aria-label="Filter by faction">
+            <option value="">All factions</option>
+            <option value="soviet">Soviet Union</option>
+            <option value="aef">US Forces</option>
+            <option value="german">Wehrmacht</option>
+            <option value="british">UK Forces</option>
+            <option value="west_german">Oberkommando West</option>
+        </select>
+        <input id="search" class="form-control form-control-sm form-control-dark" placeholder="Filter by key…" aria-label="Filter units">
+    </div>
+
+    <div id="by-faction" class="accordion"></div>
+
+</main>
+
+<footer class="bg-dark text-light mt-5 pt-4 pb-2 border-top">
+    <div class="container container-xl">
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <h5>Defiance Stats</h5>
+                <p class="text-muted small">
+                    A stats dump page for all things Defiance related.
+                </p>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <h5>Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-decoration-none text-muted">GitHub</a></li>
+                </ul>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <h5>Connect</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-decoration-none text-muted">Discord</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="text-center border-top pt-3 mt-3">
+            <p class="text-muted small mb-0">&copy; Defiance</p>
+        </div>
+
+    </div>
+</footer>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+<script type="module">
+import { loadData, uiVisible, factionLabel } from './js/data.js';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const { units } = await loadData();
+const visible = units.filter(s => uiVisible(s.key));
+
+const byFaction = new Map();
+for (const s of visible) {
+  if (!byFaction.has(s.faction)) byFaction.set(s.faction, []);
+  byFaction.get(s.faction).push(s);
+}
+// Display order follows the mod's five factions, not alphabetical keys.
+const order = ['soviet', 'aef', 'german', 'british', 'west_german'];
+const factions = [...byFaction.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+const hash = location.hash ? location.hash.slice(1).toLowerCase() : null;
+
+const openFaction = hash ?? order[0];
+document.getElementById('by-faction').innerHTML = factions.map((f, i) => {
+  const open = f === openFaction;
+  return `
+  <div class="accordion-item" data-faction="${esc(f)}">
+    <h2 class="accordion-header">
+      <button class="accordion-button ${open ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#f${i}">
+        ${esc(factionLabel(f))} <span class="label ms-2">${byFaction.get(f).length} units</span>
+      </button>
+    </h2>
+    <div id="f${i}" class="accordion-collapse collapse ${open ? 'show' : ''}" data-bs-parent="#by-faction">
+      <div class="accordion-body">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+          ${byFaction.get(f).map(s => unitCard(s)).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}).join('');
+
+function unitCard(s) {
+  const wp = (s.weapons ?? []).filter(w => w.resolves).length;
+  return `<div class="col">
+    <div class="card p-3 h-100">
+      <a class="card-title mono" href="unit.html?key=${encodeURIComponent(s.key)}">${esc(s.key)}</a>
+      <div class="entry d-flex justify-content-between align-items-center mb-2">
+        <span class="label">Pop / Slots</span>
+        <span class="value">${s.personnel_pop ?? '—'} / ${s.num_slots ?? '—'}</span>
+      </div>
+      <div class="entry d-flex justify-content-between align-items-center">
+        <span class="label">Weapons resolved</span>
+        <span class="value">${wp}</span>
+      </div>
+      <div class="mt-2">${(s.squad_type ?? []).slice(0, 4).map(t => `<span class="chip"><span class="num">${esc(t)}</span></span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+const search = document.getElementById('search');
+const factionFilter = document.getElementById('faction-filter');
+
+function applyFilters() {
+  const q = search.value.toLowerCase();
+  const fSel = factionFilter.value;
+  document.querySelectorAll('#by-faction .accordion-item').forEach(item => {
+    const f = item.dataset.faction;
+    const factionOk = !fSel || f === fSel;
+    let any = false;
+    item.querySelectorAll('.card').forEach(c => {
+      const hit = factionOk && (!q || c.textContent.toLowerCase().includes(q));
+      c.parentElement.style.display = hit ? '' : 'none';
+      if (hit) any = true;
+    });
+    item.style.display = (factionOk && any) ? '' : 'none';
+  });
+  if (fSel) {
+    const item = document.querySelector(`#by-faction [data-faction="${CSS.escape(fSel)}"]`);
+    if (item) bootstrap.Collapse.getOrCreateInstance(item.querySelector('.accordion-collapse')).show();
+  }
+}
+
+search.addEventListener('input', applyFilters);
+factionFilter.addEventListener('change', () => {
+  applyFilters();
+  const item = document.querySelector(`#by-faction [data-faction="${CSS.escape(factionFilter.value)}"]`);
+  if (item) item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+if (hash) {
+  const item = document.querySelector(`#by-faction [data-faction="${CSS.escape(hash)}"]`);
+  if (item) {
+    factionFilter.value = hash;
+    item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+</script>
+</body>
+</html>

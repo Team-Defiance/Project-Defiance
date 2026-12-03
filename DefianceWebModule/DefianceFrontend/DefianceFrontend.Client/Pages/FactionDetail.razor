@@ -1,0 +1,397 @@
+@page "/faction/{Faction}"
+@using System.Text.Json
+@inject DataStore Data
+
+@if (!Data.Ready)
+{
+    <main class="container-xl my-4">
+        <p class="text-muted mono">Loading data…</p>
+    </main>
+}
+else if (Faction is null || !Factions.Names.ContainsKey(Faction))
+{
+    <main class="container-xl my-4">
+        <div class="card p-3">
+            <h1 class="page-title font-head mb-1">Faction not found</h1>
+            <div class="key mono mt-1">@Faction</div>
+            <ul class="mb-0 mt-2 ps-3">
+                <li>No faction with this key in the exports. <a href="units" class="text-decoration-none">Browse all units</a></li>
+            </ul>
+        </div>
+    </main>
+}
+else
+{
+    var faction = Faction;
+    var tiers = TechStructures(faction);
+    var produced = tiers.SelectMany(t => t.Units).Select(u => u.Key).ToHashSet(StringComparer.Ordinal);
+    var other = OtherUnits(faction, produced);
+
+    <main class="container-xl my-4">
+
+        <!-- Header row, mirroring the usfaction anchor -->
+        <div class="row align-items-center mb-3 g-3">
+            <div class="col-auto">
+                <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+            </div>
+            <div class="col">
+                <h2 class="page-title font-head mb-1">@Factions.Label(faction)</h2>
+                <p class="mb-0">@FactionTaglines.For(faction)</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- Tech structures: each tier lists the units it produces and the upgrades attached to it -->
+        <h2 class="mb-3">Buildings</h2>
+        @if (tiers.Count == 0)
+        {
+            <div class="card p-3 mb-4">
+                <p class="text-muted small mb-0">
+                    No tech structures are authored for this faction yet. The tier blocks live in
+                    <span class="mono">manual.json</span>, where names, descriptions and costs are written by hand.
+                </p>
+            </div>
+        }
+        else
+        {
+            @foreach (var tier in tiers)
+            {
+                var label = tier.Label;
+                <div class="card mb-4 p-3">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-auto">
+                            <img src="img/defdeflogo_border.png" class="card-icon" alt="Structure icon placeholder">
+                        </div>
+                        <div class="col">
+                            <h5 class="mb-1">@tier.Name</h5>
+                            <div class="label mb-1">@label · Production building</div>
+                            @if (tier.Lines.Count > 0)
+                            {
+                                <p class="mb-1">@tier.Lines[0]</p>
+                                @if (tier.Lines.Count > 1)
+                                {
+                                    <ul class="mb-0 ps-3 small text-muted">
+                                        @foreach (var line in tier.Lines.Skip(1))
+                                        {
+                                            <li>@line</li>
+                                        }
+                                    </ul>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">—</p>
+                            }
+                            @if (!string.IsNullOrEmpty(tier.Building))
+                            {
+                                <div class="key mono mt-1">@tier.Building</div>
+                            }
+                            @if (!string.IsNullOrEmpty(tier.Note))
+                            {
+                                <p class="text-muted small mt-2 mb-0">@tier.Note</p>
+                            }
+                        </div>
+                        <div class="col-auto text-end stat">
+                            <div class="label">HP</div>
+                            <div class="value">@Num(tier.Hp)</div>
+                            <hr>
+                            <div class="label">Cost</div>
+                            <div class="d-flex gap-3 justify-content-end">
+                                <div class="cost"><span class="dot manpower"></span>@Num(tier.Manpower)</div>
+                                <div class="cost"><span class="dot munitions"></span>@Num(tier.Munitions)</div>
+                                <div class="cost"><span class="dot fuel"></span>@Num(tier.Fuel)</div>
+                            </div>
+                            <hr>
+                            <div class="label">Build time</div>
+                            <div class="value">@Secs(tier.Time)</div>
+                        </div>
+                    </div>
+
+                    @if (tier.Units.Count > 0 || tier.Upgrades.Count > 0)
+                    {
+                        <hr>
+                        <div class="accordion">
+                            @if (tier.Units.Count > 0)
+                            {
+                                var prodKey = $"tier-{faction}-{label}-units";
+                                var prodOpen = _open.Contains(prodKey);
+                                <div class="accordion-item">
+                                    <button class="accordion-button @(prodOpen ? "" : "collapsed")" type="button"
+                                            @onclick="() => Toggle(prodKey)">
+                                        Produces
+                                    </button>
+                                    <div class="accordion-collapse collapse @(prodOpen ? "show" : "")">
+                                        <div class="accordion-body">
+                                            @foreach (var row in tier.Units)
+                                            {
+                                                <div class="mb-3 d-flex justify-content-between align-items-center entry">
+                                                    <div class="flex-grow-1">
+                                                        <h5 class="mb-0">
+                                                            <a class="text-decoration-none" href="unit/@row.Key">@row.Name</a>
+                                                        </h5>
+                                                        <p class="mb-0 text-muted small">@row.Summary</p>
+                                                        <div class="key mono mt-1">@row.Key</div>
+                                                    </div>
+                                                    <div class="col-auto text-end stat">
+                                                        <div class="label">Pop</div>
+                                                        <div class="value">@Num(row.Pop)</div>
+                                                        <hr>
+                                                        <div class="label">Slots</div>
+                                                        <div class="value">@Num(row.Slots)</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (tier.Upgrades.Count > 0)
+                            {
+                                var upgKey = $"tier-{faction}-{label}-upgrades";
+                                var upgOpen = _open.Contains(upgKey);
+                                <div class="accordion-item">
+                                    <button class="accordion-button @(upgOpen ? "" : "collapsed")" type="button"
+                                            @onclick="() => Toggle(upgKey)">
+                                        Upgrades
+                                    </button>
+                                    <div class="accordion-collapse collapse @(upgOpen ? "show" : "")">
+                                        <div class="accordion-body">
+                                            @foreach (var (key, title) in tier.Upgrades)
+                                            {
+                                                <div class="mb-3 d-flex justify-content-between align-items-center entry">
+                                                    <div class="flex-grow-1">
+                                                        <h5 class="mb-0">@title</h5>
+                                                        <p class="mb-0 text-muted small">Research cost and effect are not authored yet.</p>
+                                                        <div class="key mono mt-1">@key</div>
+                                                    </div>
+                                                    <div class="col-auto text-end stat">
+                                                        <div class="label">Research</div>
+                                                        <div class="value">—</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+
+        <hr>
+
+        <!-- Units that no tech structure produces: doctrine and commander squads -->
+        
+        @* @if (other.Count > 0)
+        {
+            <h2 class="mb-3">Units outside the tech tree</h2>
+            <div class="accordion mb-4">
+                @foreach (var (category, rows) in other)
+                {
+                    var key = $"faction-{faction}-{category}";
+                    var open = _open.Contains(key);
+                    <div class="accordion-item">
+                        <button class="accordion-button @(open ? "" : "collapsed")" type="button"
+                                @onclick="() => Toggle(key)">
+                            @CategoryLabel(category) · @rows.Count UNITS
+                        </button>
+                        <div class="accordion-collapse collapse @(open ? "show" : "")">
+                            <div class="accordion-body">
+                                @foreach (var row in rows)
+                                {
+                                    <div class="mb-3 d-flex justify-content-between align-items-center entry">
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-0">
+                                                <a class="text-decoration-none" href="unit/@row.Key">@row.Name</a>
+                                            </h5>
+                                            <p class="mb-0 text-muted small">@row.Summary</p>
+                                            <div class="key mono mt-1">@row.Key</div>
+                                        </div>
+                                        <div class="col-auto text-end stat">
+                                            <div class="label">Pop</div>
+                                            <div class="value">@Num(row.Pop)</div>
+                                            <hr>
+                                            <div class="label">Slots</div>
+                                            <div class="value">@Num(row.Slots)</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        } *@
+
+        <p class="key mono mt-3">
+            Weapon statistics and DPS live on the unit page — a weapon is carried by a unit, never listed on its own here.
+        </p>
+
+    </main>
+}
+
+@code {
+    [Parameter] public string? Faction { get; set; }
+
+    private readonly HashSet<string> _open = new(StringComparer.Ordinal);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Data.LoadAsync();
+        if (Faction is not null)
+        {
+            var first = TechStructures(Faction).FirstOrDefault(t => t.Units.Count > 0);
+            if (first is not null) _open.Add($"tier-{Faction}-{first.Label}-units");
+        }
+    }
+
+    private void Toggle(string key)
+    {
+        if (!_open.Remove(key)) _open.Add(key);
+    }
+
+    private static string CategoryLabel(string category) => category switch
+    {
+        "soldiers" => "Soldiers",
+        "vehicles" => "Vehicles",
+        "doctrine" or "doctrines" => "Doctrine",
+        "commander" => "Commander",
+        "team_weapons" or "teamweapons" => "Team weapons",
+        "tiered" => "Tiered units",
+        _ => TitleCase(category)
+    };
+
+    private static string DisplayName(string key)
+    {
+        var tokens = key.Split('_')
+            .Where(t => t.Length > 0 && t is not ("defiance" or "ai" or "mp" or "defunc"))
+            .Select(w => char.ToUpper(w[0]) + w[1..])
+            .ToList();
+        return tokens.Count > 0 ? string.Join(' ', tokens) : TitleCase(key);
+    }
+
+    private static string TitleCase(string key) =>
+        string.Concat(key.Split('_').Select(w => w.Length == 0 ? w : char.ToUpper(w[0]) + w[1..]));
+
+    private static string Num(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? ((long)Math.Round(v.Value)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+
+    private static string Secs(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? $"{(long)Math.Round(v.Value)}s" : "—";
+
+    private static string JsonStr(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String
+            ? v.GetString() ?? "" : "";
+
+    private static double? JsonNum(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number
+            ? v.GetDouble() : null;
+
+    private static List<string> JsonStrList(JsonElement e, string name)
+    {
+        var list = new List<string>();
+        if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Array)
+            foreach (var item in v.EnumerateArray())
+                if (item.ValueKind == JsonValueKind.String) list.Add(item.GetString()!);
+        return list;
+    }
+
+    private sealed record UnitRow(string Key, string Name, string Summary, double? Pop, double? Slots);
+
+    private sealed record TierRow(string Label, string Building, string Name, List<string> Lines, string Note,
+        double? Hp, double? Time, double? Manpower, double? Munitions, double? Fuel,
+        List<UnitRow> Units, List<(string Key, string Title)> Upgrades);
+
+    /// <summary>Tech structures authored in manual.json; keys are the real spawn and upgrade references.</summary>
+    private List<TierRow> TechStructures(string faction)
+    {
+        var rows = new List<TierRow>();
+        if (!Data.Manual.TryGetValue(faction, out JsonElement block) || block.ValueKind != JsonValueKind.Object)
+            return rows;
+        if (!block.TryGetProperty("hq_buildings", out JsonElement tiers) || tiers.ValueKind != JsonValueKind.Object)
+            return rows;
+
+        foreach (var tier in tiers.EnumerateObject())
+        {
+            if (tier.Value.ValueKind != JsonValueKind.Object) continue;
+            var b = tier.Value;
+
+            double? time = null, manpower = null, munitions = null, fuel = null;
+            if (b.TryGetProperty("costs", out JsonElement costs) && costs.ValueKind == JsonValueKind.Object)
+            {
+                time = JsonNum(costs, "time");
+                manpower = JsonNum(costs, "manpower");
+                munitions = JsonNum(costs, "munitions");
+                fuel = JsonNum(costs, "fuel");
+            }
+
+            var lines = JsonStr(b, "description").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+            var units = new List<UnitRow>();
+            foreach (var key in JsonStrList(b, "units"))
+                units.Add(UnitRowFor(key));
+
+            var upgrades = new List<(string Key, string Title)>();
+            if (b.TryGetProperty("upgrades", out JsonElement upg) && upg.ValueKind == JsonValueKind.Array)
+                foreach (var item in upg.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object) continue;
+                    string key = JsonStr(item, "key");
+                    if (key.Length == 0) continue;
+                    upgrades.Add((key, JsonStr(item, "title") is { Length: > 0 } t ? t : DisplayName(key.Split('/').Last())));
+                }
+
+            rows.Add(new TierRow(tier.Name, JsonStr(b, "building"),
+                JsonStr(b, "name") is { Length: > 0 } n ? n : tier.Name,
+                lines, JsonStr(b, "note"), JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades));
+        }
+        return rows;
+    }
+
+    /// <summary>
+    /// Display row for a squad key. Names prefer authored copy, then an alphabetic sbps ScreenName;
+    /// internal identifiers (e.g. "2651") never become the title.
+    /// </summary>
+    private UnitRow UnitRowFor(string key)
+    {
+        var authoredName = Data.Manual.TryGetValue(key, out JsonElement m) && m.ValueKind == JsonValueKind.Object
+            ? JsonStr(m, "screen_name") : "";
+        Data.Squads.TryGetValue(key, out SquadEntry? squad);
+        var name = !string.IsNullOrEmpty(authoredName) ? authoredName
+            : squad?.ScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : DisplayName(key);
+
+        var authoredDesc = JsonStr(m, "description");
+        var summary = !string.IsNullOrEmpty(authoredDesc) ? authoredDesc.Split('\n')[0] : "—";
+        return new UnitRow(key, name, summary, squad?.PersonnelPop, squad?.NumSlots);
+    }
+
+    /// <summary>Visible faction squads no tech structure produces, grouped by exporter category.</summary>
+    private List<(string Category, List<UnitRow>)> OtherUnits(string faction, HashSet<string> produced)
+    {
+        var buckets = new Dictionary<string, List<UnitRow>>(StringComparer.Ordinal);
+        foreach (var (key, entry) in Data.Index)
+        {
+            if (entry.ValueKind != JsonValueKind.Object) continue;
+            if (JsonStr(entry, "root") != "sbps" || JsonStr(entry, "faction") != faction) continue;
+            if (!DataStore.IsVisible(key) || produced.Contains(key)) continue;
+            if (!Data.Squads.TryGetValue(key, out SquadEntry? squad) || squad is null) continue;
+
+            var category = JsonStr(entry, "category");
+            if (string.IsNullOrEmpty(category)) category = "units";
+            else if (category.StartsWith("tier", StringComparison.Ordinal)) category = "tiered";
+            if (!buckets.TryGetValue(category, out List<UnitRow>? rows))
+                buckets[category] = rows = new List<UnitRow>();
+            rows.Add(UnitRowFor(key));
+        }
+
+        var order = new[] { "soldiers", "vehicles", "doctrine", "commander", "tiered" };
+        var result = new List<(string, List<UnitRow>)>();
+        foreach (var name in order.Concat(buckets.Keys.Where(k => !order.Contains(k)).Order()))
+            if (buckets.TryGetValue(name, out List<UnitRow>? rows) && rows.Count > 0)
+                result.Add((name, rows.OrderBy(r => r.Name).ToList()));
+        return result;
+    }
+}

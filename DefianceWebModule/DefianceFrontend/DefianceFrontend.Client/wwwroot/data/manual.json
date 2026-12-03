@@ -1,0 +1,6 @@
+{
+  "_schema": "Keys are blueprint keys (never display names). Unit entries: {description (\\n = separate hero bullets), cost:{time,manpower,munitions,fuel}, upkeep:{...}, reinforce:{...}, capture, detection, veterancy:[{level,bonuses (\\n = bullet lines)}], upgrades:[{key,category,title,description,costs:{time,manpower,munitions}}], abilities:[{key,category,title,description,costs:{...}}]}. Weapon entries: {description, dot:{deflection_multiplier, infantry_penetrated, vehicle_penetrated, infantry_deflected, vehicle_deflected} — dot extras enable a DoT DPS model; without them DoT weapons show tick data only}. HP, sight, speed, armor, target size and magazine come from the exported ebps/sbps/weapon data, never from here. Only hand-authored values appear; nothing is fabricated.",
+  "rifleman_squad_defiance": {
+    "description": "Tier 0 infantry unit of the US Forces."
+  }
+}

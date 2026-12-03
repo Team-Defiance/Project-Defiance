@@ -61,6 +61,14 @@ public sealed record Hardpoint(int Slot, double? ParentHardpoint, IReadOnlyList<
 public sealed record LoadoutEntry(string? Ref, string? Key, double? Num);
 
 /// <summary>
+/// One rank inside <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>:
+/// position 1..5 and the <c>experience_value</c> XP threshold. Rank effects live inside
+/// the squad's actions and are not modelled here; the website fills a hand-authored
+/// description string instead.
+/// </summary>
+public sealed record VeterancyRank(int Level, double? Xp);
+
+/// <summary>
 /// One <c>squad_requirement_ext/requirement_table</c> row: the outer requirement template, the nested
 /// requirement templates inside it, and every <c>instance_reference</c> value inside it (upgrade, squad,
 /// slot_item, resource paths are kept raw - none of them resolve inside instances/).
@@ -229,6 +237,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<SquadRaceData> RaceData { get; init; } // squad_ui_ext/race_list/race_data, all entries
     public required IReadOnlyList<string> SquadTypes { get; init; } // squad_type_ext/squad_type_list
     public required Veterancy? Veterancy { get; init; }      // squad_shared_veterancy_ext inline overrides
+    public required IReadOnlyList<VeterancyRank> VeterancyRanks { get; init; } // squad_veterancy_ext ranks, level = position 1..5
     public required IReadOnlyList<RequirementEntry> Requirements { get; init; } // squad_requirement_ext/requirement_table
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields

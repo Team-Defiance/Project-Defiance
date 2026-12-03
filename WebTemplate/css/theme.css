@@ -1,0 +1,447 @@
+:root {
+  --accent: #d4a017;
+  --card: #1b1b1b;
+  --card-bg: var(--card); /* alias: the anchor's original name for the card background */
+  --border: #2a2a2a;
+
+  /* template aliases (same literal values the anchor used) */
+  --bg: #121212;
+  --card-2: #222222;
+  --text: #ddd;
+  --label: #888;
+  --near: #4caf50;
+  --mid: #e0a030;
+  --far: #d05040;
+  --chart: #35b6ae;
+  --font-head: 'Oswald', sans-serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background-color: #121212;
+  color: #ddd;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+/* DEVIATION: anchor's h2 bar applies to every h2; accordion headers are h2
+   wrappers and must stay flat, so they are excluded. */
+h2:not(.accordion-header) {
+  border-left: 4px solid var(--accent);
+  padding-left: 10px;
+}
+
+h5 {
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.stat {
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.card {
+  background-color: var(--card);
+  border-color: var(--border) !important;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+hr {
+  border-color: var(--border);
+}
+
+/* Bootstrap border utilities carry the anchor's inline border-color values. */
+.border-top, .border-bottom {
+  border-color: var(--border) !important;
+}
+
+/* Entry layout — anchor verbatim. .entry is for list rows only; each row
+   supplies its own bootstrap flex classes (d-flex justify-content-between). */
+.entry {
+  padding: 8px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background-color: #151515;
+}
+
+/* Inline cost row */
+.cost-line {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+/* Icon styling */
+.unit-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  background-color: #111;
+  padding: 4px;
+  aspect-ratio: 1 / 1;
+}
+
+/* Right column alignment (anchor's later rule wins: min-width 95px) */
+.accordion-body .text-end {
+  min-width: 95px;
+  border-left: 1px solid #222;
+  padding-left: 10px;
+}
+
+/* Tighten text */
+.accordion-body p {
+  margin-bottom: 0;
+}
+.accordion-body > div {
+  display: flex;
+  gap: 12px;
+}
+/* DEVIATION: nested accordions inside an accordion-body must
+   stay vertical, so they opt out of the anchor's > div flex rule. */
+.accordion-body .accordion {
+  display: block;
+}
+.accordion-body .cost {
+  justify-content: flex-end;
+}
+
+.cost {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.time { background: #4aa3ff; }
+.manpower { background: #ffd24a; }
+.munitions { background: #ff4a4a; }
+.fuel { background: #4aff88; }
+.population { background: #c084fc; }
+
+/* Navbar / footer — anchor verbatim */
+.bg-dark {
+  background: linear-gradient(to bottom, #1a1a1a, #121212) !important;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.navbar-brand {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.5px;
+}
+.nav-link {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.dropdown-menu {
+  background-color: #1b1b1b;
+  border: 1px solid var(--border);
+}
+.dropdown-item {
+  color: #ccc;
+}
+.dropdown-item:hover {
+  background-color: #2a2a2a;
+  color: var(--accent);
+}
+.nav-link:hover {
+  color: var(--accent) !important;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Accordions — anchor verbatim (border is --border, not the older #222) */
+.accordion-body {
+  background-color: #181818;
+  color: #ccc;
+}
+.accordion-collapse {
+  background-color: #181818;
+}
+.accordion-body + .accordion-body {
+  border-top: 1px solid var(--border);
+}
+.accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.accordion-button {
+  background-color: #1f1f1f;
+  color: #ddd;
+}
+.accordion-button:not(.collapsed) {
+  background-color: #2a2a2a;
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Page classes — no anchor equivalent; used by index.html, units.html
+   and unit.html (chart classes included).
+   --------------------------------------------------------------------------- */
+
+a { color: var(--accent); }
+a:hover { color: #f0c04a; }
+
+/* Contrast-safe muted text everywhere (Bootstrap's default is too dark on #1b1b1b). */
+.text-muted { color: var(--label) !important; }
+.text-chart { color: var(--chart); }
+
+/* DEVIATION: contrast-safe muted text in the footer; links sit tight under
+   their headings (the anchor's wide 0.75rem/1rem link padding was dropped by
+   request — user preference over anchor spec). */
+footer .text-muted { color: var(--label) !important; }
+footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
+
+/* Form controls and buttons (replace former inline styles). */
+.form-control-dark {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+  max-width: 280px;
+}
+.form-select-dark {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+  max-width: 220px;
+}
+.form-control-dark:focus, .form-select-dark:focus {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.25rem rgba(212, 160, 23, 0.25);
+}
+.btn-accent {
+  background-color: var(--accent);
+  color: #121212;
+  font-family: 'Oswald', sans-serif;
+}
+.btn-accent:hover {
+  background-color: #f0c04a;
+  color: #121212;
+}
+
+/* Card-row hero icon (replicates the anchor's inline img sizing). */
+.card-icon {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+}
+
+/* Numeric chips, faction badges, mono helpers */
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  margin: 0.2rem 0.4rem 0.2rem 0;
+}
+.chip .num { font-family: var(--font-mono); color: var(--accent); }
+.badge-note { background: var(--card-2); color: var(--label); border: 1px solid var(--border); font-weight: 400; }
+.mono { font-family: var(--font-mono); }
+.key { font-family: var(--font-mono); color: var(--label); font-size: 0.78rem; }
+.card-title { color: var(--accent); }
+.entry .value { font-family: var(--font-mono); color: var(--text); }
+
+/* Hand-authored veterancy descriptions: multi-line copy */
+.vet-desc { white-space: pre-line; color: var(--text); }
+
+/* Range-band text colours */
+.band-near { color: var(--near); }
+.band-mid { color: var(--mid); }
+.band-far { color: var(--far); }
+
+/* DPS charts */
+.chart-svg { width: 100%; height: auto; display: block; background: var(--card-2); border: 1px solid var(--border); }
+.chart-line { stroke: var(--chart); stroke-width: 1.6; fill: none; }
+.chart-axis { stroke: var(--border); stroke-width: 1; }
+.chart-text { fill: var(--label); font-family: var(--font-mono); font-size: 10px; }
+.chart-band-near { stroke: var(--near); stroke-width: 1; }
+.chart-band-mid { stroke: var(--mid); stroke-width: 1; }
+.chart-band-far { stroke: var(--far); stroke-width: 1; }
+
+/* ---------------------------------------------------------------------------
+   Unit-page classes — CoH3-style layout used by unit.html.
+   --------------------------------------------------------------------------- */
+
+/* Tabs */
+.nav-tabs {
+  border-bottom: 1px solid var(--border);
+}
+.nav-tabs .nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--label);
+  background-color: #181818;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+.nav-tabs .nav-link:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
+.nav-tabs .nav-link.active {
+  color: var(--chart);
+  background-color: var(--card-2);
+  border-color: var(--border);
+}
+
+/* Hero header */
+.crumb {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.unit-class {
+  color: var(--label);
+  font-size: 0.9rem;
+}
+.emblem {
+  width: 8rem;
+  height: 8rem;
+  object-fit: contain;
+}
+
+/* Label-left / value-right stat rows */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 6px 0;
+  border-bottom: 1px solid #222;
+}
+.stat-row:last-child {
+  border-bottom: none;
+}
+.stat-row .value {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+/* Damage/Range highlight boxes */
+.band-strip {
+  display: flex;
+  gap: 8px;
+}
+.band-box {
+  flex: 1;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-top: 3px solid currentColor;
+  border-radius: 4px;
+  padding: 0.5rem 0.7rem;
+}
+.band-box .num {
+  font-family: var(--font-mono);
+  color: var(--text);
+  font-size: 1rem;
+  margin: 0.2rem 0;
+}
+
+/* Hitpoints bar */
+.hp-bar {
+  display: flex;
+  gap: 4px;
+}
+.hp-bar .bar {
+  flex: 1;
+  background-color: var(--chart);
+  color: #121212;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 3px;
+}
+
+/* Cost dots */
+.dot-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+.dot-row .value {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+/* Veterancy rank stars */
+.stars {
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Landing Page (index.html) — Tactical Database Layout
+   --------------------------------------------------------------------------- */
+
+.font-head {
+    font-family: var(--font-head);
+    letter-spacing: 1px;
+}
+
+/* Directory List */
+.faction-list { background: var(--card); }
+.faction-row {
+    transition: background-color 0.15s ease, padding-left 0.15s ease;
+    /* Inset shadow instead of border-left: Bootstrap's list-group-flush and
+       .border-secondary (!important) would otherwise suppress the accent. */
+    box-shadow: inset 3px 0 0 transparent;
+}
+.faction-row:hover {
+    background-color: var(--card-2) !important;
+    box-shadow: inset 3px 0 0 var(--accent);
+    padding-left: 1.5rem !important; /* Slide effect */
+}
+.faction-row-last { border-bottom: none; }
+
+/* Page title (replaces former inline styles on index.html) */
+.page-title {
+    font-size: 1.75rem;
+    letter-spacing: 1px;
+    border: none;
+    padding: 0;
+}
+
+/* Fixed-width labels in the stat legend */
+.legend-label { width: 50px; flex-shrink: 0; }

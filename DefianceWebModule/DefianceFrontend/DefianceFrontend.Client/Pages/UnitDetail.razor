@@ -1,0 +1,803 @@
+@page "/unit/{Key}"
+@using System.Text.Json
+@using CoH2.Dps
+@inject DataStore Data
+
+@if (!Data.Ready)
+{
+    <main class="container-xl my-4">
+        <p class="text-muted mono">Loading data…</p>
+    </main>
+}
+else if (Squad is null)
+{
+    <main class="container-xl my-4">
+
+        <div class="card p-3 mb-3">
+            <div class="row align-items-center g-3">
+                <div class="col-lg">
+                    <div class="crumb mb-1">unit</div>
+                    <h1 class="mb-0">Unit not found</h1>
+                    <div class="key mono mt-1">@Key</div>
+                    <ul class="mb-0 mt-2 ps-3">
+                        <li>Blueprint not in exports. <a href="units">Browse all units</a></li>
+                    </ul>
+                </div>
+                <div class="col-auto text-center">
+                    <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" type="button" role="tab">Stats</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" role="tabpanel">
+                        <div class="label">No data.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+}
+else
+{
+    var squad = Squad!;
+    var manual = ManualFor(squad.Key);
+    var entity = EntityOf(squad);
+
+    <main class="container-xl my-4">
+
+        <!-- Hero header: unit identity left, faction emblem right -->
+        <div class="card p-3 mb-3">
+            <div class="row align-items-center g-3">
+
+                <div class="col-lg">
+                    <div class="crumb mb-1">@Crumb(squad)</div>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h1 class="mb-0">@TitleCase(squad.Key)</h1>
+                        <span class="unit-class fst-italic">@UnitClass(squad)</span>
+                    </div>
+                    <div class="key mono mt-1">@squad.Key</div>
+                    <ul class="mb-0 mt-2 ps-3">
+                        @foreach (var line in DescLines(manual))
+                        {
+                            <li>@line</li>
+                        }
+                    </ul>
+                </div>
+
+                <div class="col-auto text-center">
+                    <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+                    <div class="label mt-1">@Factions.Label(squad.Faction ?? "")</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Left column: active tab content -->
+            <div class="col-lg-8">
+
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    @foreach (var (name, label) in Tabs)
+                    {
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @(name == _tab ? "active" : "")" type="button" role="tab" @onclick="() => OpenTab(name)">@label</button>
+                        </li>
+                    }
+                </ul>
+
+                <div class="tab-content">
+
+                    @if (_tab == "stats")
+                    {
+                        <div class="tab-pane fade show active" role="tabpanel">
+                            <div class="card p-0 overflow-hidden">
+                                <div class="bg-dark border-bottom border-secondary p-2">
+                                    <span class="label text-light">@TitleCase(squad.Key)</span>
+                                    <span class="unit-class ms-2">@UnitClass(squad)</span>
+                                </div>
+                                <div class="card-body p-3">
+                                    @if (entity is null)
+                                    {
+                                        <div class="label">Entity blueprint not resolved — stats unavailable.</div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var (label, value) in StatRows(squad, entity.Value, manual))
+                                        {
+                                            <div class="stat-row"><span class="label">@label</span><span class="value">@value</span></div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (_tab == "upgrades")
+                    {
+                        <div class="tab-pane fade show active" role="tabpanel">
+                            @foreach (var item in ManualItems(manual, "upgrades"))
+                            {
+                                <div class="card mb-3 p-3">
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-auto">
+                                            <img src="@($"img/icons/{item.Category}/{item.Key}.png")" class="card-icon" alt="@item.Title">
+                                        </div>
+                                        <div class="col">
+                                            <div class="crumb mb-1">@item.Category</div>
+                                            <h5>@item.Title</h5>
+                                            <div class="key mono mb-2">@item.Key</div>
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <div class="vet-desc">@item.Description</div>
+                                            }
+                                            @if (item.Costs.Count > 0)
+                                            {
+                                                <div class="mt-2 d-flex gap-3">
+                                                    @foreach (var (cls, label, value) in item.Costs)
+                                                    {
+                                                        <div class="cost"><span class="dot @cls"></span>@value</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (ManualItems(manual, "upgrades").Count == 0)
+                            {
+                                <div class="label">Upgrades are not authored yet.</div>
+                            }
+                        </div>
+                    }
+                    else if (_tab == "abilities")
+                    {
+                        <div class="tab-pane fade show active" role="tabpanel">
+                            @foreach (var item in ManualItems(manual, "abilities"))
+                            {
+                                <div class="card mb-3 p-3">
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-auto">
+                                            <img src="@($"img/icons/{item.Category}/{item.Key}.png")" class="card-icon" alt="@item.Title">
+                                        </div>
+                                        <div class="col">
+                                            <div class="crumb mb-1">@item.Category</div>
+                                            <h5>@item.Title</h5>
+                                            <div class="key mono mb-2">@item.Key</div>
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <div class="vet-desc">@item.Description</div>
+                                            }
+                                            @if (item.Costs.Count > 0)
+                                            {
+                                                <div class="mt-2 d-flex gap-3">
+                                                    @foreach (var (cls, label, value) in item.Costs)
+                                                    {
+                                                        <div class="cost"><span class="dot @cls"></span>@value</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (ManualItems(manual, "abilities").Count == 0)
+                            {
+                                <div class="label">Abilities are not authored yet.</div>
+                            }
+                        </div>
+                    }
+                    else if (_tab == "construct")
+                    {
+                        <div class="tab-pane fade show active" role="tabpanel">
+                            <div class="card p-3">
+                                <div class="label">@(JsonStrList(squad.Raw, "extensions").Contains("squad_engineer_ext") ? "Engineer squad — construct list is not authored yet." : "This unit constructs nothing.")</div>
+                            </div>
+                        </div>
+                    }
+                    else if (_tab == "weapons")
+                    {
+                        <div class="tab-pane fade show active" role="tabpanel">
+                            <div class="accordion">
+                                @foreach (var (key, _) in squad.Weapons.Where(w => w.Key is not null && DataStore.IsVisible(w.Key)))
+                                {
+                                    var weaponKey = key!;
+                                    var found = Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? weapon);
+                                    var v = found && weapon is not null ? BuildView(weapon) : null;
+                                    var open = _openWeapon == weaponKey;
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button @(open ? "" : "collapsed")" type="button" @onclick="() => ToggleWeapon(weaponKey)">
+                                                <span class="mono">@weaponKey</span>
+                                                @if (found && weapon!.Incomplete)
+                                                {
+                                                    <span class="badge chip badge-note ms-2">data incomplete</span>
+                                                }
+                                                else if (found && weapon!.DotUnknown)
+                                                {
+                                                    <span class="badge chip badge-note ms-2">DoT not modelled</span>
+                                                }
+                                            </button>
+                                        </h2>
+                                        <div class="accordion-collapse collapse @(open ? "show" : "")">
+                                            @if (!found)
+                                            {
+                                                <div class="accordion-body p-3">
+                                                    <div class="label">Weapon <span class="mono">@weaponKey</span> not in exports.</div>
+                                                </div>
+                                            }
+                                            else if (weapon!.Incomplete)
+                                            {
+                                                <div class="accordion-body p-3">
+                                                    <div class="label badge-note p-2">data incomplete — required fields missing; no DPS curve.</div>
+                                                </div>
+                                            }
+                                            else if (v is null)
+                                            {
+                                                <div class="accordion-body p-3">
+                                                    <div class="label">Engine could not evaluate this weapon; no DPS curve.</div>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="accordion-body p-3">
+
+                                                    @if (!string.IsNullOrEmpty(v.Description))
+                                                    {
+                                                        <p>@v.Description</p>
+                                                    }
+
+                                                    @if (v.HasDot)
+                                                    {
+                                                        <div class="mb-3">
+                                                            <span class="chip"><span class="label">Tick</span><span class="num">@v.Tick</span></span>
+                                                            <span class="chip"><span class="label">Duration</span><span class="num">@v.Dur</span></span>
+                                                            <span class="chip"><span class="label">Ticks/hit</span><span class="num">@v.Ticks</span></span>
+                                                            @if (v.DotUnknown)
+                                                            {
+                                                                <p class="label mb-0">DoT damage multipliers unavailable — its DPS is not modelled and no curve is drawn.</p>
+                                                            }
+                                                        </div>
+                                                    }
+
+                                                    @if (v.Kind == "error")
+                                                    {
+                                                        <div class="label badge-note p-2">Engine could not evaluate this weapon; no DPS curve.</div>
+                                                    }
+                                                    else if (!v.DotUnknown)
+                                                    {
+                                                        <div class="band-strip mb-3">
+                                                            <div class="band-box band-near"><span class="label">NEAR</span><div class="num">@v.Near</div><span class="key">@v.NearD m</span></div>
+                                                            <div class="band-box band-mid"><span class="label">MID</span><div class="num">@v.Mid</div><span class="key">@v.MidD m</span></div>
+                                                            <div class="band-box band-far"><span class="label">FAR</span><div class="num">@v.Far</div><span class="key">@v.FarD m</span></div>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <span class="chip"><span class="label">Accuracy</span><span class="num">@v.Accuracy</span></span>
+                                                            <span class="chip"><span class="label">RPM</span><span class="num">@v.Rpm</span></span>
+                                                            <span class="chip"><span class="label">Penetration</span><span class="num">@v.Pen</span></span>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <span class="chip"><span class="label">Aim</span><span class="num">@v.Aim</span></span>
+                                                            <span class="chip"><span class="label">Burst</span><span class="num">@v.Burst</span></span>
+                                                            <span class="chip"><span class="label">Between bursts</span><span class="num">@v.Between</span></span>
+                                                            <span class="chip"><span class="label">Reload</span><span class="num">@v.Reload</span></span>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <span class="chip"><span class="label">Magazine</span><span class="num">@v.Magazine</span></span>
+                                                            @if (v.HasArc)
+                                                            {
+                                                                <svg class="chart-svg" viewBox="0 0 640 46" role="img" aria-label="Fire cone">
+                                                                    <line class="chart-axis" x1="8" y1="23" x2="632" y2="23"></line>
+                                                                    <line class="chart-line" x1="8" y1="23" x2="632" y2="@v.ArcTop"></line>
+                                                                    <line class="chart-line" x1="8" y1="23" x2="632" y2="@v.ArcBot"></line>
+                                                                    <text class="chart-text" x="8" y="12">@v.ArcLabel</text>
+                                                                </svg>
+                                                            }
+                                                            <span class="chip"><span class="label">Moving accuracy</span><span class="num">@v.Moving</span></span>
+                                                        </div>
+
+                                                        <div class="label mt-3 mb-1">Cover multipliers (open→negative)</div>
+                                                        @foreach (var (coverKey, row) in v.Cover)
+                                                        {
+                                                            <div class="entry mb-2 d-flex justify-content-between align-items-center">
+                                                                <span class="label">@coverKey</span><span class="value">@row</span>
+                                                            </div>
+                                                        }
+
+                                                        <div class="label mt-3 mb-1">DPS vs distance</div>
+                                                        @if (v.Kind == "nodata")
+                                                        {
+                                                            <div class="label">No DPS curve — weapon data incomplete.</div>
+                                                        }
+                                                        else if (v.Kind == "zero")
+                                                        {
+                                                            <div class="label mb-2">This weapon’s resolved DPS curve is empty (0 DPS across all distances).</div>
+                                                            <svg class="chart-svg" viewBox="0 0 640 220" role="img" aria-label="DPS against distance">
+                                                                <line class="chart-axis" x1="14" y1="190" x2="626" y2="190"></line>
+                                                                <text class="chart-text" x="14" y="212">0 m</text>
+                                                                <text class="chart-text" x="626" y="212" text-anchor="end">@v.MaxD m</text>
+                                                                <text class="chart-text" x="626" y="20" text-anchor="end">@v.MaxY DPS</text>
+                                                            </svg>
+                                                        }
+                                                        else if (v.Kind == "ballistic")
+                                                        {
+                                                            <div class="mb-2">
+                                                                @foreach (var (label, value) in BallisticRows(v.Ball))
+                                                                {
+                                                                    <span class="chip"><span class="label">@label</span><span class="num">@value</span></span>
+                                                                }
+                                                            </div>
+                                                            <div class="label">Ballistic weapon: DPS is penetration × seconds between shots × damage on hit × AoE factor (reference model).</div>
+                                                        }
+                        else if (v.Kind == "curve")
+                                                        {
+                                                            <svg class="chart-svg" viewBox="0 0 640 220" role="img" aria-label="DPS against distance">
+                                                                <line class="chart-axis" x1="14" y1="190" x2="626" y2="190"></line>
+                                                                <line class="chart-band-near" x1="@v.Dn" y1="16" x2="@v.Dn" y2="190"></line>
+                                                                <line class="chart-band-mid" x1="@v.Dm" y1="16" x2="@v.Dm" y2="190"></line>
+                                                                <line class="chart-band-far" x1="@v.Df" y1="16" x2="@v.Df" y2="190"></line>
+                                                                <polyline class="chart-line" points="@v.Points"></polyline>
+                                                                <text class="chart-text" x="14" y="212">0 m</text>
+                                                                <text class="chart-text" x="626" y="212" text-anchor="end">@v.MaxD m</text>
+                                                                <text class="chart-text" x="626" y="20" text-anchor="end">@v.MaxY DPS</text>
+                                                                <text class="chart-text chart-band-near" x="@v.Dn" y="204">NEAR</text>
+                                                                <text class="chart-text chart-band-mid" x="@v.Dm" y="204" text-anchor="middle">MID</text>
+                                                                <text class="chart-text chart-band-far" x="@v.Df" y="204" text-anchor="end">FAR</text>
+                                                            </svg>
+                                                        }
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- Right column: shared identity, costs, veterancy -->
+            <div class="col-lg-4">
+
+                <div class="card p-3 mb-3">
+                    <h5 class="mb-2">Costs</h5>
+                    @foreach (var (cls, label, value) in CostRows(squad, manual))
+                    {
+                        <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
+                    }
+                    @if (!HasBuildCost(manual))
+                    {
+                        <p class="label mb-0">Build costs are not authored yet.</p>
+                    }
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5 class="mb-2">Upkeep (per minute)</h5>
+                    @foreach (var (cls, label, value) in PropRows(manual, "upkeep"))
+                    {
+                        <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
+                    }
+                    @if (PropRows(manual, "upkeep").Count == 0)
+                    {
+                        <p class="label mb-0">Upkeep is not authored yet.</p>
+                    }
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5 class="mb-2">Reinforce</h5>
+                    @foreach (var (cls, label, value) in PropRows(manual, "reinforce"))
+                    {
+                        <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
+                    }
+                    @if (PropRows(manual, "reinforce").Count == 0)
+                    {
+                        <p class="label mb-0">Reinforce costs are not authored yet.</p>
+                    }
+                </div>
+
+                <div class="card p-3 mb-3">
+                    <h5 class="mb-2">Hitpoints</h5>
+                    @{
+                        double? hp = null;
+                        if (entity is not null && entity.Value.TryGetProperty("stats", out JsonElement stHp) && stHp.ValueKind == JsonValueKind.Object)
+                            hp = JsonNum(stHp, "hitpoints");
+                        double? count = squad.Loadout.Count > 0 ? squad.Loadout[0].Num : null;
+                    }
+                    @if (hp.HasValue && count.HasValue && hp.Value > 0 && count.Value > 0)
+                    {
+                        <div class="hp-bar">
+                            @for (var i = 0; i < (int)count.Value; i++)
+                            {
+                                <span class="bar">@Num(hp)</span>
+                            }
+                        </div>
+                        <div class="mt-2 text-end fw-bold mono">@Num(hp.Value * count.Value) HP</div>
+                    }
+                    else
+                    {
+                        <p class="label mb-0">HP not resolved.</p>
+                    }
+                </div>
+
+                <div class="card p-3">
+                    <h5 class="mb-2">Veterancy</h5>
+                    @{
+                        var levels = VetLevels(squad);
+                    }
+                    @if (levels.Count == 0)
+                    {
+                        <p class="label mb-0">no squad_veterancy_ext</p>
+                    }
+                    else
+                    {
+                        @foreach (var (level, xp) in levels)
+                        {
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="stars">@Stars((int)level)</span>
+                                    <span class="mono">@Num(xp) XP</span>
+                                </div>
+                                @{
+                                    var bonus = VetBonus(manual, level);
+                                }
+                                @if (!string.IsNullOrEmpty(bonus))
+                                {
+                                    <div class="vet-desc">@bonus</div>
+                                }
+                                else
+                                {
+                                    <div class="vet-desc"><span class="label">Bonus list not authored yet</span></div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+            </div>
+        </div>
+
+        <p class="key mono mt-3">Engine mirrors exporter/CoH2.Dps (golden-validated). Target assumptions: stationary infantry, armour 1, open cover.</p>
+
+    </main>
+}
+
+@code {
+    private static readonly (string Name, string Label)[] Tabs =
+    [
+        ("stats", "Stats"),
+        ("upgrades", "Upgrades"),
+        ("abilities", "Abilities"),
+        ("construct", "Can Construct"),
+        ("weapons", "Weapons"),
+    ];
+
+    private const double W = 640, H = 220, L = 14, R = 14, T = 16, B = 30;
+
+    [Parameter] public string? Key { get; set; }
+
+    private string _tab = "stats";
+    private string _openWeapon = "";
+    private readonly DpsEngine _engine = new();
+
+    protected override async Task OnInitializedAsync() => await Data.LoadAsync();
+
+    private SquadEntry? Squad =>
+        Key is not null && Data.Squads.TryGetValue(Key, out SquadEntry? s) ? s : null;
+
+    private void ToggleWeapon(string weaponKey) => _openWeapon = _openWeapon == weaponKey ? "" : weaponKey;
+
+    private void OpenTab(string tab) => _tab = tab;
+
+    // ---- formatting (mirrors unit.html num/pct: JS Math.round == floor(x+0.5)) ----
+    private static string Num(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? (DpsEngine.Round(v.Value * 100) / 100).ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+
+    private static string Pct(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? DpsEngine.Round(v.Value * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%" : "—";
+
+    private static string Coord(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string TitleCase(string key) =>
+        string.Concat(key.Split('_').Select(w => w.Length == 0 ? w : char.ToUpper(w[0]) + w[1..]));
+
+    private static string Crumb(SquadEntry s) => string.Join(" / ", s.SquadTypes.Take(3));
+
+    private static string UnitClass(SquadEntry s) => s.SquadTypes.Count > 0 ? s.SquadTypes[0] : "";
+
+    private static string Stars(int level) => string.Concat(Enumerable.Repeat('★', Math.Max(0, level)));
+
+    // ---- JSON helpers ----
+    private JsonElement ManualFor(string key) => Data.Manual.TryGetValue(key, out JsonElement m) ? m : default;
+
+    private static double? JsonNum(JsonElement e, string name) =>
+        e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+
+    private static string? JsonStr(JsonElement e, string name) =>
+        e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static IReadOnlyList<string> JsonStrList(JsonElement e, string name)
+    {
+        var list = new List<string>();
+        if (e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Array)
+            foreach (var item in v.EnumerateArray())
+                if (item.ValueKind == JsonValueKind.String) list.Add(item.GetString()!);
+        return list;
+    }
+
+    private List<string> DescLines(JsonElement manual)
+    {
+        var desc = JsonStr(manual, "description");
+        if (string.IsNullOrEmpty(desc)) return ["Description not authored yet"];
+        var lines = desc.Split('\n').Where(x => x.Length > 0).ToList();
+        return lines.Count == 0 ? ["Description not authored yet"] : lines;
+    }
+
+    private JsonElement? EntityOf(SquadEntry s)
+    {
+        var typeRef = s.Loadout.Count > 0 ? s.Loadout[0].TypeRef : null;
+        if (string.IsNullOrEmpty(typeRef)) return null;
+        var last = typeRef.Split('\\').Last();
+        return Data.Entities.TryGetValue(last, out JsonElement e) ? e : null;
+    }
+
+    private List<(string Label, string Value)> StatRows(SquadEntry s, JsonElement entity, JsonElement manual)
+    {
+        double? sight = null, speed = null, armor = null, target = null;
+        if (entity.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+        {
+            sight = JsonNum(st, "sight");
+            speed = JsonNum(st, "speed_max");
+            armor = JsonNum(st, "armor");
+            target = JsonNum(st, "target_size");
+        }
+        var rows = new List<(string, string)>
+        {
+            ("Sight Range", Num(sight)),
+            ("Speed", Num(speed)),
+            ("Armor", Num(armor)),
+            ("Max Range", MaxRange(s)),
+            ("Capture Multiplier", Num(JsonNum(manual, "capture"))),
+            ("Target Size", Num(target)),
+        };
+        int? hardpoints = null;
+        if (entity.TryGetProperty("hardpoints", out JsonElement hp) && hp.ValueKind == JsonValueKind.Array)
+            hardpoints = hp.GetArrayLength();
+        rows.Add(("Hardpoints", hardpoints.HasValue ? hardpoints.Value.ToString() : "—"));
+        var teamWeapon = entity.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True ? "Yes" : "No";
+        rows.Add(("Team weapon ext", entity.TryGetProperty("team_weapon_ext", out _) ? teamWeapon : "—"));
+        return rows;
+    }
+
+    private string MaxRange(SquadEntry s)
+    {
+        double? best = null;
+        foreach (var (weaponKey, resolves) in s.Weapons)
+        {
+            if (!resolves || weaponKey is null) continue;
+            if (Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? e) && double.IsFinite(e.Data.Range.Max))
+                best = best is null ? e.Data.Range.Max : Math.Max(best.Value, e.Data.Range.Max);
+        }
+        return Num(best);
+    }
+
+    // ---- manual list entries (upgrades / abilities) ----
+    private sealed record ManualItem(string Key, string Category, string Title, string Description, List<(string Cls, string Label, string Value)> Costs);
+
+    private List<ManualItem> ManualItems(JsonElement manual, string name)
+    {
+        var list = new List<ManualItem>();
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty(name, out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return list;
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            var costs = new List<(string, string, string)>();
+            if (item.TryGetProperty("costs", out JsonElement c) && c.ValueKind == JsonValueKind.Object)
+                foreach (var prop in c.EnumerateObject())
+                    if (prop.Value.ValueKind == JsonValueKind.Number)
+                        costs.Add((prop.Name, prop.Name, Num(prop.Value.GetDouble())));
+            list.Add(new ManualItem(
+                JsonStr(item, "key") ?? "",
+                JsonStr(item, "category") ?? name,
+                JsonStr(item, "title") ?? "",
+                JsonStr(item, "description") ?? "",
+                costs));
+        }
+        return list;
+    }
+
+    // ---- sidebar ----
+    private bool HasBuildCost(JsonElement manual)
+    {
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty("cost", out JsonElement cost) || cost.ValueKind != JsonValueKind.Object)
+            return false;
+        return JsonNum(cost, "time") is not null || JsonNum(cost, "manpower") is not null;
+    }
+
+    private List<(string Cls, string Label, string Value)> CostRows(SquadEntry s, JsonElement manual)
+    {
+        var rows = new List<(string, string, string)>();
+        if (HasBuildCost(manual) && manual.TryGetProperty("cost", out JsonElement cost))
+        {
+            foreach (var (key, label) in new[] { ("time", "Time"), ("manpower", "Manpower"), ("munitions", "Munitions"), ("fuel", "Fuel") })
+            {
+                var v = JsonNum(cost, key);
+                if (v.HasValue) rows.Add((key, label, Num(v)));
+            }
+        }
+        rows.Add(("population", "Pop", Num(s.PersonnelPop)));
+        return rows;
+    }
+
+    private List<(string Cls, string Label, string Value)> PropRows(JsonElement manual, string name)
+    {
+        var rows = new List<(string, string, string)>();
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty(name, out JsonElement obj) || obj.ValueKind != JsonValueKind.Object)
+            return rows;
+        foreach (var prop in obj.EnumerateObject())
+            if (prop.Value.ValueKind == JsonValueKind.Number)
+                rows.Add((prop.Name, prop.Name, Num(prop.Value.GetDouble())));
+        return rows;
+    }
+
+    private List<(double Level, double? Xp)> VetLevels(SquadEntry s)
+    {
+        var levels = new List<(double, double?)>();
+        if (!s.Raw.TryGetProperty("veterancy", out JsonElement vet) || vet.ValueKind != JsonValueKind.Object)
+            return levels;
+        if (!vet.TryGetProperty("levels", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return levels;
+        foreach (var item in arr.EnumerateArray())
+            if (item.ValueKind == JsonValueKind.Object && item.TryGetProperty("level", out JsonElement lv) && lv.ValueKind == JsonValueKind.Number)
+                levels.Add((lv.GetDouble(), JsonNum(item, "xp")));
+        return levels;
+    }
+
+    private static string? VetBonus(JsonElement manual, double level)
+    {
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty("veterancy", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return null;
+        foreach (var item in arr.EnumerateArray())
+            if (item.ValueKind == JsonValueKind.Object && JsonNum(item, "level") == level)
+                return JsonStr(item, "bonuses");
+        return null;
+    }
+
+    // ---- weapon body, computed through the real engine ----
+    private sealed class WeaponView
+    {
+        public string Description = "";
+        public bool HasDot;
+        public bool DotUnknown;
+        public string Tick = "—", Dur = "—", Ticks = "—";
+        public string Near = "—", Mid = "—", Far = "—", NearD = "—", MidD = "—", FarD = "—";
+        public string Accuracy = "—", Rpm = "—", Pen = "—";
+        public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
+        public List<(string Key, string Row)> Cover = [];
+        public bool HasArc;
+        public string ArcTop = "0", ArcBot = "0", ArcLabel = "";
+        public string Kind = "none"; // nodata | zero | curve | ballistic | error
+        public string Points = "", MaxY = "—", MaxD = "—", Dn = "0", Dm = "0", Df = "0";
+        public List<string> Ball = [];
+    }
+
+    private WeaponView? BuildView(WeaponEntry w)
+    {
+        var v = new WeaponView();
+        v.Description = w.Description ?? "";
+        if (w.DotInfo is JsonElement dot && dot.ValueKind == JsonValueKind.Object)
+        {
+            v.HasDot = true;
+            v.Tick = Num(JsonNum(dot, "frequency"));
+            v.Dur = $"{Num(NestedNum(dot, "duration", "min"))}–{Num(NestedNum(dot, "duration", "max"))} s";
+            v.Ticks = Num(NestedNum(dot, "dots", "min"));
+        }
+        v.DotUnknown = w.DotUnknown;
+        if (w.Incomplete || v.DotUnknown) return v;
+
+        var d = w.Data;
+        try
+        {
+            var dist = d.Range.Distance;
+            double near = dist.Near ?? d.Range.Min;
+            double mid = dist.Mid ?? (d.Range.Min + d.Range.Max) / 2;
+            double far = dist.Far ?? d.Range.Max;
+            v.NearD = Num(near); v.MidD = Num(mid); v.FarD = Num(far);
+            v.Near = Num(_engine.DpsCalc(d, near, false));
+            v.Mid = Num(_engine.DpsCalc(d, mid, false));
+            v.Far = Num(_engine.DpsCalc(d, far, false));
+
+            double t = _engine.DPSTime(d, mid, false);
+            v.Rpm = t > 0 ? Num(DpsEngine.Round(_engine.NumberOfShots(d, mid, false) / t * 60)) : "—";
+
+            v.Accuracy = $"{Pct(d.Accuracy.Near)} / {Pct(d.Accuracy.Mid)} / {Pct(d.Accuracy.Far)} (near/mid/far)";
+            v.Pen = $"{Num(d.Penetration?.Near)} / {Num(d.Penetration?.Mid)} / {Num(d.Penetration?.Far)} (near/mid/far)";
+
+            v.Aim = $"{Num(DpsEngine.Minmax(d.Aim.FireAimTime))} s";
+            v.Burst = d.Burst.CanBurst
+                ? $"{Num(DpsEngine.Minmax(d.Burst.Duration))} s @ {Num(DpsEngine.Minmax(d.Burst.RateOfFire))} shots/s"
+                : "single shot";
+            v.Between = $"{Num(DpsEngine.Minmax(d.Cooldown.Duration))} s";
+            v.Reload = $"{Num(DpsEngine.Minmax(d.Reload.Duration))} s";
+            v.Magazine = $"{Num(d.Reload.Frequency.Min)} shots";
+            v.Moving = $"×{Num(d.Moving.AccuracyMultiplier)}";
+
+            foreach (var coverKey in DpsEngine.CoverKeys)
+                if (d.CoverTable.TryGetValue(coverKey, out CoverVal? cv))
+                    v.Cover.Add((coverKey, $"acc ×{Num(cv.AccuracyMultiplier)} · dmg ×{Num(cv.DamageMultiplier)}"));
+
+            if (d.Scatter is ScatterVal sc)
+            {
+                v.HasArc = true;
+                double dy = (640 - 16) * Math.Tan(sc.AngleScatter * Math.PI / 180);
+                v.ArcTop = Coord(23 - dy);
+                v.ArcBot = Coord(23 + dy);
+                v.ArcLabel = $"arc ±{Num(sc.AngleScatter)}° · scatter ×{Num(sc.DistanceScatterRatio)}·d, max {Num(sc.DistanceScatterMax)} m";
+            }
+
+            var vals = _engine.FullRangeDps(d, false, false);
+            if (vals.Length == 0)
+            {
+                v.Kind = "nodata";
+            }
+            else if (_engine.IsBallistic(d))
+            {
+                v.Kind = "ballistic";
+                v.Ball = vals.Select(val => Num(val)).ToList();
+            }
+            else
+            {
+                var finite = vals.Where(double.IsFinite).ToList();
+                double maxY = finite.Count == 0 ? 0 : finite.Max();
+                double maxD = vals.Length - 1;
+                double Band(double x) => L + x / maxD * (W - L - R);
+                v.MaxD = Num(maxD);
+                v.MaxY = Num(maxY);
+                v.Dn = Coord(Band(dist.Near ?? d.Range.Min));
+                v.Dm = Coord(Band(dist.Mid ?? (d.Range.Min + d.Range.Max) / 2));
+                v.Df = Coord(Band(d.Range.Max));
+                if (finite.Count == 0 || maxY == 0)
+                {
+                    v.Kind = "zero";
+                }
+                else
+                {
+                    v.Kind = "curve";
+                    v.Points = string.Join(" ", vals.Select((val, i) => double.IsFinite(val)
+                        ? $"{Coord(Band(i))},{Coord(H - B - (val / maxY) * (H - T - B))}"
+                        : null));
+                }
+            }
+        }
+        catch
+        {
+            v.Kind = "error";
+        }
+        return v;
+    }
+
+    private static double? NestedNum(JsonElement e, string outer, string inner) =>
+        e.TryGetProperty(outer, out JsonElement o) && o.ValueKind == JsonValueKind.Object
+            && o.TryGetProperty(inner, out JsonElement v) && v.ValueKind == JsonValueKind.Number
+            ? v.GetDouble() : null;
+
+    private static List<(string Label, string Value)> BallisticRows(List<string> ball)
+    {
+        var labels = new[] { "Penetration", "Seconds between shots", "Damage on hit", "AoE damage" };
+        return ball.Select((value, i) => (labels[i < labels.Length ? i : 0], value)).ToList();
+    }
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -185,6 +186,19 @@ static class Program
         Eq(0, duplicates.Count, "keys unique per root");
         Check(reader.Missing.Count > 0, "anomalies reported during sweep");
         Check(reader.Missing.Any(m => m.Reason == MissingReason.UnresolvedReference), "unresolved refs reported");
+
+        // ---------- rifleman squad: veterancy ranks + hardpoint weapon join ----------
+        var rifle = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\tier_0\rifleman_squad_defiance.xml")).Record;
+        Check(rifle.Loadout.Any(x => x.Ref != null && x.Key == "rifleman_defiance"), "squad_loadout_refs",
+            $"rifleman squad loadout: got [{string.Join(", ", rifle.Loadout.Select(x => x.Key ?? "-"))}], expected rifleman_defiance");
+        Check(rifle.VeterancyRanks.Count == 5, "squad_veterancy_ranks",
+            $"rifleman squad veterancy ranks: got {rifle.VeterancyRanks.Count}, expected 5");
+        Check(rifle.VeterancyRanks.Count == 5 && rifle.VeterancyRanks[0].Xp == 560 && rifle.VeterancyRanks[1].Xp == 1120,
+            "squad_veterancy_xp",
+            $"rifleman squad rank xp: got [{string.Join(", ", rifle.VeterancyRanks.Select(r => r.Xp?.ToString(CultureInfo.InvariantCulture) ?? "-"))}], expected 560, 1120, ...");
+        var rifleman = reader.ReadEntity(Path.Combine(instances, @"ebps\races\aef\soldiers\rifleman_soldier\rifleman_defiance.xml")).Record;
+        Check(rifleman.Hardpoints.Any(h => h.Weapons.Any(w => w.Key == "m1_garand_riflemen_defiance")), "entity_hardpoint_weapons",
+            $"rifleman soldier hardpoint weapons: got [{string.Join(", ", rifleman.Hardpoints.SelectMany(h => h.Weapons.Select(w => w.Key ?? "-")))}], expected m1_garand_riflemen_defiance");
 
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;

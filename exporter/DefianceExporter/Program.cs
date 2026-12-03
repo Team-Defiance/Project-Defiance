@@ -23,6 +23,14 @@ internal static class Program
 
     private sealed record Anomaly(string Level, string Root, string File, string Field, string Detail);
 
+    private sealed record WeaponJoin(string Key, bool Resolves);
+
+    /// Squad key → joined weapon list, built after the read pass.
+    private static Dictionary<string, IReadOnlyList<WeaponJoin>> _weaponsBySquad = new(StringComparer.Ordinal);
+
+    /// squad key → level → hand-authored description kept from the previous sbps.json.
+    private static Dictionary<string, Dictionary<int, string>> _oldDescriptions = new(StringComparer.Ordinal);
+
     private static int Main(string[] argv)
     {
         var repoRoot = argv.Length > 0 ? argv[0] : @"C:\Mod\Project-Defiance";
@@ -33,6 +41,10 @@ internal static class Program
         Directory.CreateDirectory(outDir);
         Directory.CreateDirectory(logDir);
 
+        // Hand-authored veterancy descriptions live in sbps.json itself; carry them forward so a
+        // re-export never wipes text the mod author filled in.
+        _oldDescriptions = LoadOldVeterancyDescriptions(Path.Combine(outDir, "sbps.json"));
+
         var reader = new BlueprintReader(instancesRoot);
         var anomalies = new List<Anomaly>();
         var weapons = new List<WeaponRecord>();
@@ -41,6 +53,7 @@ internal static class Program
         var index = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         var seenKeys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         int unknownFiles = 0;
+        int ebpsOutOfScope = 0;
 
         foreach (var path in Directory.EnumerateFiles(instancesRoot, "*.xml", SearchOption.AllDirectories)
             .OrderBy(p => p, StringComparer.Ordinal))
@@ -68,6 +81,13 @@ internal static class Program
                 }
                 else if (root == "ebps")
                 {
+                    // Only race entities are exported; entities under other ebps subfolders
+                    // (terrain markers, decorative props, ...) are counted but not exported.
+                    if (!rel.StartsWith("ebps/races/", StringComparison.Ordinal))
+                    {
+                        ebpsOutOfScope++;
+                        continue;
+                    }
                     var res = reader.ReadEntity(path);
                     if (!AddKey(anomalies, seenKeys, root, res.Record.Key, rel)) continue;
                     entities.Add(res.Record);
@@ -87,6 +107,39 @@ internal static class Program
             {
                 anomalies.Add(new Anomaly("PARSE", root, rel, "-", $"{ex.GetType().Name}: {ex.Message}"));
             }
+        }
+
+        // Join each squad's loadout to its exported entities and their hardpoint weapons.
+        var entityByKey = new Dictionary<string, EntityRecord>(StringComparer.Ordinal);
+        foreach (var e in entities) entityByKey[e.Key] = e;
+        var weaponByKey = new HashSet<string>(weapons.Select(w => w.Key), StringComparer.Ordinal);
+        foreach (var s in squads)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var list = new List<WeaponJoin>();
+            foreach (var entry in s.Loadout)
+            {
+                if (entry.Ref is null) continue; // the reader already reported the empty ref
+                var entityKey = Basename(entry.Ref);
+                if (!entityByKey.TryGetValue(entityKey, out var entity))
+                {
+                    anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "squad_loadout_ext/unit_list",
+                        $"UnresolvedReference: loadout ref '{entry.Ref}' is not an exported ebps/races entity"));
+                    continue;
+                }
+                foreach (var hardpoint in entity.Hardpoints)
+                    foreach (var weapon in hardpoint.Weapons)
+                    {
+                        if (weapon.Key is null) continue; // the reader already reported the empty ref
+                        if (!seen.Add(weapon.Key)) continue;
+                        var resolves = weaponByKey.Contains(weapon.Key);
+                        if (!resolves)
+                            anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "squad_loadout_ext/unit_list",
+                            $"weapon key '{weapon.Key}' (hardpoint of entity '{entityKey}') is not exported"));
+                        list.Add(new WeaponJoin(weapon.Key, resolves));
+                    }
+            }
+            _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
 
         var sorted = anomalies
@@ -113,7 +166,7 @@ internal static class Program
         foreach (var a in sorted)
             sb.AppendLine($"{a.Level} | {a.Root} | {a.File} | {a.Field} | {a.Detail}");
         sb.AppendLine();
-        sb.AppendLine($"# files exported: weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count}; files under other roots not exported: {unknownFiles}");
+        sb.AppendLine($"# files exported: weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count}; files under other roots not exported: {unknownFiles}; ebps files outside ebps/races skipped: {ebpsOutOfScope}");
         var totals = LevelOrder.Select(l => $"{l}={sorted.Count(a => a.Level == l)}");
         sb.AppendLine($"# anomaly totals: {string.Join(" ", totals)} total={sorted.Count}");
         File.WriteAllText(Path.Combine(logDir, "anomalies.log"), sb.ToString());
@@ -506,7 +559,69 @@ internal static class Program
         }
 
         if (s.TeamWeaponExtension) o["squad_team_weapon_ext"] = JsonValue.Create(true);
+
+        if (_weaponsBySquad.TryGetValue(s.Key, out var joins) && joins.Count > 0)
+        {
+            o["weapons"] = new JsonArray(joins.Select(x => (JsonNode)new JsonObject
+            {
+                ["key"] = JsonValue.Create(x.Key),
+                ["resolves"] = JsonValue.Create(x.Resolves),
+            }).ToArray());
+        }
+
+        // Only the level list is exported: rank effects live in the squad's actions and cannot be
+        // derived from XML, so the website shows a hand-authored description slot per level.
+        if (s.VeterancyRanks.Count > 0)
+        {
+            _oldDescriptions.TryGetValue(s.Key, out var kept);
+            o["veterancy"] = new JsonObject
+            {
+                ["levels"] = new JsonArray(s.VeterancyRanks.Select(r => (JsonNode)new JsonObject
+                {
+                    ["level"] = JsonValue.Create(r.Level),
+                    ["xp"] = r.Xp.HasValue ? JsonValue.Create(r.Xp.Value) : JsonValue.Create((object?)null),
+                    ["description"] = JsonValue.Create(kept is not null && kept.TryGetValue(r.Level, out var desc) ? desc : ""),
+                }).ToArray()),
+            };
+        }
+
         o["extensions"] = new JsonArray(s.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
         return o;
+    }
+
+    private static string Basename(string refValue)
+    {
+        var last = refValue.Split('\\').Last();
+        return last.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) ? last[..^4] : last;
+    }
+
+    /// Read hand-authored veterancy descriptions from the previous sbps.json export, if present.
+    private static Dictionary<string, Dictionary<int, string>> LoadOldVeterancyDescriptions(string path)
+    {
+        var result = new Dictionary<string, Dictionary<int, string>>(StringComparer.Ordinal);
+        if (!File.Exists(path)) return result;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            foreach (var squad in doc.RootElement.EnumerateArray())
+            {
+                if (!squad.TryGetProperty("key", out var keyEl) || keyEl.ValueKind != JsonValueKind.String) continue;
+                if (!squad.TryGetProperty("veterancy", out var vet) || !vet.TryGetProperty("levels", out var levels)) continue;
+                var perLevel = new Dictionary<int, string>();
+                foreach (var level in levels.EnumerateArray())
+                {
+                    if (!level.TryGetProperty("level", out var lvlEl) || lvlEl.ValueKind != JsonValueKind.Number) continue;
+                    if (!level.TryGetProperty("description", out var descEl) || descEl.ValueKind != JsonValueKind.String) continue;
+                    var text = descEl.GetString();
+                    if (!string.IsNullOrEmpty(text)) perLevel[lvlEl.GetInt32()] = text;
+                }
+                if (perLevel.Count > 0) result[keyEl.GetString()!] = perLevel;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"previous sbps.json could not be read for description carry-forward: {ex.Message}");
+        }
+        return result;
     }
 }

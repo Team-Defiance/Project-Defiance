@@ -205,6 +205,8 @@ public sealed class BlueprintReader
         var stance = Extension(root, "squad_combat_stance_ext", rel);
         var type = Extension(root, "squad_type_ext", rel);
         var veterancy = Extension(root, "squad_shared_veterancy_ext", rel);
+        var vetExt = Extension(root, "squad_veterancy_ext", rel);
+        var ranks = VeterancyRankRows(vetExt is null ? null : Field(vetExt, "race_list"), rel);
         var requirements = RequirementRows(Field(Extension(root, "squad_requirement_ext", rel), "requirement_table"), rel);
 
         var record = new SquadRecord
@@ -228,6 +230,7 @@ public sealed class BlueprintReader
                     Number(veterancy, rel, "squad_shared_veterancy_ext", "multiplier_pct_share"),
                     Number(veterancy, rel, "squad_shared_veterancy_ext", "radius"),
                     Text(veterancy, rel, "squad_shared_veterancy_ext", "shared_veterancy_type")),
+            VeterancyRanks = ranks,
             Requirements = requirements,
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
@@ -235,6 +238,47 @@ public sealed class BlueprintReader
         };
 
         return new ReadResult<SquadRecord>(record, TakeMissing(from));
+    }
+
+    /// <summary>
+    /// Ranks from <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>, in file order
+    /// (level = position 1..5). Only the first <c>race_data</c> entry is used; a second entry with a
+    /// different rank list is reported as AmbiguousExtension rather than merged.
+    /// </summary>
+    private IReadOnlyList<VeterancyRank> VeterancyRankRows(XElement? raceList, string rel)
+    {
+        if (raceList is null) return Array.Empty<VeterancyRank>();
+        var infos = raceList.Elements()
+            .Where(e => e.Name.LocalName == "group" && e.Attribute("name")?.Value == "race_data")
+            .Select(e => Field(e, "info"))
+            .Where(i => i is not null)
+            .ToList();
+        if (infos.Count == 0) return Array.Empty<VeterancyRank>();
+        var ranks = RankRows(infos[0]!, 0, rel);
+        for (int i = 1; i < infos.Count; i++)
+        {
+            var other = RankRows(infos[i]!, i, rel);
+            if (!ranks.SequenceEqual(other))
+                _missing.Add(new MissingValue(rel, $"squad_veterancy_ext/race_list/race_data[{i}]",
+                    MissingReason.AmbiguousExtension, "rank list differs from race_data[0]; the first entry is exported"));
+        }
+        return ranks;
+    }
+
+    private IReadOnlyList<VeterancyRank> RankRows(XElement info, int raceIndex, string rel)
+    {
+        var list = Field(info, "veterancy_rank_info");
+        if (list is null)
+        {
+            Report(rel, $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info", MissingReason.Absent);
+            return Array.Empty<VeterancyRank>();
+        }
+        var rows = list.Elements().Where(e => e.Name.LocalName == "group" && e.Attribute("name")?.Value == "veterancy_rank").ToList();
+        var result = new List<VeterancyRank>(rows.Count);
+        for (int j = 0; j < rows.Count; j++)
+            result.Add(new VeterancyRank(j + 1, Number(rows[j], rel,
+                $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info/veterancy_rank[{j}]", "experience_value")));
+        return result;
     }
 
     private IReadOnlyList<MissingValue> TakeMissing(int from) => _missing.Skip(from).ToList();

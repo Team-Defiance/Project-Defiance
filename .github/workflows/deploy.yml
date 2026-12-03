@@ -1,0 +1,64 @@
+name: Deploy static site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Exporter data gate
+        run: dotnet run --project exporter/CoH2.Data.Tests -c Release
+
+      - name: DPS engine gate
+        run: dotnet run --project exporter/CoH2.Dps.Tests -c Release
+
+      - name: Regenerate exporter data
+        run: dotnet run --project exporter/DefianceExporter -c Release -- "${{ github.workspace }}"
+
+      - name: Copy data and template assets into the client
+        run: |
+          client=DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot
+          mkdir -p "$client/data" "$client/css" "$client/js" "$client/img"
+          cp exporter/out/weapon.json exporter/out/ebps.json exporter/out/sbps.json exporter/out/index.json "$client/data/"
+          cp WebTemplate/data/manual.json "$client/data/"
+          cp WebTemplate/css/theme.css "$client/css/"
+          cp WebTemplate/js/bootstrap.bundle.min.js "$client/js/"
+          cp WebTemplate/img/defdeflogo_border.png "$client/img/"
+
+      - name: Publish Blazor WASM
+        run: dotnet publish DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/DefianceFrontend.Client.csproj -c Release -o web
+
+      - name: Page fallback for deep links
+        run: cp web/wwwroot/index.html web/wwwroot/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v3

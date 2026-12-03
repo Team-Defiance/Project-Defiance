@@ -1,4 +1,4 @@
-// Phase 3 parity harness: runs the REFERENCE engine.js + pages.js (read-only) in a stubbed
+// Parity harness: runs the REFERENCE engine.js + pages.js (read-only) in a stubbed
 // Node context over scratch/fixtures.json and writes golden values to scratch/golden.json.
 // The C# CoH2.Dps.Tests assert the C# engine reproduces these numbers exactly.
 import fs from 'node:fs';
