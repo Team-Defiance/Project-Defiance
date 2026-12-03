@@ -47,6 +47,14 @@ publish/
 *.deploy.cmd
 
 # =========================
+# Defiance exporter (Phases 1-3): build artifacts and regenerated logs
+# exporter/out/*.json are committed data; exporter/logs/*.log is covered by *.log above.
+# =========================
+exporter/**/bin/
+exporter/**/obj/
+exporter/**/.vs/
+
+# =========================
 # NuGet packages
 # =========================
 *.nupkg

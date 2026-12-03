@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using CoH2.Data;
+
+/// Dependency-free parser tests. Expected values below were read out of the raw XML by hand
+/// (Phase 1); the full-tree sweep asserts CoH2.Data reads every instance without throwing.
+/// Exit code 0 = all assertions passed.
+static class Program
+{
+    static int _failures;
+
+    static void Check(bool cond, string label, object? actual = null)
+    {
+        if (cond) Console.WriteLine("ok   " + label);
+        else { _failures++; Console.WriteLine("FAIL " + label + " — got " + (actual ?? "null")); }
+    }
+
+    static void Eq<T>(T expected, T actual, string label) =>
+        CheckEq(expected, actual, label);
+
+    static void CheckEq<T>(T expected, T actual, string label)
+    {
+        Check(expected is null ? actual is null : expected.Equals(actual), label, actual);
+    }
+
+    static int Main(string[] argv)
+    {
+        var instances = argv.Length > 0 ? argv[0] : @"C:\Mod\Project-Defiance\instances";
+        var reader = new BlueprintReader(instances);
+
+        // ---------- weapon: 076mm_m1_m4a2_defiance ----------
+        var w = reader.ReadWeapon(Path.Combine(instances, @"weapon\soviet\ballistic_weapon\tank_gun\076mm_m1_m4a2_defiance.xml")).Record;
+        Eq("076mm_m1_m4a2_defiance", w.Key, "weapon key = basename minus .xml");
+        Eq("weapon/soviet/ballistic_weapon/tank_gun/076mm_m1_m4a2_defiance.xml", w.File, "weapon rel path uses forward slashes");
+        Eq("weapon", w.Template, "identity from root template attribute");
+        Eq(1073742413L, w.PbgId, "pbgid = last child uniqueid");
+        Eq("M4A2 Sherman 76mm Main Gun", w.Label, "weapon_bag/name");
+        Eq("ballistic", w.WeaponType, "weapon_bag/weapon_type enum");
+        Eq(100.0, w.Damage.Min, "damage min");
+        Eq(100.0, w.Damage.Max, "damage max");
+        Eq(0.07, w.Accuracy.Near, "accuracy near");
+        Eq(0.05, w.Accuracy.Mid, "accuracy mid");
+        Eq(0.03, w.Accuracy.Far, "accuracy far");
+        Eq(0.0, w.RangeMin, "range min");
+        Eq(50.0, w.RangeMax, "range max");
+        Eq(250.0, w.Penetration.Near, "penetration near");
+        Eq(205.0, w.Penetration.Mid, "penetration mid");
+        Eq(170.0, w.Penetration.Far, "penetration far");
+        Eq(false, w.CanBurst, "burst.can_burst");
+        Eq(0.0, w.BurstDuration.Min, "burst.duration min");
+        Eq(0.0, w.BurstRateOfFire.Min, "burst.rate_of_fire min");
+        Eq(1.0, w.BurstDurationMultiplier.Mid, "burst.duration_multiplier mid");
+        Eq(1.0, w.BurstRateOfFireMultiplier.Mid, "burst.rate_of_fire_multiplier mid");
+        Eq(5.4, w.ReloadDuration.Min, "reload.duration min");
+        Eq(5.8, w.ReloadDuration.Max, "reload.duration max");
+        Eq(0.0, w.ReloadFrequency.Min, "reload.frequency min kept as game data");
+        Eq(0.0, w.CooldownDuration.Min, "cooldown.duration min");
+        Eq(0.0, w.WindUp, "fire.wind_up");
+        Eq(0.0, w.WindDown, "fire.wind_down");
+        Eq(0.7, w.MovingAccuracyMultiplier, "moving.accuracy_multiplier");
+        Eq(1.0, w.MovingCooldownMultiplier, "moving.cooldown_multiplier");
+        Eq(1.0, w.MovingBurstMultiplier, "moving.burst_multiplier");
+        Eq(false, w.DisableMovingFiring, "moving.disable_moving_firing present and False");
+        Eq(true, w.HasDeflectionDamage, "deflection.has_deflection_damage");
+        Eq(0.1, w.DeflectionDamageMultiplier, "deflection.deflection_damage_multiplier");
+        Eq(5, w.Cover.Count, "cover rows = the five engine.js cover_table_keys");
+        Check(w.Cover.Select(c => c.Key).SequenceEqual(BlueprintReader.CoverKeys), "cover rows keep cover_table_keys order", string.Join(",", w.Cover.Select(c => c.Key)));
+        Eq(1, w.TargetTypes.Count, "target_type_table row count");
+        Eq("vehicle", w.TargetTypes[0].UnitType, "target row unit_type");
+        Eq(1.4, w.TargetTypes[0].DamageMultiplier, "target row damage_multiplier");
+        Eq(1.0, w.TargetTypes[0].AccuracyMultiplier, "target row accuracy_multiplier");
+        Eq(1.0, w.TargetTypes[0].PenetrationMultiplier, "target row penetration_multiplier");
+        Eq(1.0, w.TargetTypes[0].SuppressionMultiplier, "target row suppression_multiplier (panel-only, still exported)");
+        Eq("weapon_building_damage\\aoe_profile_ap_defiance", w.WeaponBuildingDamageRef, "area_effect.weapon_building_damage ref");
+        Eq("aoe_profile_ap_defiance", w.WeaponBuildingDamageKey, "weapon_building_damage key");
+        Eq(@"tables\range_table", w.AoEPenetrationRef, "area_effect.aoe_penetration ref");
+        Eq(10.0, w.AoEPenetration?.Near, "aoe_penetration near override");
+        Eq(5.0, w.AoEPenetration?.Mid, "aoe_penetration mid override");
+        Eq(1.5, w.AoEPenetration?.Far, "aoe_penetration far override");
+
+        // ---------- weapon with inline DoT that resolves in-tree ----------
+        var dot = reader.ReadWeapon(Path.Combine(instances, @"weapon\axis\ballistic_weapon\tank_gun\020mm_kwk38_luchs_flame.xml")).Record;
+        Eq(@"dot_type\dot_effect", dot.DamageOverTimeRef, "damage_over_time ref");
+        Check(dot.DamageOverTime is not null, "inline dot_effect parsed");
+        Eq(@"weapon\global\dot_weapons\2cm_flame_dot_defiance", dot.DamageOverTime!.DotWeaponRef, "dot_weapon ref");
+        Eq(true, dot.DamageOverTime.DotWeaponResolved, "dot_weapon resolves in-tree (the only one of 31)");
+        Eq(1.0, dot.DamageOverTime.Frequency, "damage_frequency");
+        Eq(1.0, dot.DamageOverTime.Centre, "distance_00.final_damage_multiplier");
+        Eq(1.0, dot.DamageOverTime.Dots!.Min, "dots_min");
+        Eq(7.5, dot.DamageOverTime.Duration!.Min, "duration_min");
+        Eq(7.5, dot.DamageOverTime.Duration!.Max, "duration_max");
+        Eq(4.0, dot.DamageOverTime.Radius!.Min, "radius_min");
+        Eq(0.5, dot.DamageOverTime.RadiusScatter, "radius_scatter");
+        Eq(@"type_ability_target_type\all", dot.DamageOverTime.TargetInfoRef, "target_info ref");
+        Eq(5, dot.DamageOverTime.DistanceRows.Count, "damage_distance_table rows");
+        Eq(true, dot.HasProjectile, "has_projectile true (projectile has a ref)");
+        Eq(0.05, dot.DeflectionDamageMultiplier, "deflection multiplier on flame gun");
+
+        // ---------- weapon with dot_weapon pointing out of the mod ----------
+        var molo = reader.ReadWeapon(Path.Combine(instances, @"weapon\soviet\flame_throwers\grenade\molotov_cocktail_defiance.xml")).Record;
+        Check(molo.DamageOverTime is not null, "molotov inline dot_effect parsed");
+        Eq(false, molo.DamageOverTime!.DotWeaponResolved, "out-of-mod dot_weapon unresolved");
+        Eq(@"weapon\soviet\flame_throwers\grenade\molotov_cocktail_dotdamage_mp", molo.DamageOverTime.DotWeaponRef, "dot_weapon ref kept raw");
+        var molotovMissing = reader.ReadWeapon(Path.Combine(instances, @"weapon\soviet\flame_throwers\grenade\molotov_cocktail_defiance.xml")).Missing;
+        Check(molotovMissing.Any(m => m.Reason == MissingReason.UnresolvedReference), "unresolved dot_weapon reported");
+
+        // ---------- known anomaly: empty weapon_bag/name ----------
+        var m44 = reader.ReadWeapon(Path.Combine(instances, @"weapon\axis\flame_throwers\grenade\m44_brandgranate.xml"));
+        Eq("", m44.Record.Label, "empty name kept as game data, not defaulted");
+        Check(m44.Missing.Any(m => m.XmlPath == "weapon_bag/name" && m.Reason == MissingReason.EmptyString), "weapon_bag/name empty reported");
+
+        // ---------- ebps: t_70m_defiance ----------
+        var e = reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\t_70\t_70m_defiance.xml")).Record;
+        Eq("t_70m_defiance", e.Key, "ebps key");
+        Eq("ebps/races/soviet/vehicles/t_70/t_70m_defiance.xml", e.File, "ebps rel path");
+        Eq("ebps", e.Template, "ebps identity");
+        Eq(1073742099L, e.PbgId, "ebps pbgid");
+        Eq("11038225", e.ScreenNameId, "ui_ext screen_name locstring id");
+        Eq(-1.0, e.PreciseSize, "precise_size sentinel -1 kept");
+        Eq(360.0, e.Hitpoints, "health_ext hitpoints");
+        Eq(90.0, e.Armor, "type_ext armor");
+        Eq(50.0, e.RearArmor, "type_ext rear_armor");
+        Eq(16.0, e.TargetSize, "type_ext target_size");
+        Eq(6.9, e.SpeedMax, "moving_ext speed_max");
+        Eq(2.5, e.Acceleration, "moving_ext acceleration");
+        Eq(870.0, e.RotationRateStand, "moving_ext rotation_rate_stand");
+        Eq(30.0, e.SightOuterRadius, "sight_ext/sight_package outer_radius");
+        Eq(7.0, e.PersonnelPop, "population_ext personnel_pop");
+        Eq(0.0, e.VehiclePop, "population_ext vehicle_pop");
+        Eq("automatic", e.WeaponTargeting, "type_ext weapon_targeting");
+        Eq("vehicle,vehicle_self_propelled,light_vehicle,armour,tank_awareness,t_70,soviet_vehicles,salvageable_object",
+            string.Join(",", e.UnitTypes), "unit_type_list keeps file order and skips empty enums");
+        Check(e.Extensions.Contains("combat_ext") && e.Extensions.Contains("health_ext") && e.Extensions.Contains("moving_ext")
+            && e.Extensions.Contains("type_ext") && e.Extensions.Contains("ui_ext") && e.Extensions.Contains("entity_blueprint_ext")
+            && e.Extensions.Contains("sim_entity_ext") && e.Extensions.Contains("population_ext"),
+            "extension identity = value tail after first backslash");
+        Eq(2, e.Hardpoints.Count, "combat_ext hardpoint slot count");
+        Eq(1, e.Hardpoints[0].Slot, "hardpoint slots are positional (1-based)");
+        Eq(-1.0, e.Hardpoints[0].ParentHardpoint, "slot 1 parent_hardpoint -1 sentinel");
+        Eq("045mm_1938_t70_defiance", e.Hardpoints[0].Weapons[0].Key, "slot 1 weapon key");
+        Eq("default", e.Hardpoints[0].Weapons[0].Type, "slot 1 weapon type enum");
+        Eq(2, e.Hardpoints[1].Slot, "slot 2");
+        Eq(1.0, e.Hardpoints[1].ParentHardpoint, "slot 2 parent_hardpoint 1");
+        Eq("dt_t70_coax_defiance", e.Hardpoints[1].Weapons[0].Key, "slot 2 weapon key");
+
+        // ---------- sbps: m21_mortar_halftrack_squad_defiance ----------
+        var s = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\doctrine\m21_mortar_halftrack_squad_defiance.xml")).Record;
+        Eq("m21_mortar_halftrack_squad_defiance", s.Key, "sbps key");
+        Eq("sbps", s.Template, "sbps identity");
+        Eq("aef", s.Faction, "faction derived from sbps/races/<faction>/ path");
+        Eq(6.0, s.NumSlots, "squad_item_slot_ext num_slots");
+        Eq("stance_attack", s.DefaultStance, "squad_combat_stance_ext default_stance_name");
+        Check(s.ScreenNameId is not null && Regex.IsMatch(s.ScreenNameId!, @"^\d+$"), "screen_name ships numeric locstring id", s.ScreenNameId);
+        Check(s.RaceData.Count >= 1, "race_data entries captured (multi-race squads keep all)");
+        Eq("m5_halftrack,light_vehicle,vehicle,aef_unit", string.Join(",", s.SquadTypes), "squad_type_list, empty entries skipped");
+        Check(s.Extensions.Contains("squad_ui_ext") && s.Extensions.Contains("squad_loadout_ext") && s.Extensions.Contains("squad_type_ext"),
+            "squadexts value tails parsed");
+        var s2 = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\doctrine\m36_jackson_90mm_squad_defiance.xml")).Record;
+        Eq(3.0, s2.NumSlots, "second squad num_slots");
+
+        // ---------- full-tree sweep: never throws, counts, unique keys ----------
+        var expected = new Dictionary<string, int> { ["weapon"] = 559, ["ebps"] = 692, ["sbps"] = 196 };
+        var keys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var root in new[] { "weapon", "ebps", "sbps" }) keys[root] = new HashSet<string>(StringComparer.Ordinal);
+        var duplicates = new List<string>();
+        foreach (var path in BlueprintReader.EnumerateFiles(instances, "weapon"))
+        {
+            try { var r = reader.ReadWeapon(path); if (!keys["weapon"].Add(r.Record.Key)) duplicates.Add("weapon/" + r.Record.Key); }
+            catch (Exception ex) { _failures++; Console.WriteLine("FAIL weapon parse threw: " + path + " — " + ex.Message); }
+        }
+        foreach (var path in BlueprintReader.EnumerateFiles(instances, "ebps"))
+        {
+            try { var r = reader.ReadEntity(path); if (!keys["ebps"].Add(r.Record.Key)) duplicates.Add("ebps/" + r.Record.Key); }
+            catch (Exception ex) { _failures++; Console.WriteLine("FAIL ebps parse threw: " + path + " — " + ex.Message); }
+        }
+        foreach (var path in BlueprintReader.EnumerateFiles(instances, "sbps"))
+        {
+            try { var r = reader.ReadSquad(path); if (!keys["sbps"].Add(r.Record.Key)) duplicates.Add("sbps/" + r.Record.Key); }
+            catch (Exception ex) { _failures++; Console.WriteLine("FAIL sbps parse threw: " + path + " — " + ex.Message); }
+        }
+        foreach (var kv in expected) Eq(kv.Value, keys[kv.Key].Count, kv.Key + " file count");
+        Eq(0, duplicates.Count, "keys unique per root");
+        Check(reader.Missing.Count > 0, "anomalies reported during sweep");
+        Check(reader.Missing.Any(m => m.Reason == MissingReason.UnresolvedReference), "unresolved refs reported");
+
+        Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
+        return _failures == 0 ? 0 : 1;
+    }
+}
