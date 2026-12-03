@@ -1,0 +1,180 @@
+{
+  "weapons": {
+    "w0": {
+      "damage": { "min": 100, "max": 100 },
+      "accuracy": { "near": 0.07, "mid": 0.05, "far": 0.03 },
+      "penetration": { "near": 250, "mid": 205, "far": 170 },
+      "range": { "min": 0, "max": 50, "distance": { "near": 5, "mid": -1, "far": -1 } },
+      "reload": { "duration": { "min": 5.4, "max": 5.8 }, "frequency": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "cooldown": { "duration": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": -1, "far": 1 } },
+      "burst": { "can_burst": false, "duration": { "min": 0, "max": 0 }, "rate_of_fire": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 }, "rate_of_fire_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.4, "max": 0.5 }, "ready_aim_time": { "min": 0.6, "max": 0.8 }, "aim_time_multiplier": { "near": 1, "mid": -1, "far": 1 } },
+      "fire": { "wind_up": 0, "wind_down": 0 },
+      "moving": { "accuracy_multiplier": 0.7, "cooldown_multiplier": 1, "burst_multiplier": 1, "disable_moving_firing": false },
+      "deflection": { "has_deflection_damage": true, "deflection_damage_multiplier": 0.1 },
+      "area_effect": { "area_info": { "radius": 0 }, "distance": { "near": 0, "mid": 0, "far": 0 }, "damage": { "near": 0, "mid": 0, "far": 0 }, "aoe_penetration": null },
+      "scatter": { "angle_scatter": 1.5, "distance_scatter_offset": 0, "distance_scatter_ratio": 0.2, "distance_scatter_max": 8 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [ { "unit_type": "vehicle", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1.4, "penetration_multiplier": 1 } } ],
+      "hasprojectile": true,
+      "dot": null
+    },
+    "w1": {
+      "damage": { "min": 30, "max": 34 },
+      "accuracy": { "near": 0.35, "mid": 0.25, "far": 0.15 },
+      "penetration": { "near": 90, "mid": 70, "far": 50 },
+      "range": { "min": 0, "max": 40, "distance": { "near": 4, "mid": 20, "far": 32 } },
+      "reload": { "duration": { "min": 0.4, "max": 0.6 }, "frequency": { "min": 1, "max": 2 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "cooldown": { "duration": { "min": 0.05, "max": 0.1 }, "duration_multiplier": { "near": 1, "mid": -1, "far": 1 } },
+      "burst": { "can_burst": true, "duration": { "min": 0.35, "max": 0.5 }, "rate_of_fire": { "min": 2, "max": 3.5 }, "duration_multiplier": { "near": 1, "mid": 0.9, "far": 0.8 }, "rate_of_fire_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.2, "max": 0.3 }, "ready_aim_time": { "min": 0.4, "max": 0.5 }, "aim_time_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "fire": { "wind_up": 0.13, "wind_down": 0.06 },
+      "moving": { "accuracy_multiplier": 0.8, "cooldown_multiplier": 1.1, "burst_multiplier": 1, "disable_moving_firing": false },
+      "deflection": { "has_deflection_damage": true, "deflection_damage_multiplier": 0.08 },
+      "area_effect": { "area_info": { "radius": 1.2 }, "distance": { "near": 0, "mid": 8, "far": 18 }, "damage": { "near": 0.4, "mid": 0.2, "far": 0.1 }, "aoe_penetration": { "near": 20, "mid": 10, "far": 5 } },
+      "scatter": { "angle_scatter": 3, "distance_scatter_offset": 0.2, "distance_scatter_ratio": 0.25, "distance_scatter_max": 10 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [
+        { "unit_type": "infantry", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1, "penetration_multiplier": 1 } },
+        { "unit_type": "vehicle", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1.5, "penetration_multiplier": 1.5 } }
+      ],
+      "hasprojectile": true,
+      "dot": null
+    },
+    "w2": {
+      "damage": { "min": 80, "max": 90 },
+      "accuracy": { "near": 12, "mid": 12, "far": 12 },
+      "penetration": { "near": 300, "mid": 250, "far": 200 },
+      "range": { "min": 0, "max": 25, "distance": { "near": 5, "mid": 12, "far": 18 } },
+      "reload": { "duration": { "min": 10, "max": 12 }, "frequency": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "cooldown": { "duration": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "burst": { "can_burst": false, "duration": { "min": 0, "max": 0 }, "rate_of_fire": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 }, "rate_of_fire_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.5, "max": 0.7 }, "ready_aim_time": { "min": 0.5, "max": 0.7 }, "aim_time_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "fire": { "wind_up": 0.25, "wind_down": 0.25 },
+      "moving": { "accuracy_multiplier": 1, "cooldown_multiplier": 1, "burst_multiplier": 1, "disable_moving_firing": false },
+      "deflection": { "has_deflection_damage": true, "deflection_damage_multiplier": 0 },
+      "area_effect": { "area_info": { "radius": 0 }, "distance": { "near": 0, "mid": 0, "far": 0 }, "damage": { "near": 0, "mid": 0, "far": 0 }, "aoe_penetration": null },
+      "scatter": { "angle_scatter": 2, "distance_scatter_offset": 0, "distance_scatter_ratio": 0.3, "distance_scatter_max": 6 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [ { "unit_type": "vehicle", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1.2, "penetration_multiplier": 1 } } ],
+      "hasprojectile": true,
+      "dot": null
+    },
+    "w3": {
+      "damage": { "min": 60, "max": 60 },
+      "accuracy": { "near": 0.5, "mid": 0.35, "far": 0.2 },
+      "penetration": { "near": 30, "mid": 25, "far": 20 },
+      "range": { "min": 0, "max": 60, "distance": { "near": 10, "mid": 30, "far": 50 } },
+      "reload": { "duration": { "min": 6, "max": 7 }, "frequency": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "cooldown": { "duration": { "min": 2, "max": 3 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "burst": { "can_burst": false, "duration": { "min": 0, "max": 0 }, "rate_of_fire": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 }, "rate_of_fire_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.8, "max": 1.2 }, "ready_aim_time": { "min": 1, "max": 1.4 }, "aim_time_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "fire": { "wind_up": 0.4, "wind_down": 0.3 },
+      "moving": { "accuracy_multiplier": 0.8, "cooldown_multiplier": 1, "burst_multiplier": 1, "disable_moving_firing": true },
+      "deflection": { "has_deflection_damage": false, "deflection_damage_multiplier": 0 },
+      "area_effect": { "area_info": { "radius": 5 }, "distance": { "near": 0, "mid": 2.5, "far": 3.5 }, "damage": { "near": 0.8, "mid": 0.4, "far": 0.1 }, "aoe_penetration": { "near": 30, "mid": 20, "far": 10 } },
+      "scatter": { "angle_scatter": 10, "distance_scatter_offset": 0.3, "distance_scatter_ratio": 0.2, "distance_scatter_max": 12 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [
+        { "unit_type": "infantry", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1, "penetration_multiplier": 1 } },
+        { "unit_type": "vehicle", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1.3, "penetration_multiplier": 1.2 } }
+      ],
+      "hasprojectile": true,
+      "dot": null
+    },
+    "w4": {
+      "damage": { "min": 10, "max": 12 },
+      "accuracy": { "near": 0.2, "mid": 0.15, "far": 0.1 },
+      "penetration": { "near": 40, "mid": 30, "far": 20 },
+      "range": { "min": 0, "max": 30, "distance": { "near": 5, "mid": 15, "far": 20 } },
+      "reload": { "duration": { "min": 2, "max": 2 }, "frequency": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "cooldown": { "duration": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "burst": { "can_burst": false, "duration": { "min": 0, "max": 0 }, "rate_of_fire": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 }, "rate_of_fire_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.2, "max": 0.3 }, "ready_aim_time": { "min": 0.4, "max": 0.5 }, "aim_time_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "fire": { "wind_up": 0, "wind_down": 0 },
+      "moving": { "accuracy_multiplier": 0.9, "cooldown_multiplier": 1, "burst_multiplier": 1, "disable_moving_firing": false },
+      "deflection": { "has_deflection_damage": true, "deflection_damage_multiplier": 0.05 },
+      "area_effect": { "area_info": { "radius": 4 }, "distance": { "near": 0, "mid": 2, "far": 3 }, "damage": { "near": 0.5, "mid": 0.3, "far": 0.1 }, "aoe_penetration": { "near": 10, "mid": 5, "far": 2 } },
+      "scatter": { "angle_scatter": 3, "distance_scatter_offset": 0.1, "distance_scatter_ratio": 0.2, "distance_scatter_max": 6 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [ { "unit_type": "infantry", "weapon_multipliers": { "accuracy_multiplier": 1, "damage_multiplier": 1, "penetration_multiplier": 1 } } ],
+      "hasprojectile": false,
+      "dot": {
+        "frequency": 1, "duration": 7.5, "radius": 4, "patches": 1, "centre": 1,
+        "deflection_multiplier": 0.05,
+        "infantry_penetrated": 0, "vehicle_penetrated": 20,
+        "infantry_deflected": 5, "vehicle_deflected": 8,
+        "source": "2cm_flame_dot_defiance"
+      }
+    },
+    "w5": {
+      "damage": { "min": 24, "max": 26 },
+      "accuracy": { "near": 0.4, "mid": 0.3, "far": 0.2 },
+      "penetration": { "near": 60, "mid": 50, "far": 40 },
+      "range": { "min": 20, "max": 10, "distance": { "near": 5, "mid": -1, "far": -1 } },
+      "reload": { "duration": { "min": 1.2, "max": 1.5 }, "frequency": { "min": 0, "max": 0 }, "duration_multiplier": { "near": 1, "mid": -1, "far": 0.9 } },
+      "cooldown": { "duration": { "min": 1, "max": 1.2 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "burst": { "can_burst": true, "duration": { "min": 0.4, "max": 0.6 }, "rate_of_fire": { "min": 1.5, "max": 2 }, "duration_multiplier": { "near": 1, "mid": 1, "far": 1 }, "rate_of_fire_multiplier": { "near": 1, "mid": -1, "far": 1 } },
+      "aim": { "fire_aim_time": { "min": 0.3, "max": 0.4 }, "ready_aim_time": { "min": 0.5, "max": 0.6 }, "aim_time_multiplier": { "near": 1, "mid": 1, "far": 1 } },
+      "fire": { "wind_up": 0.375, "wind_down": 0.2 },
+      "moving": { "accuracy_multiplier": 0.7, "cooldown_multiplier": 1.3, "burst_multiplier": 1, "disable_moving_firing": false },
+      "deflection": { "has_deflection_damage": true, "deflection_damage_multiplier": 0.15 },
+      "area_effect": { "area_info": { "radius": 1.5 }, "distance": { "near": 0, "mid": 10, "far": 20 }, "damage": { "near": 0.3, "mid": 0.15, "far": 0.05 }, "aoe_penetration": { "near": 40, "mid": 30, "far": 20 } },
+      "scatter": { "angle_scatter": 4, "distance_scatter_offset": 0.1, "distance_scatter_ratio": 0.3, "distance_scatter_max": 9 },
+      "cover_table": {
+        "tp_defcover": { "accuracy_multiplier": 1, "damage_multiplier": 1 },
+        "tp_light": { "accuracy_multiplier": 0.8, "damage_multiplier": 0.6 },
+        "tp_heavy": { "accuracy_multiplier": 0.4, "damage_multiplier": 0.3 },
+        "tp_garrison_cover": { "accuracy_multiplier": 0.7, "damage_multiplier": 0.5 },
+        "tp_negative": { "accuracy_multiplier": 1.1, "damage_multiplier": 1 }
+      },
+      "target_type_table": [ { "unit_type": "vehicle", "weapon_multipliers": { "accuracy_multiplier": 0.9, "damage_multiplier": 1, "penetration_multiplier": 1.2 } } ],
+      "hasprojectile": false,
+      "dot": null
+    }
+  },
+  "pages": [
+    {
+      "key": "fx", "name": "fixture", "faction": "aef", "category": "c", "pop": 4,
+      "entities": [], "upgrades": [], "veterancy": [],
+      "weapons": [
+        { "weapon": "w0", "hardpoint": 1, "label": "w0", "tuning": [] },
+        { "weapon": "w1", "hardpoint": 1, "label": "w1", "tuning": [] },
+        { "weapon": "w2", "hardpoint": 1, "label": "w2", "tuning": [] },
+        { "weapon": "w3", "hardpoint": 1, "label": "w3", "tuning": [] },
+        { "weapon": "w4", "hardpoint": 1, "label": "w4", "tuning": [] },
+        { "weapon": "w5", "hardpoint": 1, "label": "w5", "tuning": [] }
+      ]
+    }
+  ]
+}

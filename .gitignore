@@ -47,6 +47,13 @@ publish/
 *.deploy.cmd
 
 # =========================
+# Defiance exporter: build artifacts and regenerated logs
+# =========================
+exporter/**/bin/
+exporter/**/obj/
+exporter/**/.vs/
+
+# =========================
 # NuGet packages
 # =========================
 *.nupkg
