@@ -294,16 +294,30 @@ else
                                                             <span class="chip"><span class="label">Moving accuracy</span><span class="num">@v.Moving</span></span>
                                                         </div>
 
-                                                        @if (v.HasArc)
+                                                        @if (v.HasViz)
                                                         {
                                                             <div class="mb-3">
-                                                                <div class="label mb-1">Fire cone</div>
-                                                                <svg class="chart-svg" viewBox="0 0 640 46" role="img" aria-label="Fire cone">
-                                                                    <line class="chart-axis" x1="8" y1="23" x2="632" y2="23"></line>
-                                                                    <line class="chart-line" x1="8" y1="23" x2="632" y2="@v.ArcTop"></line>
-                                                                    <line class="chart-line" x1="8" y1="23" x2="632" y2="@v.ArcBot"></line>
+                                                                <div class="label mb-1">Tracking arc · shot scatter at target</div>
+                                                                <svg class="chart-svg" viewBox="0 0 @W @v.VizH" role="img" aria-label="Tracking cone from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+                                                                    @if (!string.IsNullOrEmpty(v.WedgePoints))
+                                                                    {
+                                                                        <polygon class="track-wedge" points="@v.WedgePoints"></polygon>
+                                                                        <line class="track-edge" x1="@v.VizGX" y1="@v.VizGY" x2="@v.WedgeX1" y2="@v.WedgeY1"></line>
+                                                                        <line class="track-edge" x1="@v.VizGX" y1="@v.VizGY" x2="@v.WedgeX2" y2="@v.WedgeY2"></line>
+                                                                    }
+                                                                    <line class="chart-axis" x1="@v.VizGX" y1="@v.VizGY" x2="@v.TargetX" y2="@v.VizGY"></line>
+                                                                    @if (!string.IsNullOrEmpty(v.TrapPoints))
+                                                                    {
+                                                                        <polygon class="scatter-trap" points="@v.TrapPoints"></polygon>
+                                                                    }
+                                                                    @if (!string.IsNullOrEmpty(v.AoeR))
+                                                                    {
+                                                                        <circle class="aoe-circle" cx="@v.TargetX" cy="@v.VizGY" r="@v.AoeR"></circle>
+                                                                    }
+                                                                    <circle class="viz-target" cx="@v.TargetX" cy="@v.VizGY" r="3"><title>target</title></circle>
+                                                                    <text class="chart-text" x="@v.TargetX" y="@v.VizDistY" text-anchor="middle">@v.VizDist</text>
                                                                 </svg>
-                                                                <div class="key mt-1">@v.ArcLabel</div>
+                                                                <div class="key mt-1">@v.VizLabel</div>
                                                             </div>
                                                         }
 
@@ -670,8 +684,10 @@ else
         public (string Near, string Mid, string Far) Acc = ("—", "—", "—"), Pen = ("—", "—", "—");
         public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
         public List<(string Key, string Row)> Cover = [];
-        public bool HasArc;
-        public string ArcTop = "0", ArcBot = "0", ArcLabel = "";
+        public bool HasViz;
+        public string VizH = "140", VizGX = "8", VizGY = "70", VizDist = "", VizLabel = "", VizDistY = "137";
+        public string WedgePoints = "", WedgeX1 = "", WedgeY1 = "", WedgeX2 = "", WedgeY2 = "";
+        public string TrapPoints = "", TargetX = "", AoeR = "";
         public string Kind = "none"; // nodata | zero | curve | ballistic | error
         public string Points = "", MaxY = "—", MaxD = "—", Dn = "0", Dm = "0", Df = "0";
         public List<(string X, string? Label)> XTicks = [];   // every 5 m; label only every Nth
@@ -727,13 +743,92 @@ else
                 if (d.CoverTable.TryGetValue(coverKey, out CoverVal? cv))
                     v.Cover.Add((coverKey, $"acc ×{Num(cv.AccuracyMultiplier)} · dmg ×{Num(cv.DamageMultiplier)}"));
 
-            if (d.Scatter is ScatterVal sc)
+            // Two separate mechanics: the tracking wedge is the turret's aiming range
+            // from the gunner (tracking block); the scatter trapezoid sits at the target
+            // distance d and shows where individual shots land — depth ±ys centred on
+            // the target, half-widths (d∓ys)·tan(angle_scatter) (engine.js scatterArea).
+            const double vizH = 140, gx = 8, gy = vizH / 2, Rad = Math.PI / 180;
+            double target = far > 0 ? far : d.Range.Max;
+            double scale = target > 0 ? (W - 16) / target : 0;
+
+            double fanFrom = 0, fanTo = 0, coneDeg = 0;
+            bool fan = false;
+            if (target > 0 && w.Raw.TryGetProperty("tracking", out JsonElement tr) && tr.ValueKind == JsonValueKind.Object)
             {
-                v.HasArc = true;
-                double dy = (640 - 16) * Math.Tan(sc.AngleScatter * Math.PI / 180);
-                v.ArcTop = Coord(23 - dy);
-                v.ArcBot = Coord(23 + dy);
-                v.ArcLabel = $"arc ±{Num(sc.AngleScatter)}° · scatter ×{Num(sc.DistanceScatterRatio)}·d, max {Num(sc.DistanceScatterMax)} m";
+                if (JsonNum(tr, "fire_cone_angle") is double cone && cone > 0)
+                {
+                    fan = true; fanFrom = -cone; fanTo = cone; coneDeg = cone;
+                }
+                else if (tr.TryGetProperty("normal", out JsonElement n) && n.ValueKind == JsonValueKind.Object
+                    && JsonNum(n, "max_left") is double left && JsonNum(n, "max_right") is double right && left < right)
+                {
+                    fan = true; fanFrom = left; fanTo = right;
+                }
+            }
+
+            double ys = 0, xminM = 0, xmaxM = 0, scatterDeg = 0;
+            bool trap = false;
+            double? aoeM = null;
+            if (d.Scatter is ScatterVal sc && target > 0)
+            {
+                ys = Math.Min(sc.DistanceScatterRatio * target, sc.DistanceScatterMax);
+                double tanA = Math.Tan(sc.AngleScatter * Rad);
+                if (ys > 0 && tanA > 0)
+                {
+                    xminM = (target - ys) * tanA;
+                    xmaxM = (target + ys) * tanA;
+                    scatterDeg = sc.AngleScatter;
+                    trap = true;
+                    scale = Math.Min(scale, (vizH / 2 - 6) / xmaxM);
+                }
+            }
+            if (w.Raw.TryGetProperty("area_effect", out JsonElement ae) && ae.ValueKind == JsonValueKind.Object
+                && ae.TryGetProperty("area_info", out JsonElement ai) && ai.ValueKind == JsonValueKind.Object
+                && JsonNum(ai, "radius") is double aoe && aoe > 0)
+                aoeM = aoe;
+
+            if (fan || trap)
+            {
+                v.HasViz = true;
+                v.VizGX = Coord(gx); v.VizGY = Coord(gy);
+                v.TargetX = Coord(Math.Round(gx + target * scale, 1));
+                v.VizDist = $"d = {Num(target)} m";
+                v.VizDistY = Coord(Math.Min(gy + xmaxM * scale + 11, vizH - 3));
+
+                if (fan)
+                {
+                    double r = target * scale;
+                    double x1 = gx + r * Math.Cos(fanFrom * Rad), y1 = gy + r * Math.Sin(fanFrom * Rad);
+                    double x2 = gx + r * Math.Cos(fanTo * Rad), y2 = gy + r * Math.Sin(fanTo * Rad);
+                    var pts = new List<string> { $"{Coord(gx)},{Coord(gy)}" };
+                    double step = Math.Max((fanTo - fanFrom) / 24, 1);
+                    for (double th = fanFrom + step; th < fanTo; th += step)
+                        pts.Add($"{Coord(Math.Round(gx + r * Math.Cos(th * Rad), 1))},{Coord(Math.Round(gy + r * Math.Sin(th * Rad), 1))}");
+                    pts.Add($"{Coord(Math.Round(x2, 1))},{Coord(Math.Round(y2, 1))}");
+                    v.WedgePoints = string.Join(" ", pts);
+                    v.WedgeX1 = Coord(Math.Round(x1, 1)); v.WedgeY1 = Coord(Math.Round(y1, 1));
+                    v.WedgeX2 = Coord(Math.Round(x2, 1)); v.WedgeY2 = Coord(Math.Round(y2, 1));
+                }
+
+                if (trap)
+                {
+                    double xN = gx + (target - ys) * scale, xF = gx + (target + ys) * scale;
+                    v.TrapPoints = string.Join(" ",
+                        $"{Coord(Math.Round(xN, 1))},{Coord(Math.Round(gy - xminM * scale, 1))}",
+                        $"{Coord(Math.Round(xF, 1))},{Coord(Math.Round(gy - xmaxM * scale, 1))}",
+                        $"{Coord(Math.Round(xF, 1))},{Coord(Math.Round(gy + xmaxM * scale, 1))}",
+                        $"{Coord(Math.Round(xN, 1))},{Coord(Math.Round(gy + xminM * scale, 1))}");
+                }
+
+                var parts = new List<string>();
+                if (fan) parts.Add(coneDeg > 0 ? $"tracking cone ±{Num(coneDeg)}° from gunner" : $"traverse {Num(fanFrom)}° to {Num(fanTo)}° from gunner");
+                if (trap) parts.Add($"scatter ±{Num(ys)} m deep at target · {Num(scatterDeg)}° spread");
+                if (aoeM.HasValue)
+                {
+                    v.AoeR = Coord(Math.Round(aoeM.Value * scale, 1));
+                    parts.Add($"AoE radius {Num(aoeM.Value)} m around target");
+                }
+                v.VizLabel = string.Join(" · ", parts);
             }
 
             var vals = _engine.FullRangeDps(d, false, false);

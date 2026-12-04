@@ -11,6 +11,8 @@ public sealed class WeaponEntry
     public string? WeaponType { get; init; }
     public string? File { get; init; }
     public WeaponData Data { get; init; } = new();
+    /// <summary>Full exporter weapon object; display-only (tracking wedge, scatter geometry).</summary>
+    public JsonElement Raw { get; init; }
     /// <summary>Raw exporter dot block, for display only; null when the weapon has no dot.</summary>
     public JsonElement? DotInfo { get; init; }
     /// <summary>True when a required field is absent, so no DPS curve is claimed for this weapon.</summary>
@@ -251,6 +253,7 @@ public sealed class DataStore
             WeaponType = Str(raw, "weapon_type"),
             File = Str(raw, "file"),
             Data = data,
+            Raw = raw,
             DotInfo = dotInfo,
             Incomplete = RequiredWeaponFields.Any(f => raw.TryGetProperty(f, out JsonElement v) && v.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined),
             DotUnknown = dotUnknown,

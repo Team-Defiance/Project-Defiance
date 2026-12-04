@@ -302,6 +302,13 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 .chart-text.chart-val-near { fill: var(--near); }
 .chart-text.chart-val-mid  { fill: var(--mid); }
 .chart-text.chart-val-far  { fill: var(--far); }
+
+/* Tracking arc + scatter diagram (UnitDetail) */
+.track-wedge { fill: var(--label); opacity: 0.12; }
+.track-edge { stroke: var(--label); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.6; }
+.scatter-trap { fill: var(--far); fill-opacity: 0.12; stroke: var(--far); stroke-width: 1.25; }
+.aoe-circle { fill: none; stroke: var(--far); stroke-width: 1; opacity: 0.55; }
+.viz-target { fill: var(--chart); stroke: var(--card-2); stroke-width: 1.5; }
 /* ---------------------------------------------------------------------------
    Unit-page classes — CoH3-style layout used by unit.html.
    --------------------------------------------------------------------------- */
