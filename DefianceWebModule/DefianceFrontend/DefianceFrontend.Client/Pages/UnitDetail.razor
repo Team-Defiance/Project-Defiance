@@ -339,6 +339,7 @@ else
                                                         {
                                                             @Chart(v)
                                                         }
+                                                        <p class="key mono mt-3">Target assumptions: stationary infantry, armour 1, open cover.</p>
                                                     }
                                                 </div>
                                             }
@@ -452,9 +453,6 @@ else
 
             </div>
         </div>
-
-        <p class="key mono mt-3">Target assumptions: stationary infantry, armour 1, open cover.</p>
-
     </main>
 }
 
@@ -720,7 +718,9 @@ else
                 : "single shot";
             v.Between = $"{Num(DpsEngine.Minmax(d.Cooldown.Duration))} s";
             v.Reload = $"{Num(DpsEngine.Minmax(d.Reload.Duration))} s";
-            v.Magazine = $"{Num(d.Reload.Frequency.Min)} shots";
+            v.Magazine = d.Burst.CanBurst
+                ? $"{Num(d.Reload.Frequency.Min)} - {Num(d.Reload.Frequency.Max)} bursts"
+                : $"{Num(d.Reload.Frequency.Min + 1)} shots";
             v.Moving = $"×{Num(d.Moving.AccuracyMultiplier)}";
 
             foreach (var coverKey in DpsEngine.CoverKeys)

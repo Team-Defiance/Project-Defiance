@@ -103,14 +103,12 @@ public sealed class DpsEngine
         return time;
     }
 
-    /// engine.js:454 firstshotdelay.
+    /// engine.js:454 firstshotdelay — ready aim (times the range's aim multiplier) plus wind
+    /// up only; burst and fire aim are not part of it (ready aim is the first engagement).
     public double FirstShotDelay(WeaponData w, double range)
     {
-        double burst = BurstExpectation(w, range, false).Time;
         double aimmod = RangeModifier(range, w.Aim.AimTimeMultiplier, w.Range);
-        double fireaim = Minmax(w.Aim.FireAimTime) * aimmod;
-        double windup = WindTime(w.Fire.WindUp);
-        return burst + fireaim + windup;
+        return Minmax(w.Aim.ReadyAimTime) * aimmod + WindTime(w.Fire.WindUp);
     }
 
     /// engine.js:460 getAccuracy. Non-game rule: accuracy 0 or >= 3 (when not noclip) -> 0.
