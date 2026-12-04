@@ -113,6 +113,10 @@ hr {
   display: flex;
   gap: 12px;
 }
+
+.accordion-body > .row {
+  gap: 0;
+}
 /* DEVIATION: nested accordions inside an accordion-body must
    stay vertical, so they opt out of the anchor's > div flex rule. */
 .accordion-body .accordion {
