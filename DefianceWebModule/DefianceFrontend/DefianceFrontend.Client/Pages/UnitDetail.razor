@@ -502,7 +502,7 @@ else
         v.HasValue && double.IsFinite(v.Value) ? (DpsEngine.Round(v.Value * 100) / 100).ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
 
     private static string Pct(double? v) =>
-        v.HasValue && double.IsFinite(v.Value) ? DpsEngine.Round(v.Value * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%" : "—";
+        v.HasValue && double.IsFinite(v.Value) ? (DpsEngine.Round(v.Value * 10000) / 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%" : "—";
 
     private static string Coord(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

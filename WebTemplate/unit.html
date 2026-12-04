@@ -178,7 +178,7 @@ import { Engine, COVER_KEYS, minmax, fillRange } from './js/engine.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = v => Number.isFinite(v) ? (Math.round(v * 100) / 100).toString() : '—';
-const pct = v => Number.isFinite(v) ? Math.round(v * 100) + '%' : '—';
+const pct = v => Number.isFinite(v) ? (Math.round(v * 10000) / 100) + '%' : '—';
 const titleCase = k => k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 const dot = (cls, label, v) =>
   `<div class="dot-row"><span class="dot ${cls}"></span><span class="label">${label}</span><span class="value">${num(v)}</span></div>`;
