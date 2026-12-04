@@ -109,10 +109,6 @@ hr {
 .accordion-body p {
   margin-bottom: 0;
 }
-.accordion-body > div {
-  display: flex;
-  gap: 12px;
-}
 
 .accordion-body > .row {
   gap: 0;
@@ -294,10 +290,18 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 .chart-line { stroke: var(--chart); stroke-width: 1.6; fill: none; }
 .chart-axis { stroke: var(--border); stroke-width: 1; }
 .chart-text { fill: var(--label); font-family: var(--font-mono); font-size: 10px; }
-.chart-band-near { stroke: var(--near); stroke-width: 1; }
-.chart-band-mid { stroke: var(--mid); stroke-width: 1; }
-.chart-band-far { stroke: var(--far); stroke-width: 1; }
-
+.chart-band-near { stroke: var(--near); stroke-width: 0.5; }
+.chart-band-mid { stroke: var(--mid); stroke-width: 0.5; }
+.chart-band-far { stroke: var(--far); stroke-width: 0.5; }
+.chart-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.7; }
+.chart-guide { stroke: var(--label); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.5; }
+.chart-dot { stroke: var(--card-2); stroke-width: 1.5; }
+.chart-dot-near { fill: var(--near); }
+.chart-dot-mid  { fill: var(--mid); }
+.chart-dot-far  { fill: var(--far); }
+.chart-text.chart-val-near { fill: var(--near); }
+.chart-text.chart-val-mid  { fill: var(--mid); }
+.chart-text.chart-val-far  { fill: var(--far); }
 /* ---------------------------------------------------------------------------
    Unit-page classes — CoH3-style layout used by unit.html.
    --------------------------------------------------------------------------- */
@@ -376,7 +380,7 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 }
 .band-box .num {
   font-family: var(--font-mono);
-  color: var(--text);
+  color: inherit;
   font-size: 1rem;
   margin: 0.2rem 0;
 }
