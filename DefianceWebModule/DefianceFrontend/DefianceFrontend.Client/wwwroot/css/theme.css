@@ -216,6 +216,7 @@ a:hover { color: #f0c04a; }
 /* Contrast-safe muted text everywhere (Bootstrap's default is too dark on #1b1b1b). */
 .text-muted { color: var(--label) !important; }
 .text-chart { color: var(--chart); }
+.text-accent { color: var(--chart); }
 
 /* DEVIATION: contrast-safe muted text in the footer; links sit tight under
    their headings (the anchor's wide 0.75rem/1rem link padding was dropped by
