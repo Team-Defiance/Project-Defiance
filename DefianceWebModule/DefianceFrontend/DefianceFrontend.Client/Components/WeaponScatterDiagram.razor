@@ -67,12 +67,17 @@
 
     private string WedgePoints()
     {
-        double r = MaxRange * Scale();
+         double r = MaxRange * Scale();
         var pts = new List<string> { $"{Px(Gx)},{Px(Gy)}" };
+        
+        pts.Add($"{Px(Gx + r * Math.Cos(ConeFrom * Rad))},{Px(Gy + r * Math.Sin(ConeFrom * Rad))}");
+        
         double step = Math.Max((ConeTo - ConeFrom) / 24, 1);
         for (double th = ConeFrom + step; th < ConeTo; th += step)
             pts.Add($"{Px(Gx + r * Math.Cos(th * Rad))},{Px(Gy + r * Math.Sin(th * Rad))}");
+            
         pts.Add($"{Px(Gx + r * Math.Cos(ConeTo * Rad))},{Px(Gy + r * Math.Sin(ConeTo * Rad))}");
+        
         return string.Join(" ", pts);
     }
 
