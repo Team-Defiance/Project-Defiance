@@ -14,6 +14,14 @@ public sealed record StatBlock(string Label, string? Value = null, IReadOnlyList
 /// Missing or non-finite values always render as the "—" placeholder; a real 0 renders as 0.
 public static class Format
 {
+    /// Fallback art for entries whose image is not authored yet.
+    public const string PlaceholderImage = "img/defdeflogo_border.png";
+
+    /// Authored image path for a manual entry (site-root relative, e.g. "img/units/rifleman.png"),
+    /// or the placeholder when no image is written. Never a guessed path.
+    public static string ImageSrc(JsonElement entry) =>
+        JsonText(entry, "image") is { Length: > 0 } path ? path : PlaceholderImage;
+
     public static double? JsonNum(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number
             ? v.GetDouble() : null;
@@ -65,4 +73,10 @@ public static class Format
             .ToList();
         return tokens.Count > 0 ? string.Join(' ', tokens) : TitleCase(key);
     }
+
+    /// Display title for a squad: authored manual copy first, then an alphabetic exported
+    /// ScreenName, then the blueprint key with its internal markers dropped.
+    public static string Title(string? authoredName, string? exportedScreenName, string key, params string[] drop) =>
+        !string.IsNullOrEmpty(authoredName) ? authoredName
+        : exportedScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : DisplayName(key, drop);
 }

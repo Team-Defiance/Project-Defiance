@@ -6,7 +6,7 @@
     <div class="@(IconAlt is null ? "flex-grow-1" : "d-flex gap-3")">
         @if (IconAlt is not null)
         {
-            <img src="img/defdeflogo_border.png" alt="@IconAlt" class="unit-icon">
+            <img src="@IconSrc" alt="@IconAlt" class="unit-icon">
         }
         <div>
             <h5 class="@(IconAlt is null ? "mb-0" : "mb-1")">
@@ -86,8 +86,10 @@
     [Parameter] public string Name { get; set; } = "";
     /// Optional link for the title, e.g. "unit/<key>" on the faction page.
     [Parameter] public string? Href { get; set; }
-    /// Alt text for the placeholder icon; null renders no icon.
+    /// Alt text for the icon; null renders no icon.
     [Parameter] public string? IconAlt { get; set; }
+    /// Authored image path, or the placeholder logo when the entry has none.
+    [Parameter] public string IconSrc { get; set; } = Format.PlaceholderImage;
     /// Authored description lines: first as a paragraph, the rest as inline bullets.
     [Parameter] public IReadOnlyList<string>? Lines { get; set; }
     /// Single muted note when there is no authored copy, e.g. "Blueprint is not in the export."

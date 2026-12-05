@@ -1,6 +1,7 @@
 {
-  "_schema": "Keys are blueprint keys (never display names). Unit entries: {description (\\n = separate hero bullets), cost:{time,manpower,munitions,fuel}, upkeep:{...}, reinforce:{...}, veterancy:[{level,bonuses (\\n = bullet lines)}], upgrades:[{key,category,title,description,costs:{time,manpower,munitions}}], abilities:[{key,category,title,description,costs:{...}}]}. Weapon entries: {description, dot:{deflection_multiplier, infantry_penetrated, vehicle_penetrated, infantry_deflected, vehicle_deflected} — dot extras enable a DoT DPS model; without them DoT weapons show tick data only}. HP, sight, speed, frontal and rear armor, camouflage detection radius, capture and decapture multipliers, target size and magazine come from the exported ebps/sbps/weapon data, never from here. Only hand-authored values appear; nothing is fabricated.\n\nFaction blocks (soviet, aef, german, british, west_german): {tagline?, hq_buildings:{T1..T5: {building, name, hitpoint, description, costs:{time,manpower,munitions,fuel}, units:[squad keys], upgrades:[{key,title}], note?}}}. hq_buildings is authored here because the exporter does not read building spawn lists or upgrade lists. building is the real ebps key; name is hand-authored copy for you to rename (the game's locstrings are not available in the repo). hitpoint and costs are read from the building XML (health_ext / cost_ext); units and upgrades are the real spawner_ext / upgrade_ext references. A tier with no real structure keeps hitpoint null, empty arrays and a note.",
+
   "soviet": {
+    "image": "img/factions/soviet.webp",
     "hq_buildings": {
       "T1": {
         "building": "hq_mp",
@@ -54,6 +55,7 @@
     }
   },
   "aef": {
+    "image": "img/factions/usf.webp",
     "hq_buildings": {
       "T1": {
         "building": "usf_tier0_barracks_defiance",
@@ -107,6 +109,7 @@
     }
   },
   "german": {
+    "image": "img/factions/wehrmacht.webp",
     "hq_buildings": {
       "T1": {
         "building": "german_hq_mp",
@@ -164,6 +167,7 @@
     }
   },
   "british": {
+    "image": "img/factions/british.webp",
     "hq_buildings": {
       "T1": {
         "building": "british_hq_truck_mp",
@@ -216,6 +220,7 @@
     }
   },
   "west_german": {
+    "image": "img/factions/wgerman.webp",
     "hq_buildings": {
       "T1": {
         "building": "west_german_hq_mp",
@@ -268,7 +273,25 @@
     }
   },
   "rifleman_squad_defiance": {
-    "description": "Tier 0 infantry unit of the US Forces."
+    "description": "The backbone of the US Army. Riflemen are expected to adapt and improvise no matter what stands in their way. They may not arrive with all the answers, but they usually find them before the day is over.",
+    "screen_name": "Riflemen",
+    "cost": { "time": 25, "manpower": 280, "munitions": 0, "fuel": 0 },
+    "reinforce": { "manpower": 28, "munitions": 0, "fuel": 0 },
+    "veterancy": [
+      { "level": 1, "bonuses": "-20% Weapon Reload Time" },
+      { "level": 2, "bonuses": "-20% Weapon Cooldown\n-15% Target Size\n-33% Ability Recharge Time" },
+      { "level": 3, "bonuses": "+30% Weapon Accuracy\n-20% Target Size" },
+      { "level": 4, "bonuses": "-0.5s Grenade Fuse Time\n+2.5s 'Sprint' Ability Duration" },
+      { "level": 5, "bonuses": "-10 Munitions Cost for Grenades" }
+    ],
+    "upgrades": [
+      { "key": "upgrade/defiance/item/rifleman_dualbazooka_upgrade_defiance", "category": "weapon",
+        "title": "Anti-Tank Package", "description": "...", "costs": { "time": 30, "munitions": 30 } }
+    ],
+    "abilities": [
+      { "key": "abilities/aef/modal_ability/grenades/mk2_frag_grenade_rifleman_defiance", "category": "grenade",
+        "title": "Throw Mk 2 Frag Grenade", "description": "...", "costs": {  "munitions": 30 } }
+    ]
   },
   "pathfinder_squad_defiance": {
     "description": "Airborne doctrine infantry unit of the US Forces."

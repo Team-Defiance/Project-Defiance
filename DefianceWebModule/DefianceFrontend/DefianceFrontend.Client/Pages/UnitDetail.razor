@@ -51,10 +51,13 @@ else
     var manual = ManualFor(squad.Key);
     var entity = EntityOf(squad);
     var faction = squad.Faction ?? "";
+    var title = Format.Title(Format.JsonStr(manual, "screen_name"), squad.ScreenName, squad.Key,
+        "defiance", "ai", "mp", "defunc");
+    var image = Format.ImageSrc(manual);
 
     <main class="container-xl my-4">
 
-        <UnitHero Key="@squad.Key" Title="@Format.TitleCase(squad.Key)" UnitClass="@UnitClass(squad)"
+        <UnitHero Key="@squad.Key" Title="@title" Image="@image" UnitClass="@UnitClass(squad)"
                   Lines="@DescLines(manual)" Faction="@faction" />
 
         <div class="row g-4">
@@ -76,7 +79,7 @@ else
                         @switch (_tab)
                         {
                             case "stats":
-                                <StatsPanel Squad="@squad" Entity="@entity" Title="@Format.TitleCase(squad.Key)" UnitClass="@UnitClass(squad)" />
+                                <StatsPanel Squad="@squad" Entity="@entity" Title="@title" UnitClass="@UnitClass(squad)" />
                                 break;
                             case "upgrades":
                                 <ManualPanel Manual="@manual" Name="upgrades" EmptyLabel="Upgrades are not authored yet." />

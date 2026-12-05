@@ -23,6 +23,7 @@ else if (Faction is null || !Factions.Names.ContainsKey(Faction))
 else
 {
     var faction = Faction;
+    var badge = Format.ImageSrc(Data.Manual.TryGetValue(faction, out JsonElement manualFaction) ? manualFaction : default);
     var tiers = TechStructures(faction);
     var produced = tiers.SelectMany(t => t.Units).Select(u => u.Key).ToHashSet(StringComparer.Ordinal);
     var other = OtherUnits(faction, produced);
@@ -32,7 +33,7 @@ else
         <!-- Header row, mirroring the usfaction anchor -->
         <div class="row align-items-center mb-3 g-3">
             <div class="col-auto">
-                <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+                <img src="@badge" class="emblem" alt="@Factions.Label(faction) emblem">
             </div>
             <div class="col">
                 <h2 class="page-title font-head mb-1">@Factions.Label(faction)</h2>
@@ -61,7 +62,7 @@ else
                 <div class="card mb-4 p-3">
                     <div class="row g-3 align-items-center">
                         <div class="col-auto">
-                            <img src="img/defdeflogo_border.png" class="card-icon" alt="Structure icon placeholder">
+                            <img src="@tier.Image" class="card-icon" alt="@tier.Name">
                         </div>
                         <div class="col">
                             <h5 class="mb-1">@tier.Name</h5>
@@ -127,7 +128,7 @@ else
                                             {
                                                 var chips = CostChips(row);
                                                 var href = "unit/" + row.Key;
-                                                <EntryRow Name="@row.Name" Href="@href" IconAlt="@row.Name"
+                                                <EntryRow Name="@row.Name" Href="@href" IconAlt="@row.Name" IconSrc="@row.Image"
                                                           Lines="@row.Lines" Costs="@chips" />
                                             }
                                         </div>
@@ -256,11 +257,11 @@ else
     }
 
     private sealed record UnitRow(string Key, string Name, List<string> Lines, double? Pop,
-        double? Time, double? Manpower, double? Munitions, double? Fuel);
+        double? Time, double? Manpower, double? Munitions, double? Fuel, string Image);
 
     private sealed record TierRow(string Label, string Building, string Name, List<string> Lines, string Note,
         double? Hp, double? Time, double? Manpower, double? Munitions, double? Fuel,
-        List<UnitRow> Units, List<(string Key, string Title)> Upgrades);
+        List<UnitRow> Units, List<(string Key, string Title)> Upgrades, string Image);
 
     /// <summary>Tech structures authored in manual.json; keys are the real spawn and upgrade references.</summary>
     private List<TierRow> TechStructures(string faction)
@@ -303,7 +304,7 @@ else
 
             rows.Add(new TierRow(tier.Name, Format.JsonText(b, "building"),
                 Format.JsonText(b, "name") is { Length: > 0 } n ? n : tier.Name,
-                lines, Format.JsonText(b, "note"), Format.JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades));
+                lines, Format.JsonText(b, "note"), Format.JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades, Format.ImageSrc(b)));
         }
         return rows;
     }
@@ -314,11 +315,9 @@ else
     /// </summary>
     private UnitRow UnitRowFor(string key)
     {
-        var authoredName = Data.Manual.TryGetValue(key, out JsonElement m) && m.ValueKind == JsonValueKind.Object
-            ? Format.JsonText(m, "screen_name") : "";
+        Data.Manual.TryGetValue(key, out JsonElement m);
         Data.Squads.TryGetValue(key, out SquadEntry? squad);
-        var name = !string.IsNullOrEmpty(authoredName) ? authoredName
-            : squad?.ScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : Format.DisplayName(key, "defiance", "ai", "mp", "defunc");
+        var name = Format.Title(Format.JsonStr(m, "screen_name"), squad?.ScreenName, key, "defiance", "ai", "mp", "defunc");
 
         var lines = Format.JsonText(m, "description")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -333,7 +332,7 @@ else
             fuel = Format.JsonNum(costs, "fuel");
         }
 
-        return new UnitRow(key, name, lines, squad?.PersonnelPop, time, manpower, munitions, fuel);
+        return new UnitRow(key, name, lines, squad?.PersonnelPop, time, manpower, munitions, fuel, Format.ImageSrc(m));
     }
 
     /// <summary>Visible faction squads no tech structure produces, grouped by exporter category.</summary>

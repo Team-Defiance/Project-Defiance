@@ -12,7 +12,7 @@ else
         <div class="card mb-3 p-3">
             <div class="row g-3 align-items-center">
                 <div class="col-auto">
-                    <img src="@($"img/icons/{item.Category}/{item.Key}.png")" class="card-icon" alt="@item.Title">
+                    <img src="@item.Image" class="card-icon" alt="@item.Title">
                 </div>
                 <div class="col">
                     <div class="crumb mb-1">@item.Category</div>
@@ -42,7 +42,7 @@ else
     [Parameter] public string Name { get; set; } = "";
     [Parameter] public string EmptyLabel { get; set; } = "Not authored yet.";
 
-    private sealed record ManualItem(string Key, string Category, string Title, string Description, List<(string Cls, string Label, string Value)> Costs);
+    private sealed record ManualItem(string Key, string Category, string Title, string Description, List<(string Cls, string Label, string Value)> Costs, string Image);
 
     private List<ManualItem> Items => ManualItems(Manual, Name);
 
@@ -64,7 +64,8 @@ else
                 Format.JsonStr(item, "category") ?? name,
                 Format.JsonStr(item, "title") ?? "",
                 Format.JsonStr(item, "description") ?? "",
-                costs));
+                costs,
+                Format.ImageSrc(item)));
         }
         return list;
     }

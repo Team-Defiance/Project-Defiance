@@ -136,11 +136,13 @@ hr {
   display: inline-block;
 }
 
-.time { background: #4aa3ff; }
-.manpower { background: #ffd24a; }
-.munitions { background: #ff4a4a; }
-.fuel { background: #4aff88; }
-.population { background: #c084fc; }
+/* Resource colours paint dots only; value text gets its own brighter tint.
+   Time is purple and population is blue, matching the in-game colour coding. */
+.dot.time { background: #c084fc; }
+.dot.manpower { background: #ffd24a; }
+.dot.munitions { background: #ff4a4a; }
+.dot.fuel { background: #4aff88; }
+.dot.population { background: #4aa3ff; }
 
 /* Navbar / footer — anchor verbatim */
 .bg-dark {
@@ -419,17 +421,20 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 .hp-row .hp-bar { flex: 1; }
 .hp-row .hp-total { width: 4rem; flex: none; text-align: right; font-weight: 700; }
 
-/* Cost dots */
-.dot-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.2rem 0;
+/* Cost row: one line of chips; the value carries its dot colour and explains itself on hover. */
+.cost-tip {
+  cursor: help;
+  background: rgba(255, 255, 255, .075);
+  border-radius: .4rem;
+  padding: .25rem .5rem;
 }
-.dot-row .value {
-  font-family: var(--font-mono);
-  color: var(--text);
-}
+.cost-value { font-family: var(--font-mono); font-weight: 700; }
+/* Values are tinted brighter than their dot so the chip stays readable on the dark card. */
+.cost-value.time { color: #d9a8ff; }
+.cost-value.manpower { color: #ffe08a; }
+.cost-value.munitions { color: #ff7a7a; }
+.cost-value.fuel { color: #7bffab; }
+.cost-value.population { color: #7dbcff; }
 
 /* Veterancy rank stars */
 .stars {
@@ -460,6 +465,13 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
     padding-left: 1.5rem !important; /* Slide effect */
 }
 .faction-row-last { border-bottom: none; }
+
+/* Faction badge: artwork is manual.json's `image`, drawn small beside the row title. */
+.faction-badge {
+    width: 44px;
+    height: 44px;
+    flex: none;
+}
 
 /* Page title (replaces former inline styles on index.html) */
 .page-title {

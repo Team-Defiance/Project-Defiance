@@ -1,4 +1,6 @@
 @page "/"
+@using System.Text.Json
+@inject DataStore Data
 
 <main class="container-xl my-4">
 
@@ -16,45 +18,65 @@
                     <span class="label text-light mb-0">FACTION DIRECTORY</span>
                 </div>
                 <div class="list-group list-group-flush faction-list">
+                    @{ var sovietImage = Badge("soviet"); }
                     <!-- Soviet -->
                     <a href="faction/soviet" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
                         <div>
                             <h5 class="mb-0 text-danger font-head">SOVIET UNION</h5>
                             <span class="key mono text-muted">Mother Russia has more men than the enemy has bullets.</span>
                         </div>
-                        <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@sovietImage" class="faction-badge" alt="Soviet Union emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
                     </a>
+                    @{ var germanImage = Badge("german"); }
                     <!-- Wehrmacht -->
                     <a href="faction/german" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
                         <div>
                             <h5 class="mb-0 text-light font-head">WEHRMACHT</h5>
                             <span class="key mono text-muted">Fewer men, better machines, and the discipline to hold the line.</span>
                         </div>
-                        <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@germanImage" class="faction-badge" alt="Wehrmacht emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
                     </a>
+                    @{ var aefImage = Badge("aef"); }
                     <!-- USF -->
                     <a href="faction/aef" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
                         <div>
                             <h5 class="mb-0 text-success font-head">US FORCES</h5>
                             <span class="key mono text-muted">Fast, well supplied, and ready to bring every weapon to bear at once.</span>
                         </div>
-                        <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@aefImage" class="faction-badge" alt="US Forces emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
                     </a>
+                    @{ var britishImage = Badge("british"); }
                     <!-- UKF -->
                     <a href="faction/british" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
                         <div>
                             <h5 class="mb-0 text-info font-head">UK FORCES</h5>
                             <span class="key mono text-muted">Methodical, patient, and never in a hurry to lose.</span>
                         </div>
-                        <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@britishImage" class="faction-badge" alt="UK Forces emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
                     </a>
+                    @{ var westGermanImage = Badge("west_german"); }
                     <!-- OKW -->
                     <a href="faction/west_german" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row faction-row-last">
                         <div>
                             <h5 class="mb-0 text-warning font-head">OBERKOMMANDO WEST</h5>
                             <span class="key mono text-muted">The last of the best, striking hard with what little remains.</span>
                         </div>
-                        <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@westGermanImage" class="faction-badge" alt="OberKommando West emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
                     </a>
                 </div>
             </div>
@@ -95,3 +117,9 @@
         </div>
     </div>
 </main>
+
+@code {
+    /// Faction badge from manual.json's `image`; the placeholder logo when a faction has none.
+    private string Badge(string factionKey) =>
+        Data.Manual.TryGetValue(factionKey, out JsonElement entry) ? Format.ImageSrc(entry) : Format.PlaceholderImage;
+}

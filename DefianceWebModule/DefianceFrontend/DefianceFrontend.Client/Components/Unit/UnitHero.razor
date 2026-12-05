@@ -7,7 +7,6 @@
                 <h1 class="mb-0">@Title</h1>
             </div>
             <div class="key mono mt-1">@Key</div>
-            <div class="key mono mt-1">@UnitClass</div>
             <ul class="mb-0 mt-2 ps-3">
                 @foreach (var line in Lines)
                 {
@@ -17,7 +16,7 @@
         </div>
 
         <div class="col-auto text-center">
-            <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+            <img src="@Image" class="emblem" alt="@Title">
             <div class="label mt-1">@Factions.Label(Faction)</div>
         </div>
 
@@ -27,6 +26,8 @@
 @code {
     [Parameter] public string Key { get; set; } = "";
     [Parameter] public string Title { get; set; } = "";
+    /// Authored artwork for the unit; the placeholder logo when the entry has none.
+    [Parameter] public string Image { get; set; } = Format.PlaceholderImage;
     [Parameter] public string UnitClass { get; set; } = "";
     [Parameter] public IReadOnlyList<string> Lines { get; set; } = [];
     [Parameter] public string Faction { get; set; } = "";

@@ -10,9 +10,15 @@
         var found = Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? weapon);
         var v = found && weapon is not null ? _builder.Build(weapon, maxR => TargetFor(weaponKey, maxR)) : null;
         var open = _openWeapon == weaponKey;
+        Data.Manual.TryGetValue(weaponKey, out JsonElement manualWeapon);
+        var weaponImage = Format.JsonStr(manualWeapon, "image");
         <div class="accordion-item">
             <h2 class="accordion-header">
                 <button class="accordion-button @(open ? "" : "collapsed")" type="button" @onclick="() => Toggle(weaponKey)">
+                    @if (!string.IsNullOrEmpty(weaponImage))
+                    {
+                        <img src="@weaponImage" class="card-icon me-2" alt="@weaponKey">
+                    }
                     <span class="mono">@weaponKey</span>
                     @if (found && weapon!.Incomplete)
                     {

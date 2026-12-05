@@ -46,7 +46,8 @@ else
                             if (fuel is > 0) chips.Add(new CostChip("fuel", Format.Num(fuel)));
                             var blocks = new[] { new StatBlock("HP", Format.Num(hp)), new StatBlock("Cost", null, chips), new StatBlock("Build time", Format.Secs(time)) };
                             var note = linked ? "Description is not authored yet." : "Blueprint is not in the export.";
-                            <EntryRow Name="@name" IconAlt="@name" Line="@note" Key="@item.Key" Stats="@blocks" />
+                            var image = Format.ImageSrc(Data.Manual.TryGetValue(item.Key, out JsonElement entry) ? entry : default);
+                            <EntryRow Name="@name" IconAlt="@name" IconSrc="@image" Line="@note" Key="@item.Key" Stats="@blocks" />
                         }
                     </div>
                 </div>
