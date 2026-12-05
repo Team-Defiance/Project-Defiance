@@ -3,46 +3,57 @@
 
 <div class="mb-3">
     <div class="label mb-1">Tracking arc · shot scatter at target</div>
-    <svg class="chart-svg" viewBox="0 0 @W @VizH" role="img" aria-label="Tracking cone from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+    <svg class="chart-svg" viewBox="0 0 @W @DynamicVizH" role="img" aria-label="Tracking cone from the gunner, shot scatter trapezoid and AoE circle centred on the target">
         @if (Fan && MaxRange > 0)
         {
             <polygon class="track-wedge" points="@WedgePoints()"></polygon>
-            <line class="track-edge" x1="@Gx" y1="@Gy" x2="@EdgeX1()" y2="@EdgeY1()"></line>
-            <line class="track-edge" x1="@Gx" y1="@Gy" x2="@EdgeX2()" y2="@EdgeY2()"></line>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX1()" y2="@EdgeY1()"></line>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX2()" y2="@EdgeY2()"></line>
         }
-        <line class="chart-axis" x1="@Gx" y1="@Gy" x2="@TargetX()" y2="@Gy"></line>
-        @if (Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
+        <line class="chart-axis" x1="@Gx" y1="@DynamicGy" x2="@TargetX()" y2="@DynamicGy"></line>
+        
+        @if (IsBallistic && Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
         {
             <polygon class="scatter-trap" points="@TrapPoints()"></polygon>
         }
-        @if (AoeMeters > 0 && TargetDistance > 0)
+        
+        @if (IsBallistic && AoeMeters > 0 && TargetDistance > 0)
         {
-            <circle class="aoe-circle" cx="@TargetX()" cy="@Gy" r="@AoePx()"></circle>
+            <circle class="aoe-circle" cx="@TargetX()" cy="@DynamicGy" r="@AoePx()"></circle>
         }
-        <circle class="viz-target" cx="@TargetX()" cy="@Gy" r="3"><title>target</title></circle>
+        
+        <circle class="viz-target" cx="@TargetX()" cy="@DynamicGy" r="3"><title>target</title></circle>
         <text class="chart-text" x="@TargetX()" y="@DistY()" text-anchor="middle">d = @Num(TargetDistance) m</text>
     </svg>
     
-    <div class="d-flex align-items-center gap-2 mt-2">
-        <input type="range" class="form-range" min="@MinRange" max="@MaxRange" step="1" value="@TargetDistance" @oninput="OnInput" aria-label="Target distance" />
-        <span class="mono text-accent" style="min-width: 50px; text-align: right;">@Num(TargetDistance) m</span>
-    </div>
-    @if (Trap)
+    @if (IsBallistic)
     {
-        <div class="key mono mt-1 text-muted">Scatter Depth: ±@Num(Ys) m</div>
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <input type="range" class="form-range" min="@MinRange" max="@MaxRange" step="1" value="@TargetDistance" @oninput="OnInput" aria-label="Target distance" />
+            <span class="mono text-accent" style="min-width: 50px; text-align: right;">@Num(TargetDistance) m</span>
+        </div>
+        @if (Trap)
+        {
+            <div class="key mono mt-1 text-muted">Scatter Depth: ±@Num(Ys) m</div>
+        }
     }
+    else
+    {
+        <div class="key mono mt-2 text-muted" style="font-style: italic;">Small arms use a hit-chance roll, not a scatter trapezoid. Visualization disabled.</div>
+    }
+    
     <div class="key mt-1">@VizLabel</div>
 </div>
 
 @code {
-    // Top-down view. The scale accounts for the furthest possible scatter pixel 
-    // so the trapezoid never overflows the right edge.
-    private const double W = 640, VizH = 240, Gx = 8, Gy = VizH / 2, Rad = Math.PI / 180;
+    private const double W = 640, Gx = 8, Rad = Math.PI / 180;
 
+    [Parameter] public bool IsBallistic { get; set; }
     [Parameter] public double MinRange { get; set; }
     [Parameter] public double MaxRange { get; set; }
     [Parameter] public double TargetDistance { get; set; }
-    [Parameter] public double MaxVisualRange { get; set; } // NEW: includes scatter extension
+    [Parameter] public double MaxVisualRange { get; set; } // includes scatter extension
+    [Parameter] public double MaxXmaxM { get; set; } // the maximum possible vertical spread (in meters)
     [Parameter] public EventCallback<double> TargetChanged { get; set; }
 
     [Parameter] public bool Fan { get; set; }
@@ -55,46 +66,45 @@
     [Parameter] public double AoeMeters { get; set; }
     [Parameter] public string VizLabel { get; set; } = "";
 
-    // Scale based on the max visual range + a 30px padding on the right.
     private double Scale() => MaxVisualRange > 0 ? (W - 30) / MaxVisualRange : 10;
 
+    // Dynamically grow the canvas height if the scatter box gets too tall.
+    // Math.Max(240, ...) ensures normal weapons still have a nice baseline height.
+    private double DynamicVizH => Math.Max(240, (MaxXmaxM * Scale() + 20) * 2);
+    
+    // Center the gunner vertically in the dynamic canvas
+    private double DynamicGy => DynamicVizH / 2;
+
     private string TargetX() => Px(Gx + TargetDistance * Scale());
-    
-    // Ensure the distance label stays inside the SVG
-    private string DistY() => Px(Math.Min(Gy + XmaxM * Scale() + 16, VizH - 8));
-    
+    private string DistY() => Px(Math.Min(DynamicGy + XmaxM * Scale() + 16, DynamicVizH - 8));
     private string AoePx() => Px(AoeMeters * Scale());
 
     private string WedgePoints()
     {
-         double r = MaxRange * Scale();
-        var pts = new List<string> { $"{Px(Gx)},{Px(Gy)}" };
-        
-        pts.Add($"{Px(Gx + r * Math.Cos(ConeFrom * Rad))},{Px(Gy + r * Math.Sin(ConeFrom * Rad))}");
-        
+        double r = MaxRange * Scale();
+        var pts = new List<string> { $"{Px(Gx)},{Px(DynamicGy)}" };
+        pts.Add($"{Px(Gx + r * Math.Cos(ConeFrom * Rad))},{Px(DynamicGy + r * Math.Sin(ConeFrom * Rad))}");
         double step = Math.Max((ConeTo - ConeFrom) / 24, 1);
         for (double th = ConeFrom + step; th < ConeTo; th += step)
-            pts.Add($"{Px(Gx + r * Math.Cos(th * Rad))},{Px(Gy + r * Math.Sin(th * Rad))}");
-            
-        pts.Add($"{Px(Gx + r * Math.Cos(ConeTo * Rad))},{Px(Gy + r * Math.Sin(ConeTo * Rad))}");
-        
+            pts.Add($"{Px(Gx + r * Math.Cos(th * Rad))},{Px(DynamicGy + r * Math.Sin(th * Rad))}");
+        pts.Add($"{Px(Gx + r * Math.Cos(ConeTo * Rad))},{Px(DynamicGy + r * Math.Sin(ConeTo * Rad))}");
         return string.Join(" ", pts);
     }
 
     private string EdgeX1() => Px(Gx + MaxRange * Scale() * Math.Cos(ConeFrom * Rad));
-    private string EdgeY1() => Px(Gy + MaxRange * Scale() * Math.Sin(ConeFrom * Rad));
+    private string EdgeY1() => Px(DynamicGy + MaxRange * Scale() * Math.Sin(ConeFrom * Rad));
     private string EdgeX2() => Px(Gx + MaxRange * Scale() * Math.Cos(ConeTo * Rad));
-    private string EdgeY2() => Px(Gy + MaxRange * Scale() * Math.Sin(ConeTo * Rad));
+    private string EdgeY2() => Px(DynamicGy + MaxRange * Scale() * Math.Sin(ConeTo * Rad));
 
     private string TrapPoints()
     {
         double s = Scale();
         double xN = Gx + (TargetDistance - Ys) * s, xF = Gx + (TargetDistance + Ys) * s;
         return string.Join(" ",
-            $"{Px(xN)},{Px(Gy - XminM * s)}",
-            $"{Px(xF)},{Px(Gy - XmaxM * s)}",
-            $"{Px(xF)},{Px(Gy + XmaxM * s)}",
-            $"{Px(xN)},{Px(Gy + XminM * s)}");
+            $"{Px(xN)},{Px(DynamicGy - XminM * s)}",
+            $"{Px(xF)},{Px(DynamicGy - XmaxM * s)}",
+            $"{Px(xF)},{Px(DynamicGy + XmaxM * s)}",
+            $"{Px(xN)},{Px(DynamicGy + XminM * s)}");
     }
 
     private static string Px(double v) => Math.Round(v, 1).ToString(CultureInfo.InvariantCulture);

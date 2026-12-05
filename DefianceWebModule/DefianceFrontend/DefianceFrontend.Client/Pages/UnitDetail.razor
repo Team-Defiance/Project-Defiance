@@ -297,8 +297,9 @@ else
                                                         @if (v.ShowViz)
                                                         {
                                                             <WeaponScatterDiagram Fan="@v.FanData" Trap="@v.TrapData"
+                                                                IsBallistic="@v.IsBallistic"
                                                                 MinRange="@v.MinR" MaxRange="@v.MaxR" TargetDistance="@v.Dist"
-                                                                MaxVisualRange="@v.MaxVisualRange"
+                                                                MaxVisualRange="@v.MaxVisualRange" MaxXmaxM="@v.MaxXmaxM"
                                                                 ConeFrom="@v.ConeFrom" ConeTo="@v.ConeTo"
                                                                 Ys="@v.Ys" XminM="@v.XminM" XmaxM="@v.XmaxM"
                                                                 AoeMeters="@v.AoeM" VizLabel="@v.VizLabel"
@@ -675,6 +676,8 @@ else
 
     private sealed class WeaponView
     {
+        public double MaxXmaxM = 0;
+        public bool IsBallistic { get; set; }
         public string Description = "";
         public bool HasDot;
         public bool DotUnknown;
@@ -713,6 +716,7 @@ else
         var d = w.Data;
         try
         {
+            v.IsBallistic = _engine.IsBallistic(d);
             var dist = d.Range.Distance;
             double near = dist.Near ?? d.Range.Min;
             double mid = dist.Mid ?? (d.Range.Min + d.Range.Max) / 2;
@@ -779,6 +783,9 @@ else
                 double tanA = Math.Tan(sc.AngleScatter * (Math.PI / 180));
                 v.XminM = Math.Max(0, (target - v.Ys) * tanA);
                 v.XmaxM = (target + v.Ys) * tanA;
+
+                double maxYs = Math.Min(sc.DistanceScatterRatio * maxR, sc.DistanceScatterMax);
+                v.MaxXmaxM = (maxR + maxYs) * tanA; 
             }
             if (w.Raw.TryGetProperty("area_effect", out JsonElement ae) && ae.ValueKind == JsonValueKind.Object
                 && ae.TryGetProperty("area_info", out JsonElement ai) && ai.ValueKind == JsonValueKind.Object
