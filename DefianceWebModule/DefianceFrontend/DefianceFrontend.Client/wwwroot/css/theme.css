@@ -15,7 +15,7 @@
   --chart: #35b6ae;
   --font-head: 'Oswald', sans-serif;
   --font-body: 'Source Sans 3', sans-serif;
-  --font-mono: 'Share Tech Mono', monospace;
+  --font-mono: 'DM Mono', monospace;
 }
 
 body {
@@ -42,7 +42,7 @@ h5 {
 }
 
 .label {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -50,7 +50,7 @@ h5 {
 }
 
 .stat {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .card {
@@ -126,7 +126,7 @@ hr {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .dot {

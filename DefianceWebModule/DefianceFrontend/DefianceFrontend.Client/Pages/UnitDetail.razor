@@ -832,9 +832,8 @@ else
                 v.ShowViz = true;
                 var parts = new List<string>();
                 if (v.FanData) parts.Add(coneDeg > 0 ? $"tracking cone ±{Num(coneDeg)}° from gunner" : $"traverse {Num(v.ConeFrom)}° to {Num(v.ConeTo)}° from gunner");
-                if (v.TrapData) parts.Add($"scatter ±{Num(v.Ys)} m deep at target · {Num(scatterDeg)}° spread");
                 if (v.AoeM > 0) parts.Add($"AoE radius {Num(v.AoeM)} m around target");
-                v.VizLabel = string.Join(" · ", parts);
+                v.VizLabel = string.Join(" | ", parts);
             }
 
             var vals = _engine.FullRangeDps(d, false, false);

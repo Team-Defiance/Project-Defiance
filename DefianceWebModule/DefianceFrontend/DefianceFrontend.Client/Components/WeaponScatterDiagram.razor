@@ -34,12 +34,12 @@
         </div>
         @if (Trap)
         {
-            <div class="key mono mt-1 text-muted">Scatter Depth: ±@Num(Ys) m</div>
+            <div class="key mono mt-1 text-muted">Distance Scatter Depth: ±@Num(Ys) m | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m</div>
         }
     }
     else
     {
-        <div class="key mono mt-2 text-muted" style="font-style: italic;">Small arms use a hit-chance roll, not a scatter trapezoid. Visualization disabled.</div>
+        <div class="key mono mt-2 text-muted" style="font-style: italic;">Small arms use a hit-chance roll.</div>
     }
     
     <div class="key mt-1">@VizLabel</div>
