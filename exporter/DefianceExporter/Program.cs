@@ -468,6 +468,16 @@ internal static class Program
             stats["unit_types"] = new JsonArray(e.UnitTypes.Select(t => (JsonNode)JsonValue.Create(t)).ToArray());
         if (stats.Count > 0) o["stats"] = stats;
 
+        if (e.Cost is not null)
+        {
+            var c = new JsonObject();
+            Put(c, "time_seconds", Num(e.Cost.TimeSeconds));
+            Put(c, "manpower", Num(e.Cost.Manpower));
+            Put(c, "munitions", Num(e.Cost.Munition));
+            Put(c, "fuel", Num(e.Cost.Fuel));
+            o["cost"] = c;
+        }
+
         if (e.Hardpoints.Count > 0)
         {
             var hps = new JsonArray(e.Hardpoints.Select(hp =>
@@ -552,6 +562,25 @@ internal static class Program
 
         if (s.UpgradeRefs.Count > 0)
             o["upgrade_refs"] = new JsonArray(s.UpgradeRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
+        if (s.ConstructionGroups.Count > 0)
+        {
+            var cg = new JsonArray(s.ConstructionGroups.Select(g =>
+            {
+                var o2 = new JsonObject();
+                Put(o2, "construction_menu", Str(g.Menu));
+                o2["items"] = new JsonArray(g.Items.Select(i =>
+                {
+                    var it = new JsonObject();
+                    Put(it, "ebp", Str(i.EbpKey));
+                    Put(it, "ebp_ref", Str(i.EbpRef));
+                    Put(it, "ui_position", Num(i.UiPosition));
+                    return (JsonNode)it;
+                }).ToArray());
+                return (JsonNode)o2;
+            }).ToArray());
+            o["construction_groups"] = cg;
+        }
 
         if (s.Veterancy is not null)
         {

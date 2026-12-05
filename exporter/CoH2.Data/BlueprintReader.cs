@@ -156,6 +156,7 @@ public sealed class BlueprintReader
         var ui = Extension(root, "ui_ext", rel);
         var combat = Extension(root, "combat_ext", rel);
         var detectCamo = Field(Extension(root, "sight_ext", rel), "detect_camouflage");
+        var cost = CostOf(Extension(root, "cost_ext", rel), rel);
 
         var record = new EntityRecord
         {
@@ -181,6 +182,7 @@ public sealed class BlueprintReader
             PersonnelPop = Number(population, rel, "population_ext", "personnel_pop"),
             VehiclePop = Number(population, rel, "population_ext", "vehicle_pop"),
             MedicPop = Number(population, rel, "population_ext", "medic_pop"),
+            Cost = cost,
             Hardpoints = HardpointRows(combat, rel),
             Extensions = ExtensionNames(root),
             HasCombatExtension = combat is not null,
@@ -213,6 +215,10 @@ public sealed class BlueprintReader
         var vetExt = Extension(root, "squad_veterancy_ext", rel);
         var ranks = VeterancyRankRows(vetExt is null ? null : Field(vetExt, "race_list"), rel);
         var requirements = RequirementRows(Field(Extension(root, "squad_requirement_ext", rel), "requirement_table"), rel);
+        var engineer = Extension(root, "squad_engineer_ext", rel);
+        var constructionGroups = engineer is null
+            ? Array.Empty<ConstructionGroup>()
+            : ConstructionGroupRows(Field(engineer, "construction_groups"), rel);
 
         var record = new SquadRecord
         {
@@ -240,6 +246,7 @@ public sealed class BlueprintReader
             VeterancyRanks = ranks,
             Requirements = requirements,
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
+            ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
             Extensions = ExtensionNames(root),
         };
@@ -635,6 +642,57 @@ public sealed class BlueprintReader
             slots.Add(new Hardpoint(slot, Number(group, rel, path, "parent_hardpoint"), weapons));
         }
         return slots;
+    }
+
+    /// Build cost from <c>cost_ext/time_cost/cost</c>. Entities without cost_ext (units that are
+    /// spawned by a squad, not built) export no cost and are not reported as missing.
+    private EntityCost? CostOf(XElement? costExt, string rel)
+    {
+        if (costExt is null) return null;
+        var timeCost = Field(costExt, "time_cost");
+        var group = Field(timeCost, "cost");
+        return new EntityCost(
+            Number(timeCost, rel, "cost_ext/time_cost", "time_seconds"),
+            Number(group, rel, "cost_ext/time_cost/cost", "manpower"),
+            Number(group, rel, "cost_ext/time_cost/cost", "munition"),
+            Number(group, rel, "cost_ext/time_cost/cost", "fuel"));
+    }
+
+    /// Items a squad can build from <c>squad_engineer_ext/construction_groups/construction_group</c>,
+    /// in file order. Squads without the extension export no groups (not reported as missing):
+    /// only engineer/HQ squads have one. An empty item list inside a group is reported.
+    private IReadOnlyList<ConstructionGroup> ConstructionGroupRows(XElement? groups, string rel)
+    {
+        if (groups is null)
+        {
+            Report(rel, "squad_engineer_ext/construction_groups", MissingReason.Absent);
+            return Array.Empty<ConstructionGroup>();
+        }
+        var rows = new List<ConstructionGroup>();
+        foreach (var group in groups.Elements().Where(e => e.Name.LocalName == "group"))
+        {
+            var path = $"squad_engineer_ext/construction_groups[{rows.Count}]";
+            var menu = RefRaw(group, "construction_menu");
+            var items = new List<ConstructionItem>();
+            var itemList = Field(group, "construction_items");
+            if (itemList is null)
+            {
+                Report(rel, $"{path}/construction_items", MissingReason.Absent);
+            }
+            else
+            {
+                foreach (var item in itemList.Elements().Where(e => e.Name.LocalName == "group"))
+                {
+                    var reference = Reference(item, rel, $"{path}/construction_items[{items.Count}]", "ebp");
+                    items.Add(new ConstructionItem(reference, string.IsNullOrEmpty(reference) ? null : KeyOf(reference!),
+                        Number(item, rel, $"{path}/construction_items[{items.Count}]", "ui_position")));
+                }
+                if (items.Count == 0) Report(rel, $"{path}/construction_items", MissingReason.EmptyString);
+            }
+            rows.Add(new ConstructionGroup(menu, items));
+        }
+        if (rows.Count == 0) Report(rel, "squad_engineer_ext/construction_groups", MissingReason.EmptyString);
+        return rows;
     }
 
     /// Padding slots in unit_type_list / squad_type_list are empty enums and are skipped, not reported.

@@ -188,6 +188,9 @@ public sealed record WeaponRecord
     public required TrackingData? Tracking { get; init; }          // weapon_bag/tracking (AA fire cones)
 }
 
+/// <summary>Build cost from <c>cost_ext/time_cost</c>: seconds plus the resource group.</summary>
+public sealed record EntityCost(double? TimeSeconds, double? Manpower, double? Munition, double? Fuel);
+
 /// <summary>
 /// One <c>instances/ebps/**.xml</c> blueprint. The engine's positional entity stat slots
 /// (engine.js:607-623) map to: [1] SightOuter, [2] SpeedMax, [3] Acceleration, [4] RotationRateStand,
@@ -217,12 +220,19 @@ public sealed record EntityRecord
     public required double? PersonnelPop { get; init; }      // population_ext/personnel_pop
     public required double? VehiclePop { get; init; }        // population_ext/vehicle_pop
     public required double? MedicPop { get; init; }          // population_ext/medic_pop
+    public required EntityCost? Cost { get; init; }          // cost_ext/time_cost (null when the extension is absent)
     public required IReadOnlyList<Hardpoint> Hardpoints { get; init; } // combat_ext/hardpoints
     public required IReadOnlyList<string> Extensions { get; init; }    // extension names, in file order
     public required bool HasCombatExtension { get; init; }
     public required bool TeamWeaponUserExtension { get; init; }  // team_weapon_user_ext present, no inline fields
     public required bool TeamWeaponExtension { get; init; }      // team_weapon_ext present, no inline fields
 }
+
+/// <summary>One <c>squad_engineer_ext/construction_groups/construction_group</c>: the menu and its items.</summary>
+public sealed record ConstructionGroup(string? Menu, IReadOnlyList<ConstructionItem> Items);
+
+/// <summary>One <c>construction_item</c>: an ebps reference plus its UI position.</summary>
+public sealed record ConstructionItem(string? EbpRef, string? EbpKey, double? UiPosition);
 
 /// <summary>One <c>instances/sbps/**.xml</c> blueprint.</summary>
 public sealed record SquadRecord
@@ -245,6 +255,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<VeterancyRank> VeterancyRanks { get; init; } // squad_veterancy_ext ranks, level = position 1..5
     public required IReadOnlyList<RequirementEntry> Requirements { get; init; } // squad_requirement_ext/requirement_table
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
+    public required IReadOnlyList<ConstructionGroup> ConstructionGroups { get; init; } // squad_engineer_ext/construction_groups
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields
     public required IReadOnlyList<string> Extensions { get; init; }  // extension names, in file order
 }

@@ -197,9 +197,94 @@ else
                     else if (_tab == "construct")
                     {
                         <div class="tab-pane fade show active" role="tabpanel">
-                            <div class="card p-3">
-                                <div class="label">@(JsonStrList(squad.Raw, "extensions").Contains("squad_engineer_ext") ? "Engineer squad — construct list is not authored yet." : "This unit constructs nothing.")</div>
-                            </div>
+                            @{ var groups = ConstructGroups(squad); }
+                            @if (groups.Count == 0)
+                            {
+                                <div class="card p-3">
+                                    <div class="label">@(JsonStrList(squad.Raw, "extensions").Contains("squad_engineer_ext") ? "Engineer squad — no construct items in its blueprint." : "This unit constructs nothing.")</div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="accordion">
+                                    @foreach (var group in groups)
+                                    {
+                                        var key = ConstructKey(squad.Key!, group.Menu);
+                                        var open = _openConstruct.Contains(key);
+                                        <div class="accordion-item">
+                                            <button class="accordion-button @(open ? "" : "collapsed")" type="button"
+                                                    @onclick="() => ToggleConstruct(key)">
+                                                @group.Menu · @group.Items.Count ITEMS
+                                            </button>
+                                            <div class="accordion-collapse collapse @(open ? "show" : "")">
+                                                <div class="accordion-body">
+                                                    @foreach (var item in group.Items)
+                                                    {
+                                                        var linked = Data.Entities.TryGetValue(item.Key, out JsonElement construct);
+                                                        double? hp = null, time = null, man = null, mun = null, fuel = null;
+                                                        if (linked && construct.ValueKind == JsonValueKind.Object)
+                                                        {
+                                                            if (construct.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+                                                                hp = JsonNum(st, "hitpoints");
+                                                            if (construct.TryGetProperty("cost", out JsonElement cost) && cost.ValueKind == JsonValueKind.Object)
+                                                            {
+                                                                time = JsonNum(cost, "time_seconds");
+                                                                man = JsonNum(cost, "manpower");
+                                                                mun = JsonNum(cost, "munitions");
+                                                                fuel = JsonNum(cost, "fuel");
+                                                            }
+                                                        }
+                                                        <div class="mb-3 d-flex justify-content-between align-items-center entry">
+                                                            <div class="d-flex gap-3">
+                                                                <img src="img/defdeflogo_border.png" alt="@DisplayName(item.Key)" class="unit-icon">
+                                                                <div>
+                                                                    <h5 class="mb-1">@DisplayName(item.Key)</h5>
+                                                                    @if (linked)
+                                                                    {
+                                                                        <p class="mb-0 text-muted small">Description is not authored yet.</p>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <p class="mb-0 text-muted small">Blueprint is not in the export.</p>
+                                                                    }
+                                                                    <div class="key mono mt-1">@item.Key</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-auto text-end stat">
+                                                                <div class="label">HP</div>
+                                                                <div class="value">@Num(hp)</div>
+                                                                <hr>
+                                                                <div class="label">Cost</div>
+                                                                <div class="d-flex gap-3 justify-content-end">
+                                                                    @if (man is > 0)
+                                                                    {
+                                                                        <div class="cost"><span class="dot manpower"></span>@Num(man)</div>
+                                                                    }
+                                                                    @if (mun is > 0)
+                                                                    {
+                                                                        <div class="cost"><span class="dot munitions"></span>@Num(mun)</div>
+                                                                    }
+                                                                    @if (fuel is > 0)
+                                                                    {
+                                                                        <div class="cost"><span class="dot fuel"></span>@Num(fuel)</div>
+                                                                    }
+                                                                    @if (man is null && mun is null && fuel is null)
+                                                                    {
+                                                                        <div class="value">—</div>
+                                                                    }
+                                                                </div>
+                                                                <hr>
+                                                                <div class="label">Build time</div>
+                                                                <div class="value">@Secs(time)</div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
                         </div>
                     }
                     else if (_tab == "weapons")
@@ -509,6 +594,7 @@ else
 
     private string _tab = "stats";
     private string _openWeapon = "";
+    private readonly HashSet<string> _openConstruct = new(StringComparer.Ordinal);
     private readonly DpsEngine _engine = new();
     // Per-weapon target distance for the scatter diagram, initialised to each weapon's max range.
     private readonly Dictionary<string, double> _dist = new();
@@ -518,6 +604,11 @@ else
         await Data.LoadAsync();
         foreach (var (key, entry) in Data.Weapons)
             _dist[key] = double.IsFinite(entry.Data.Range.Max) ? entry.Data.Range.Max : 0;
+        if (Squad is not null)
+        {
+            var first = ConstructGroups(Squad).FirstOrDefault();
+            if (first is not null) _openConstruct.Add(ConstructKey(Squad.Key!, first.Menu));
+        }
     }
 
     private double GetDist(string weaponKey, double fallback) =>
@@ -534,6 +625,13 @@ else
 
     private void ToggleWeapon(string weaponKey) => _openWeapon = _openWeapon == weaponKey ? "" : weaponKey;
 
+    private static string ConstructKey(string squadKey, string menu) => $"construct-{squadKey}-{menu}";
+
+    private void ToggleConstruct(string key)
+    {
+        if (!_openConstruct.Remove(key)) _openConstruct.Add(key);
+    }
+
     private void OpenTab(string tab) => _tab = tab;
 
     // ---- formatting (mirrors unit.html num/pct: JS Math.round == floor(x+0.5)) ----
@@ -544,6 +642,19 @@ else
         v.HasValue && double.IsFinite(v.Value) ? (DpsEngine.Round(v.Value * 10000) / 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%" : "—";
 
     private static string Coord(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Secs(double? v) =>
+        v.HasValue && double.IsFinite(v.Value) ? $"{(long)DpsEngine.Round(v.Value)}s" : "—";
+
+    /// Display name from a blueprint key: internal markers (defiance, mp, defunc, construction) are dropped.
+    private static string DisplayName(string key)
+    {
+        var tokens = key.Split('_')
+            .Where(t => t.Length > 0 && t is not ("defiance" or "mp" or "defunc" or "construction"))
+            .Select(w => char.ToUpper(w[0]) + w[1..])
+            .ToList();
+        return tokens.Count > 0 ? string.Join(' ', tokens) : TitleCase(key);
+    }
 
     private static string TitleCase(string key) =>
         string.Concat(key.Split('_').Select(w => w.Length == 0 ? w : char.ToUpper(w[0]) + w[1..]));
@@ -678,6 +789,36 @@ else
                 costs));
         }
         return list;
+    }
+
+    // ---- construct list (squad_engineer_ext/construction_groups in the sbps export) ----
+    private sealed record ConstructItem(string Key, double? Position);
+
+    private static readonly Comparison<ConstructItem> ByPosition =
+        (a, b) => (a.Position ?? double.MaxValue).CompareTo(b.Position ?? double.MaxValue);
+    private sealed record ConstructGroup(string Menu, List<ConstructItem> Items);
+
+    private List<ConstructGroup> ConstructGroups(SquadEntry s)
+    {
+        var groups = new List<ConstructGroup>();
+        if (s.Raw.ValueKind != JsonValueKind.Object || !s.Raw.TryGetProperty("construction_groups", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return groups;
+        foreach (var g in arr.EnumerateArray())
+        {
+            if (g.ValueKind != JsonValueKind.Object) continue;
+            var menu = JsonStr(g, "construction_menu");
+            var name = string.IsNullOrEmpty(menu) ? "Constructs" : TitleCase(menu![(menu!.LastIndexOf('\\') + 1)..]);
+            var items = new List<ConstructItem>();
+            if (g.TryGetProperty("items", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+                foreach (var item in list.EnumerateArray())
+                {
+                    var key = JsonStr(item, "ebp");
+                    if (!string.IsNullOrEmpty(key)) items.Add(new ConstructItem(key!, JsonNum(item, "ui_position")));
+                }
+            items.Sort(ByPosition);
+            groups.Add(new ConstructGroup(name, items));
+        }
+        return groups;
     }
 
     // ---- sidebar ----

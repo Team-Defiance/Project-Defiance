@@ -795,6 +795,48 @@
       "aef_unit",
       "aef_assault_engineers"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 14
+          },
+          {
+            "ebp": "aef_barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\aef_barbed_wire_fence__construction__mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "aef_m5_engineer_mine_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\field_defenses\\aef_m5_engineer_mine_defiance",
+            "ui_position": 23
+          },
+          {
+            "ebp": "fighting_position_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\emplacements\\fighting_position_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 21
+          },
+          {
+            "ebp": "german_sandbag_fence_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\german_sandbag_fence_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 22
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -1108,6 +1150,23 @@
       "pz_grenadiers",
       "infantry",
       "stormtrooper"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 22
+          },
+          {
+            "ebp": "schu_42_mine",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\schu_42_mine",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -1862,6 +1921,18 @@
     "squad_type": [
       "infantry",
       "brits_commandos"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -2820,6 +2891,18 @@
       "rapid_conscription",
       "mobile_infantry"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "soviet_rally_point_airbourne_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\soviet_rally_point_airbourne_defiance",
+            "ui_position": 11
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -3504,6 +3587,33 @@
         "nested_kinds": [],
         "refs": [
           "racebps\\german"
+        ]
+      }
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          },
+          {
+            "ebp": "barbed_wire_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\barbed_wire_festung_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "sandbag_wall_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\sandbag_wall_festung_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "bunker_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\bunker\\bunker_defiance",
+            "ui_position": 11
+          }
         ]
       }
     ],
@@ -4289,6 +4399,23 @@
       "rapid_conscription",
       "british_unit"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "british_sandbag_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\field_defenses\\british_sandbag_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "slit_trench_british_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\defensive_structures\\slit_trench_british_defiance",
+            "ui_position": 12
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -4386,6 +4513,18 @@
     "squad_type": [
       "infantry",
       "brits_commandos"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -4688,6 +4827,18 @@
     "squad_type": [
       "pz_grenadiers",
       "infantry"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "slit_trench_german_mp",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\slit_trench_german_mp",
+            "ui_position": 13
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -8753,6 +8904,28 @@
     "upgrade_refs": [
       "upgrade\\german\\research\\battle_phase_2_mp"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "barbed_wire_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\barbed_wire_festung_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "sandbag_wall_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\sandbag_wall_festung_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -9407,6 +9580,38 @@
     ],
     "upgrade_refs": [
       "upgrade\\german\\commander\\current\\festung_doctrine_defiance"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          },
+          {
+            "ebp": "barbed_wire_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\barbed_wire_festung_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "sandbag_wall_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\sandbag_wall_festung_defiance",
+            "ui_position": 22
+          },
+          {
+            "ebp": "slit_trench_german_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\slit_trench_german_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "bunker_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\bunker\\bunker_defiance",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -11006,6 +11211,68 @@
       "infantry",
       "wg_unit"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          },
+          {
+            "ebp": "schu_mine_42_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\schu_mine_42_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 32
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 31
+          },
+          {
+            "ebp": "lefh_18_wg_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\team_weapons\\lefh18\\lefh_18_wg_defiance",
+            "ui_position": 24
+          },
+          {
+            "ebp": "reinforced_barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\reinforced_barbed_wire_fence__construction__mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "s_mines_fortifications_doc",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\s_mines_fortifications_doc",
+            "ui_position": 14
+          },
+          {
+            "ebp": "sandbag_wall_panzerpioniere_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\sandbag_wall_panzerpioniere_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "wg_pak_43_gun_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\team_weapons\\pak43\\wg_pak_43_gun_defiance",
+            "ui_position": 23
+          },
+          {
+            "ebp": "2cm_flak_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\2cm_flak_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "slit_trench_german_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\slit_trench_german_defiance",
+            "ui_position": 22
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -11103,6 +11370,28 @@
       "grenadiers",
       "infantry",
       "wg_unit"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 21
+          },
+          {
+            "ebp": "wg_sandbag_fence_fortifications_doc_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\wg_sandbag_fence_fortifications_doc_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "barbed_wire_fortifications_doc_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\barbed_wire_fortifications_doc_defiance",
+            "ui_position": 12
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -11210,6 +11499,28 @@
     ],
     "upgrade_refs": [
       "upgrade\\german\\research\\battle_phase_2_mp"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "barbed_wire_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\barbed_wire_festung_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "sandbag_wall_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\sandbag_wall_festung_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -11562,6 +11873,18 @@
       "upgrade\\pm\\american\\commanders\\support\\pm_support_unlock",
       "upgrade\\pm\\american\\unit_unlocks\\pm_paratroopers_unlock"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 21
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -11662,6 +11985,23 @@
       "rapid_conscription",
       "mobile_infantry"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "tm_35_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\tm_35_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 14
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -11757,6 +12097,23 @@
       "infantry",
       "aef_pathfinders",
       "aef_unit"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "aef_sandbagwall_cover_specialization__construction__",
+            "ebp_ref": "ebps\\races\\aef\\pm\\buildings\\defensive_structures\\aef_sandbagwall_cover_specialization__construction__",
+            "ui_position": 13
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -11875,6 +12232,18 @@
         ]
       }
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "penal_sandbag_wall_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\penal_sandbag_wall_defiance",
+            "ui_position": 11
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -11976,6 +12345,103 @@
         "kind": "requirements\\required_in_territory",
         "nested_kinds": [],
         "refs": []
+      }
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 33
+          },
+          {
+            "ebp": "barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\barbed_wire_fence__construction__mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "german_sandbag_fence_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\german_sandbag_fence_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "lefh_18_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\lefh18\\lefh_18_festung_defiance",
+            "ui_position": 32
+          },
+          {
+            "ebp": "bunker_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\bunker\\bunker_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "s_mines_pio",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\s_mines_pio",
+            "ui_position": 14
+          },
+          {
+            "ebp": "teller_mine_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\teller_mine_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "pak_43_gun_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\pak43\\pak_43_gun_defiance",
+            "ui_position": 31
+          },
+          {
+            "ebp": "tank_trap_festung_defiance",
+            "ebp_ref": "ebps\\races\\german\\doctrine\\festung\\field_defenses\\tank_trap_festung_defiance",
+            "ui_position": 22
+          },
+          {
+            "ebp": "slit_trench_german_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\slit_trench_german_defiance",
+            "ui_position": 23
+          },
+          {
+            "ebp": "concrete_repair_bunker_vanguard_defiance",
+            "ebp_ref": "ebps\\races\\german\\buildings\\defensive_structure\\bunker\\concrete_repair_bunker_vanguard_defiance",
+            "ui_position": 31
+          }
+        ]
+      },
+      {
+        "construction_menu": "construction_menu\\advanced",
+        "items": [
+          {
+            "ebp": "bereich_festung_mp",
+            "ebp_ref": "ebps\\races\\german\\buildings\\base_building\\bereich_festung_mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "dolch_aktionen_mp",
+            "ebp_ref": "ebps\\races\\german\\buildings\\base_building\\dolch_aktionen_mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 22
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 21
+          },
+          {
+            "ebp": "hintere_panzerwerk_mp",
+            "ebp_ref": "ebps\\races\\german\\buildings\\base_building\\hintere_panzerwerk_mp",
+            "ui_position": 13
+          },
+          {
+            "ebp": "schweres_kriegswerk_mp",
+            "ebp_ref": "ebps\\races\\german\\buildings\\base_building\\schweres_kriegswerk_mp",
+            "ui_position": 14
+          }
+        ]
       }
     ],
     "shared_veterancy": {
@@ -12343,6 +12809,18 @@
       "aef_unit",
       "aef_assault_engineers"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "aef_sandbagwall_cover_specialization__construction__",
+            "ebp_ref": "ebps\\races\\aef\\pm\\buildings\\defensive_structures\\aef_sandbagwall_cover_specialization__construction__",
+            "ui_position": 23
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -12439,6 +12917,53 @@
       "infantry",
       "rapid_conscription",
       "aef_unit"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 14
+          },
+          {
+            "ebp": "aef_barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\aef_barbed_wire_fence__construction__mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "m7_mines_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\field_defenses\\m7_mines_defiance",
+            "ui_position": 23
+          },
+          {
+            "ebp": "aef_sandbagwall_cover_specialization__construction__",
+            "ebp_ref": "ebps\\races\\aef\\pm\\buildings\\defensive_structures\\aef_sandbagwall_cover_specialization__construction__",
+            "ui_position": 23
+          },
+          {
+            "ebp": "fighting_position_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\emplacements\\fighting_position_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 21
+          },
+          {
+            "ebp": "aef_tank_trap_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\field_defenses\\aef_tank_trap_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 22
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -12564,6 +13089,38 @@
       "rapid_conscription",
       "aef_unit"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "fighting_position_riflemen_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\fighting_position\\fighting_position_riflemen_mp",
+            "ui_position": 13
+          },
+          {
+            "ebp": "aef_mine_riflemen_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\aef_mine_riflemen_mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "aef_sandbagwall_cover_specialization__construction__",
+            "ebp_ref": "ebps\\races\\aef\\pm\\buildings\\defensive_structures\\aef_sandbagwall_cover_specialization__construction__",
+            "ui_position": 23
+          },
+          {
+            "ebp": "wg_sandbag_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\wg_sandbag_fence__construction__mp",
+            "ui_position": 0
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 14
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -12644,6 +13201,33 @@
       "tank_detection",
       "rapid_conscription",
       "aef_unit"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "riflemen_fighting_position_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\emplacements\\riflemen_fighting_position_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "aef_m5_riflemen_mine_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\field_defenses\\aef_m5_riflemen_mine_defiance",
+            "ui_position": 12
+          },
+          {
+            "ebp": "aef_sandbag_wall_riflemen_defiance",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\defensive_structures\\field_defenses\\aef_sandbag_wall_riflemen_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 14
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -12893,6 +13477,53 @@
       "infantry",
       "british_unit",
       "brit_sapper"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "forward_assembly_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\field_defenses\\forward_assembly_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\barbed_wire_fence__construction__mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "british_ap_no3_mine_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\field_defenses\\mines\\british_ap_no3_mine_defiance",
+            "ui_position": 14
+          },
+          {
+            "ebp": "british_gs_mkv_at_mine_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\field_defenses\\mines\\british_gs_mkv_at_mine_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 31
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 32
+          },
+          {
+            "ebp": "brit_3_inch_mortar_emplacement_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\emplacements\\brit_3_inch_mortar_emplacement_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "special_brit_17_pounder_pit_defiance",
+            "ebp_ref": "ebps\\races\\british\\buildings\\emplacements\\special_brit_17_pounder_pit_defiance",
+            "ui_position": 22
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -14321,6 +14952,93 @@
       "rapid_conscription",
       "mobile_infantry"
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 23
+          },
+          {
+            "ebp": "tm_35_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\tm_35_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "ml20_152mm_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\team_weapons\\soviet_field_artillery\\ml20_152mm_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "barbed_wire_fence__construction__mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\barbed_wire_fence__construction__mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "dshk_38_commander_machine_gun_nest_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\dshk_38_commander_machine_gun_nest_defiance",
+            "ui_position": 13
+          },
+          {
+            "ebp": "pmd_6_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\pmd_6_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "203mm_b4_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\team_weapons\\soviet_field_artillery\\203mm_b4_defiance",
+            "ui_position": 14
+          },
+          {
+            "ebp": "tanktrap_soviet_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\tanktrap_soviet_defiance",
+            "ui_position": 14
+          },
+          {
+            "ebp": "repair_station_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\repair_station_defiance",
+            "ui_position": 21
+          }
+        ]
+      },
+      {
+        "construction_menu": "construction_menu\\advanced",
+        "items": [
+          {
+            "ebp": "motorpool_mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\base_building\\motorpool_mp",
+            "ui_position": 13
+          },
+          {
+            "ebp": "barracks_mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\base_building\\barracks_mp",
+            "ui_position": 11
+          },
+          {
+            "ebp": "weapon_support_center_mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\base_building\\weapon_support_center_mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "observation_post_fuel_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_fuel_aef_mp",
+            "ui_position": 22
+          },
+          {
+            "ebp": "observation_post_munition_aef_mp",
+            "ebp_ref": "ebps\\races\\aef\\buildings\\observation_post\\observation_post_munition_aef_mp",
+            "ui_position": 21
+          },
+          {
+            "ebp": "tank_depot_mp",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\base_building\\tank_depot_mp",
+            "ui_position": 14
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -14536,6 +15254,23 @@
         "refs": []
       }
     ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 13
+          },
+          {
+            "ebp": "reinforced_barbed_wire_fence_mp",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\reinforced_barbed_wire_fence_mp",
+            "ui_position": 11
+          }
+        ]
+      }
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -14632,6 +15367,12 @@
       "grenadiers",
       "infantry",
       "stormtrooper"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": []
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -14765,6 +15506,38 @@
       "tank_detection",
       "rapid_conscription",
       "mobile_infantry"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "sand_bag_soviet_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\sand_bag_soviet_defiance",
+            "ui_position": 11
+          },
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "pmd_57_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\pmd_57_defiance",
+            "ui_position": 21
+          },
+          {
+            "ebp": "pmd_57_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\pmd_57_defiance",
+            "ui_position": 22
+          },
+          {
+            "ebp": "pmd_6_defiance",
+            "ebp_ref": "ebps\\races\\soviet\\buildings\\defensive_structures\\pmd_6_defiance",
+            "ui_position": 21
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
@@ -17337,6 +18110,23 @@
     ],
     "upgrade_refs": [
       "upgrade\\west_german\\commander\\unlock\\urban_assault_defiance"
+    ],
+    "construction_groups": [
+      {
+        "construction_menu": "construction_menu\\basic_infantry",
+        "items": [
+          {
+            "ebp": "buildable_campfire_mp",
+            "ebp_ref": "ebps\\gameplay\\buildable_campfire_mp",
+            "ui_position": 12
+          },
+          {
+            "ebp": "wg_sandbag_fence_defiance",
+            "ebp_ref": "ebps\\races\\west_german\\buildings\\defensive_structures\\wg_sandbag_fence_defiance",
+            "ui_position": 11
+          }
+        ]
+      }
     ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
