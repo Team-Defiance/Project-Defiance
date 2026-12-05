@@ -1,0 +1,101 @@
+@* One list entry row: identity block on the left, measured values on the right.
+   Shared by the construct list on the unit page and the production lists on the faction page. *@
+
+<div class="mb-3 d-flex justify-content-between align-items-center entry">
+
+    <div class="@(IconAlt is null ? "flex-grow-1" : "d-flex gap-3")">
+        @if (IconAlt is not null)
+        {
+            <img src="img/defdeflogo_border.png" alt="@IconAlt" class="unit-icon">
+        }
+        <div>
+            <h5 class="@(IconAlt is null ? "mb-0" : "mb-1")">
+                @if (Href is null)
+                {
+                    @Name
+                }
+                else
+                {
+                    <a class="text-decoration-none" href="@Href">@Name</a>
+                }
+            </h5>
+            @if (Lines is not null && Lines.Count > 0)
+            {
+                <p class="mb-0">@Lines[0]@foreach (var line in Lines.Skip(1))
+                { <br /><span>• @line</span> }</p>
+            }
+            else if (Line is not null)
+            {
+                <p class="mb-0 text-muted small">@Line</p>
+            }
+            else
+            {
+                <p class="mb-0 text-muted small">—</p>
+            }
+            @if (!string.IsNullOrEmpty(Key))
+            {
+                <div class="key mono mt-1">@Key</div>
+            }
+        </div>
+    </div>
+
+    @if (Costs is not null)
+    {
+        <div class="d-flex gap-3 align-items-center cost-line">
+            @foreach (var chip in Costs)
+            {
+                <div class="cost"><span class="dot @chip.Dot"></span>@chip.Value</div>
+            }
+        </div>
+    }
+    else if (Stats is not null)
+    {
+        <div class="col-auto text-end stat">
+            @for (int i = 0; i < Stats.Count; i++)
+            {
+                var block = Stats[i];
+                <div class="label">@block.Label</div>
+                @if (block.Chips is null)
+                {
+                    <div class="value">@block.Value</div>
+                }
+                else if (block.Chips.Count > 0)
+                {
+                    <div class="d-flex gap-3 justify-content-end">
+                        @foreach (var chip in block.Chips)
+                        {
+                            <div class="cost"><span class="dot @chip.Dot"></span>@chip.Value</div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="value">—</div>
+                }
+                @if (i < Stats.Count - 1)
+                {
+                    <hr>
+                }
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    /// Optional link for the title, e.g. "unit/<key>" on the faction page.
+    [Parameter] public string? Href { get; set; }
+    /// Alt text for the placeholder icon; null renders no icon.
+    [Parameter] public string? IconAlt { get; set; }
+    /// Authored description lines: first as a paragraph, the rest as inline bullets.
+    [Parameter] public IReadOnlyList<string>? Lines { get; set; }
+    /// Single muted note when there is no authored copy, e.g. "Blueprint is not in the export."
+    [Parameter] public string? Line { get; set; }
+    /// Blueprint key shown as a mono line.
+    [Parameter] public string? Key { get; set; }
+    /// Vertical label/value column, separated by rules.
+    [Parameter] public IReadOnlyList<StatBlock>? Stats { get; set; }
+    /// Horizontal cost chips instead of the vertical column.
+    [Parameter] public IReadOnlyList<CostChip>? Costs { get; set; }
+}

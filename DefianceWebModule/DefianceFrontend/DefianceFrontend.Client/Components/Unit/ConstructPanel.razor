@@ -1,0 +1,103 @@
+@* Can Construct: construction menus from squad_engineer_ext, each entry with HP, cost and build time. *@
+@using System.Text.Json
+@inject DataStore Data
+
+@{ var groups = ConstructGroups(Squad); }
+
+@if (groups.Count == 0)
+{
+    <div class="card p-3">
+        <div class="label">@(Format.JsonStrList(Squad.Raw, "extensions").Contains("squad_engineer_ext") ? "Engineer squad — no construct items in its blueprint." : "This unit constructs nothing.")</div>
+    </div>
+}
+else
+{
+    <div class="accordion">
+        @foreach (var group in groups)
+        {
+            var open = _open.Contains(group.Menu);
+            <div class="accordion-item">
+                <button class="accordion-button @(open ? "" : "collapsed")" type="button"
+                        @onclick="() => Toggle(group.Menu)">
+                    @group.Menu · @group.Items.Count ITEMS
+                </button>
+                <div class="accordion-collapse collapse @(open ? "show" : "")">
+                    <div class="accordion-body">
+                        @foreach (var item in group.Items)
+                        {
+                            var linked = Data.Entities.TryGetValue(item.Key, out JsonElement construct);
+                            double? hp = null, time = null, man = null, mun = null, fuel = null;
+                            if (linked && construct.ValueKind == JsonValueKind.Object)
+                            {
+                                if (construct.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+                                    hp = Format.JsonNum(st, "hitpoints");
+                                if (construct.TryGetProperty("cost", out JsonElement cost) && cost.ValueKind == JsonValueKind.Object)
+                                {
+                                    time = Format.JsonNum(cost, "time_seconds");
+                                    man = Format.JsonNum(cost, "manpower");
+                                    mun = Format.JsonNum(cost, "munitions");
+                                    fuel = Format.JsonNum(cost, "fuel");
+                                }
+                            }
+                            var name = Format.DisplayName(item.Key, "defiance", "mp", "defunc", "construction");
+                            var chips = new List<CostChip>();
+                            if (man is > 0) chips.Add(new CostChip("manpower", Format.Num(man)));
+                            if (mun is > 0) chips.Add(new CostChip("munitions", Format.Num(mun)));
+                            if (fuel is > 0) chips.Add(new CostChip("fuel", Format.Num(fuel)));
+                            var blocks = new[] { new StatBlock("HP", Format.Num(hp)), new StatBlock("Cost", null, chips), new StatBlock("Build time", Format.Secs(time)) };
+                            var note = linked ? "Description is not authored yet." : "Blueprint is not in the export.";
+                            <EntryRow Name="@name" IconAlt="@name" Line="@note" Key="@item.Key" Stats="@blocks" />
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public SquadEntry Squad { get; set; } = default!;
+
+    private readonly HashSet<string> _open = new(StringComparer.Ordinal);
+
+    // The first menu opens by default, like the faction page's production accordion.
+    protected override void OnInitialized()
+    {
+        var first = ConstructGroups(Squad).FirstOrDefault();
+        if (first is not null) _open.Add(first.Menu);
+    }
+
+    private void Toggle(string menu)
+    {
+        if (!_open.Remove(menu)) _open.Add(menu);
+    }
+
+    private sealed record ConstructItem(string Key, double? Position);
+
+    private static readonly Comparison<ConstructItem> ByPosition =
+        (a, b) => (a.Position ?? double.MaxValue).CompareTo(b.Position ?? double.MaxValue);
+    private sealed record ConstructGroup(string Menu, List<ConstructItem> Items);
+
+    private List<ConstructGroup> ConstructGroups(SquadEntry s)
+    {
+        var groups = new List<ConstructGroup>();
+        if (s.Raw.ValueKind != JsonValueKind.Object || !s.Raw.TryGetProperty("construction_groups", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return groups;
+        foreach (var g in arr.EnumerateArray())
+        {
+            if (g.ValueKind != JsonValueKind.Object) continue;
+            var menu = Format.JsonStr(g, "construction_menu");
+            var name = string.IsNullOrEmpty(menu) ? "Constructs" : Format.TitleCase(menu![(menu!.LastIndexOf('\\') + 1)..]);
+            var items = new List<ConstructItem>();
+            if (g.TryGetProperty("items", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+                foreach (var item in list.EnumerateArray())
+                {
+                    var key = Format.JsonStr(item, "ebp");
+                    if (!string.IsNullOrEmpty(key)) items.Add(new ConstructItem(key!, Format.JsonNum(item, "ui_position")));
+                }
+            items.Sort(ByPosition);
+            groups.Add(new ConstructGroup(name, items));
+        }
+        return groups;
+    }
+}

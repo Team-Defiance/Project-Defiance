@@ -1,0 +1,33 @@
+@* Unit identity: display name, blueprint key, squad class, authored description, faction emblem. *@
+<div class="card p-3 mb-3">
+    <div class="row align-items-center g-3">
+
+        <div class="col-lg">
+            <div class="d-flex align-items-baseline gap-2">
+                <h1 class="mb-0">@Title</h1>
+            </div>
+            <div class="key mono mt-1">@Key</div>
+            <div class="key mono mt-1">@UnitClass</div>
+            <ul class="mb-0 mt-2 ps-3">
+                @foreach (var line in Lines)
+                {
+                    <li>@line</li>
+                }
+            </ul>
+        </div>
+
+        <div class="col-auto text-center">
+            <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+            <div class="label mt-1">@Factions.Label(Faction)</div>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Key { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string UnitClass { get; set; } = "";
+    [Parameter] public IReadOnlyList<string> Lines { get; set; } = [];
+    [Parameter] public string Faction { get; set; } = "";
+}

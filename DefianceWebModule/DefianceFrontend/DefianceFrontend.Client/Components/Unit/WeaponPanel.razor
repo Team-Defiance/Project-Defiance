@@ -1,0 +1,207 @@
+@* Weapons tab: one accordion item per resolved weapon, with the DPS curve and scatter diagram. *@
+@using System.Text.Json
+@using CoH2.Dps
+@inject DataStore Data
+
+<div class="accordion">
+    @foreach (var (key, _) in Squad.Weapons.Where(w => w.Key is not null && DataStore.IsVisible(w.Key)))
+    {
+        var weaponKey = key!;
+        var found = Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? weapon);
+        var v = found && weapon is not null ? _builder.Build(weapon, maxR => TargetFor(weaponKey, maxR)) : null;
+        var open = _openWeapon == weaponKey;
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button @(open ? "" : "collapsed")" type="button" @onclick="() => Toggle(weaponKey)">
+                    <span class="mono">@weaponKey</span>
+                    @if (found && weapon!.Incomplete)
+                    {
+                        <span class="badge chip badge-note ms-2">data incomplete</span>
+                    }
+                    else if (found && weapon!.DotUnknown)
+                    {
+                        <span class="badge chip badge-note ms-2">DoT not modelled</span>
+                    }
+                </button>
+            </h2>
+            <div class="accordion-collapse collapse @(open ? "show" : "")">
+                @if (!found)
+                {
+                    <div class="accordion-body p-3">
+                        <div class="label">Weapon <span class="mono">@weaponKey</span> not in exports.</div>
+                    </div>
+                }
+                else if (weapon!.Incomplete)
+                {
+                    <div class="accordion-body p-3">
+                        <div class="label badge-note p-2">data incomplete — required fields missing; no DPS curve.</div>
+                    </div>
+                }
+                else if (v is null)
+                {
+                    <div class="accordion-body p-3">
+                        <div class="label">Engine could not evaluate this weapon; no DPS curve.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="accordion-body p-3">
+
+                        @if (!string.IsNullOrEmpty(v.Description))
+                        {
+                            <p>@v.Description</p>
+                        }
+
+                        @if (v.HasDot)
+                        {
+                            <div class="mb-3">
+                                <span class="chip"><span class="label">Tick</span><span class="num">@v.Tick</span></span>
+                                <span class="chip"><span class="label">Duration</span><span class="num">@v.Dur</span></span>
+                                <span class="chip"><span class="label">Ticks/hit</span><span class="num">@v.Ticks</span></span>
+                                @if (v.DotUnknown)
+                                {
+                                    <p class="label mb-0">DoT damage multipliers unavailable — its DPS is not modelled and no curve is drawn.</p>
+                                }
+                            </div>
+                        }
+
+                        @if (v.Kind == "error")
+                        {
+                            <div class="label badge-note p-2">Engine could not evaluate this weapon; no DPS curve.</div>
+                        }
+                        else if (!v.DotUnknown)
+                        {
+                            <div class="band-strip mb-3">
+                                <div class="band-box band-near"><span class="label">NEAR</span><div class="num">@v.Near</div><span class="key">@v.NearD m</span></div>
+                                <div class="band-box band-mid"><span class="label">MID</span><div class="num">@v.Mid</div><span class="key">@v.MidD m</span></div>
+                                <div class="band-box band-far"><span class="label">FAR</span><div class="num">@v.Far</div><span class="key">@v.FarD m</span></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="chip"><span class="label">Damage per shot</span><span class="num">@v.DmgShot</span></span>
+                                <span class="chip"><span class="label">Min range</span><span class="num">@($"{Format.Num(v.MinR)} m")</span></span>
+                                <span class="chip"><span class="label">Max range</span><span class="num">@($"{Format.Num(v.MaxR)} m")</span></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="chip"><span class="label">Accuracy</span><span class="num"><BandTriple Near="@v.Acc.Near" Mid="@v.Acc.Mid" Far="@v.Acc.Far" /></span></span>
+                                <span class="chip"><span class="label">RPM</span><span class="num">@v.Rpm</span></span>
+                                <span class="chip"><span class="label">Penetration</span><span class="num"><BandTriple Near="@v.Pen.Near" Mid="@v.Pen.Mid" Far="@v.Pen.Far" /></span></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="chip"><span class="label">Aim Time</span><span class="num">@v.Aim</span></span>
+                                <span class="chip"><span class="label">Burst</span><span class="num">@v.Burst</span></span>
+                                <span class="chip"><span class="label">Between bursts</span><span class="num">@v.Between</span></span>
+                                <span class="chip"><span class="label">Reload</span><span class="num">@v.Reload</span></span>
+                                <span class="chip"><span class="label">Magazine</span><span class="num">@v.Magazine</span></span>
+                                <span class="chip"><span class="label">Moving accuracy</span><span class="num">@v.Moving</span></span>
+                            </div>
+
+                            @if (v.ShowViz)
+                            {
+                                <WeaponScatterDiagram Fan="@v.FanData" Trap="@v.TrapData"
+                                    IsBallistic="@v.IsBallistic"
+                                    MinRange="@v.MinR" MaxRange="@v.MaxR" TargetDistance="@v.Dist"
+                                    ConeFrom="@v.ConeFrom" ConeTo="@v.ConeTo"
+                                    AngleScatterDeg="@v.AngleDeg" ScatterRatio="@v.ScatterRatio" ScatterMax="@v.ScatterMax"
+                                    FowAngleMultiplier="@v.FowAngleMult" FowDistanceMultiplier="@v.FowDistMult"
+                                    FieldId="@weaponKey"
+                                    AoeMeters="@v.AoeM" VizLabel="@v.VizLabel"
+                                    TargetChanged="@(metres => SetTarget(weaponKey, metres))" />
+                            }
+
+                            <div class="label mt-3 mb-1">Cover multipliers (open→negative)</div>
+                            @foreach (var (coverKey, row) in v.Cover)
+                            {
+                                <div class="entry mb-2 d-flex justify-content-between align-items-center">
+                                    <span class="label">@coverKey</span><span class="value">@row</span>
+                                </div>
+                            }
+
+                            @if (v.Kind == "ballistic")
+                            {
+                                <div class="label mt-3 mb-1">Target Type Multipliers</div>
+                                @if (v.TargetTypes.Count == 0)
+                                {
+                                    <div class="label mb-2">No specific target type multipliers defined.</div>
+                                }
+                                else
+                                {
+                                    <div class="card p-0 overflow-hidden mb-3">
+                                        <table class="table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Unit Type</th>
+                                                    <th class="text-end">Accuracy</th>
+                                                    <th class="text-end">Damage</th>
+                                                    <th class="text-end">Penetration</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var (unitType, acc, dmg, pen) in v.TargetTypes)
+                                                {
+                                                    <tr>
+                                                        <td class="mono">@unitType</td>
+                                                        <td class="text-end mono text-accent">@acc</td>
+                                                        <td class="text-end mono text-accent">@dmg</td>
+                                                        <td class="text-end mono text-accent">@pen</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="label mt-3 mb-1">DPS vs distance</div>
+                                @if (v.Kind == "nodata")
+                                {
+                                    <div class="label">No DPS curve — weapon data incomplete.</div>
+                                }
+                                else if (v.Kind == "zero")
+                                {
+                                    <div class="label mb-2">This weapon’s resolved DPS curve is empty (0 DPS across all distances).</div>
+                                    <DpsChart View="@v" />
+                                }
+                                else if (v.Kind == "curve")
+                                {
+                                    <DpsChart View="@v" />
+                                }
+                                <p class="key mono mt-3">Target assumptions: stationary infantry, armour 1, open cover.</p>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public SquadEntry Squad { get; set; } = default!;
+
+    private string _openWeapon = "";
+    // Per-weapon target distance for the scatter diagram, initialised to each weapon's max range.
+    private readonly Dictionary<string, double> _dist = new();
+    private readonly WeaponViewBuilder _builder = new(new DpsEngine());
+
+    protected override void OnInitialized()
+    {
+        foreach (var (key, entry) in Data.Weapons)
+            _dist[key] = double.IsFinite(entry.Data.Range.Max) ? entry.Data.Range.Max : 0;
+    }
+
+    private double TargetFor(string weaponKey, double fallback) =>
+        _dist.TryGetValue(weaponKey, out double v) ? v : fallback;
+
+    private void SetTarget(string weaponKey, double metres)
+    {
+        _dist[weaponKey] = metres;
+        StateHasChanged();
+    }
+
+    private void Toggle(string weaponKey) => _openWeapon = _openWeapon == weaponKey ? "" : weaponKey;
+
+}

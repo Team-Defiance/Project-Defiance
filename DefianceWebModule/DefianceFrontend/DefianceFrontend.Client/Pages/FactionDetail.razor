@@ -94,17 +94,17 @@ else
                         </div>
                         <div class="col-auto text-end stat">
                             <div class="label">HP</div>
-                            <div class="value">@Num(tier.Hp)</div>
+                            <div class="value">@Format.Num(tier.Hp)</div>
                             <hr>
                             <div class="label">Cost</div>
                             <div class="d-flex gap-3 justify-content-end">
-                                <div class="cost"><span class="dot manpower"></span>@Num(tier.Manpower)</div>
-                                <div class="cost"><span class="dot munitions"></span>@Num(tier.Munitions)</div>
-                                <div class="cost"><span class="dot fuel"></span>@Num(tier.Fuel)</div>
+                                <div class="cost"><span class="dot manpower"></span>@Format.Num(tier.Manpower)</div>
+                                <div class="cost"><span class="dot munitions"></span>@Format.Num(tier.Munitions)</div>
+                                <div class="cost"><span class="dot fuel"></span>@Format.Num(tier.Fuel)</div>
                             </div>
                             <hr>
                             <div class="label">Build time</div>
-                            <div class="value">@Secs(tier.Time)</div>
+                            <div class="value">@Format.Secs(tier.Time)</div>
                         </div>
                     </div>
 
@@ -125,44 +125,10 @@ else
                                         <div class="accordion-body">
                                             @foreach (var row in tier.Units)
                                             {
-                                                <div class="mb-3 d-flex justify-content-between align-items-center entry">
-                                                    <div class="d-flex gap-3">
-                                                        <img src="img/defdeflogo_border.png" alt="@row.Name" class="unit-icon">
-                                                        <div>
-                                                            <h5 class="mb-1">
-                                                                <a class="text-decoration-none" href="unit/@row.Key">@row.Name</a>
-                                                            </h5>
-                                                            @if (row.Lines.Count > 0)
-                                                            {
-                                                                <p class="mb-0">@row.Lines[0]@foreach (var line in row.Lines.Skip(1))
-                                                                { <br /><span>• @line</span> }</p>
-                                                            }
-                                                            else
-                                                            {
-                                                                <p class="mb-0 text-muted small">—</p>
-                                                            }
-                                                        </div>
-                                                    </div>
-                                                    <div class="d-flex gap-3 align-items-center cost-line">
-                                                        @if (row.Time.HasValue)
-                                                        {
-                                                            <div class="cost"><span class="dot time"></span>@Secs(row.Time)</div>
-                                                        }
-                                                        @if (row.Manpower.HasValue)
-                                                        {
-                                                            <div class="cost"><span class="dot manpower"></span>@Num(row.Manpower)</div>
-                                                        }
-                                                        @if (row.Munitions.HasValue)
-                                                        {
-                                                            <div class="cost"><span class="dot munitions"></span>@Num(row.Munitions)</div>
-                                                        }
-                                                        @if (row.Fuel.HasValue)
-                                                        {
-                                                            <div class="cost"><span class="dot fuel"></span>@Num(row.Fuel)</div>
-                                                        }
-                                                        <div class="cost"><span class="dot population"></span>@Num(row.Pop)</div>
-                                                    </div>
-                                                </div>
+                                                var chips = CostChips(row);
+                                                var href = "unit/" + row.Key;
+                                                <EntryRow Name="@row.Name" Href="@href" IconAlt="@row.Name"
+                                                          Lines="@row.Lines" Costs="@chips" />
                                             }
                                         </div>
                                     </div>
@@ -181,17 +147,9 @@ else
                                         <div class="accordion-body">
                                             @foreach (var (key, title) in tier.Upgrades)
                                             {
-                                                <div class="mb-3 d-flex justify-content-between align-items-center entry">
-                                                    <div class="flex-grow-1">
-                                                        <h5 class="mb-0">@title</h5>
-                                                        <p class="mb-0 text-muted small">Research cost and effect are not authored yet.</p>
-                                                        <div class="key mono mt-1">@key</div>
-                                                    </div>
-                                                    <div class="col-auto text-end stat">
-                                                        <div class="label">Research</div>
-                                                        <div class="value">—</div>
-                                                    </div>
-                                                </div>
+                                                var research = new[] { new StatBlock("Research", "—") };
+                                                <EntryRow Name="@title" Line="Research cost and effect are not authored yet."
+                                                          Key="@key" Stats="@research" />
                                             }
                                         </div>
                                     </div>
@@ -234,10 +192,10 @@ else
                                         </div>
                                         <div class="col-auto text-end stat">
                                             <div class="label">Pop</div>
-                                            <div class="value">@Num(row.Pop)</div>
+                                            <div class="value">@Format.Num(row.Pop)</div>
                                             <hr>
                                             <div class="label">Slots</div>
-                                            <div class="value">@Num(row.Slots)</div>
+                                            <div class="value">@Format.Num(row.Slots)</div>
                                         </div>
                                     </div>
                                 }
@@ -283,42 +241,18 @@ else
         "commander" => "Commander",
         "team_weapons" or "teamweapons" => "Team weapons",
         "tiered" => "Tiered units",
-        _ => TitleCase(category)
+        _ => Format.TitleCase(category)
     };
 
-    private static string DisplayName(string key)
+    private static IReadOnlyList<CostChip> CostChips(UnitRow row)
     {
-        var tokens = key.Split('_')
-            .Where(t => t.Length > 0 && t is not ("defiance" or "ai" or "mp" or "defunc"))
-            .Select(w => char.ToUpper(w[0]) + w[1..])
-            .ToList();
-        return tokens.Count > 0 ? string.Join(' ', tokens) : TitleCase(key);
-    }
-
-    private static string TitleCase(string key) =>
-        string.Concat(key.Split('_').Select(w => w.Length == 0 ? w : char.ToUpper(w[0]) + w[1..]));
-
-    private static string Num(double? v) =>
-        v.HasValue && double.IsFinite(v.Value) ? ((long)Math.Round(v.Value)).ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
-
-    private static string Secs(double? v) =>
-        v.HasValue && double.IsFinite(v.Value) ? $"{(long)Math.Round(v.Value)}s" : "—";
-
-    private static string JsonStr(JsonElement e, string name) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String
-            ? v.GetString() ?? "" : "";
-
-    private static double? JsonNum(JsonElement e, string name) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number
-            ? v.GetDouble() : null;
-
-    private static List<string> JsonStrList(JsonElement e, string name)
-    {
-        var list = new List<string>();
-        if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Array)
-            foreach (var item in v.EnumerateArray())
-                if (item.ValueKind == JsonValueKind.String) list.Add(item.GetString()!);
-        return list;
+        var chips = new List<CostChip>();
+        if (row.Time.HasValue) chips.Add(new CostChip("time", Format.Secs(row.Time)));
+        if (row.Manpower.HasValue) chips.Add(new CostChip("manpower", Format.Num(row.Manpower)));
+        if (row.Munitions.HasValue) chips.Add(new CostChip("munitions", Format.Num(row.Munitions)));
+        if (row.Fuel.HasValue) chips.Add(new CostChip("fuel", Format.Num(row.Fuel)));
+        chips.Add(new CostChip("population", Format.Num(row.Pop)));
+        return chips;
     }
 
     private sealed record UnitRow(string Key, string Name, List<string> Lines, double? Pop,
@@ -345,16 +279,16 @@ else
             double? time = null, manpower = null, munitions = null, fuel = null;
             if (b.TryGetProperty("costs", out JsonElement costs) && costs.ValueKind == JsonValueKind.Object)
             {
-                time = JsonNum(costs, "time");
-                manpower = JsonNum(costs, "manpower");
-                munitions = JsonNum(costs, "munitions");
-                fuel = JsonNum(costs, "fuel");
+                time = Format.JsonNum(costs, "time");
+                manpower = Format.JsonNum(costs, "manpower");
+                munitions = Format.JsonNum(costs, "munitions");
+                fuel = Format.JsonNum(costs, "fuel");
             }
 
-            var lines = JsonStr(b, "description").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            var lines = Format.JsonText(b, "description").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
             var units = new List<UnitRow>();
-            foreach (var key in JsonStrList(b, "units"))
+            foreach (var key in Format.JsonStrList(b, "units"))
                 units.Add(UnitRowFor(key));
 
             var upgrades = new List<(string Key, string Title)>();
@@ -362,14 +296,14 @@ else
                 foreach (var item in upg.EnumerateArray())
                 {
                     if (item.ValueKind != JsonValueKind.Object) continue;
-                    string key = JsonStr(item, "key");
+                    string key = Format.JsonText(item, "key");
                     if (key.Length == 0) continue;
-                    upgrades.Add((key, JsonStr(item, "title") is { Length: > 0 } t ? t : DisplayName(key.Split('/').Last())));
+                    upgrades.Add((key, Format.JsonText(item, "title") is { Length: > 0 } t ? t : Format.DisplayName(key.Split('/' ).Last(), "defiance", "ai", "mp", "defunc")));
                 }
 
-            rows.Add(new TierRow(tier.Name, JsonStr(b, "building"),
-                JsonStr(b, "name") is { Length: > 0 } n ? n : tier.Name,
-                lines, JsonStr(b, "note"), JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades));
+            rows.Add(new TierRow(tier.Name, Format.JsonText(b, "building"),
+                Format.JsonText(b, "name") is { Length: > 0 } n ? n : tier.Name,
+                lines, Format.JsonText(b, "note"), Format.JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades));
         }
         return rows;
     }
@@ -381,22 +315,22 @@ else
     private UnitRow UnitRowFor(string key)
     {
         var authoredName = Data.Manual.TryGetValue(key, out JsonElement m) && m.ValueKind == JsonValueKind.Object
-            ? JsonStr(m, "screen_name") : "";
+            ? Format.JsonText(m, "screen_name") : "";
         Data.Squads.TryGetValue(key, out SquadEntry? squad);
         var name = !string.IsNullOrEmpty(authoredName) ? authoredName
-            : squad?.ScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : DisplayName(key);
+            : squad?.ScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : Format.DisplayName(key, "defiance", "ai", "mp", "defunc");
 
-        var lines = JsonStr(m, "description")
+        var lines = Format.JsonText(m, "description")
             .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToList();
 
         double? time = null, manpower = null, munitions = null, fuel = null;
         if (m.ValueKind == JsonValueKind.Object && m.TryGetProperty("cost", out JsonElement costs) && costs.ValueKind == JsonValueKind.Object)
         {
-            time = JsonNum(costs, "time");
-            manpower = JsonNum(costs, "manpower");
-            munitions = JsonNum(costs, "munitions");
-            fuel = JsonNum(costs, "fuel");
+            time = Format.JsonNum(costs, "time");
+            manpower = Format.JsonNum(costs, "manpower");
+            munitions = Format.JsonNum(costs, "munitions");
+            fuel = Format.JsonNum(costs, "fuel");
         }
 
         return new UnitRow(key, name, lines, squad?.PersonnelPop, time, manpower, munitions, fuel);
@@ -409,11 +343,11 @@ else
         foreach (var (key, entry) in Data.Index)
         {
             if (entry.ValueKind != JsonValueKind.Object) continue;
-            if (JsonStr(entry, "root") != "sbps" || JsonStr(entry, "faction") != faction) continue;
+            if (Format.JsonText(entry, "root") != "sbps" || Format.JsonText(entry, "faction") != faction) continue;
             if (!DataStore.IsVisible(key) || produced.Contains(key)) continue;
             if (!Data.Squads.TryGetValue(key, out SquadEntry? squad) || squad is null) continue;
 
-            var category = JsonStr(entry, "category");
+            var category = Format.JsonText(entry, "category");
             if (string.IsNullOrEmpty(category)) category = "units";
             else if (category.StartsWith("tier", StringComparison.Ordinal)) category = "tiered";
             if (!buckets.TryGetValue(category, out List<UnitRow>? rows))
