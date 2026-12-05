@@ -32,9 +32,22 @@
             <input type="range" class="form-range" min="@MinRange" max="@MaxRange" step="1" value="@TargetDistance" @oninput="OnInput" aria-label="Target distance" />
             <span class="mono text-accent" style="min-width: 50px; text-align: right;">@Num(TargetDistance) m</span>
         </div>
+        @if (Trap && HasFow)
+        {
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <input type="checkbox" class="form-check-input" id="fow-@FieldId" @bind="_fow" />
+                <label class="key mono" for="fow-@FieldId">Fog of War (angle ×@Num(FowAngleMultiplier), distance ×@Num(FowDistanceMultiplier))</label>
+            </div>
+        }
         @if (Trap)
         {
-            <div class="key mono mt-1 text-muted">Distance Scatter Depth: ±@Num(Ys) m | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m</div>
+            <div class="key mono mt-1 text-muted">
+                Distance Scatter Depth: ±@Num(Ys) m | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m
+                @if (_fow)
+                {
+                    <span class="text-accent"> · FoW</span>
+                }
+            </div>
         }
     }
     else
@@ -52,25 +65,44 @@
     [Parameter] public double MinRange { get; set; }
     [Parameter] public double MaxRange { get; set; }
     [Parameter] public double TargetDistance { get; set; }
-    [Parameter] public double MaxVisualRange { get; set; } // includes scatter extension
-    [Parameter] public double MaxXmaxM { get; set; } // the maximum possible vertical spread (in meters)
     [Parameter] public EventCallback<double> TargetChanged { get; set; }
 
     [Parameter] public bool Fan { get; set; }
     [Parameter] public bool Trap { get; set; }
     [Parameter] public double ConeFrom { get; set; }
     [Parameter] public double ConeTo { get; set; }
-    [Parameter] public double Ys { get; set; }
-    [Parameter] public double XminM { get; set; }
-    [Parameter] public double XmaxM { get; set; }
+    [Parameter] public double AngleScatterDeg { get; set; }
+    [Parameter] public double ScatterRatio { get; set; }
+    [Parameter] public double ScatterMax { get; set; }
+    [Parameter] public double FowAngleMultiplier { get; set; } = 1;
+    [Parameter] public double FowDistanceMultiplier { get; set; } = 1;
+    [Parameter] public string FieldId { get; set; } = "scatter";
     [Parameter] public double AoeMeters { get; set; }
     [Parameter] public string VizLabel { get; set; } = "";
 
-    private double Scale() => MaxVisualRange > 0 ? (W - 30) / MaxVisualRange : 10;
+    private bool _fow;
+    private bool HasFow => FowAngleMultiplier != 1 || FowDistanceMultiplier != 1;
+
+    // Scatter geometry, with fog-of-war multipliers applied when toggled.
+    // Distance scatter stays capped by distance_scatter_max in both states.
+    private double AngleDeg() => AngleScatterDeg * (_fow ? FowAngleMultiplier : 1);
+    private double Ratio() => ScatterRatio * (_fow ? FowDistanceMultiplier : 1);
+    private double YsAt(double d) => Math.Min(Ratio() * d, ScatterMax);
+    private double TanA() => Math.Tan(AngleDeg() * Rad);
+
+    private double Ys => YsAt(TargetDistance);
+    private double XminM => Math.Max(0, (TargetDistance - Ys) * TanA());
+    private double XmaxM => (TargetDistance + Ys) * TanA();
+
+    private double Scale()
+    {
+        double maxVisual = MaxRange + YsAt(MaxRange);
+        return maxVisual > 0 ? (W - 30) / maxVisual : 10;
+    }
 
     // Dynamically grow the canvas height if the scatter box gets too tall.
     // Math.Max(240, ...) ensures normal weapons still have a nice baseline height.
-    private double DynamicVizH => Math.Max(240, (MaxXmaxM * Scale() + 20) * 2);
+    private double DynamicVizH => Math.Max(240, ((MaxRange + YsAt(MaxRange)) * TanA() * Scale() + 20) * 2);
     
     // Center the gunner vertically in the dynamic canvas
     private double DynamicGy => DynamicVizH / 2;

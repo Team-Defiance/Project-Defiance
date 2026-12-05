@@ -422,6 +422,8 @@ internal static class Program
         Put(scatter, "distance_scatter_ratio", Num(w.ScatterDistanceRatio));
         Put(scatter, "distance_scatter_max", Num(w.ScatterDistanceMax));
         Put(scatter, "distance_scatter_offset", Num(w.ScatterDistanceOffset));
+        Put(scatter, "fow_angle_multiplier", Num(w.FowAngleMultiplier));
+        Put(scatter, "fow_distance_multiplier", Num(w.FowDistanceMultiplier));
         if (scatter.Count > 0) o["scatter"] = scatter;
 
         Put(o, "tracking", TrackingJson(w.Tracking));
@@ -453,6 +455,7 @@ internal static class Program
         Put(stats, "hitpoints", Num(e.Hitpoints));
         Put(stats, "armor", Num(e.Armor));
         Put(stats, "rear_armor", Num(e.RearArmor));
+        Put(stats, "camo_detection_radius", Num(e.CamoDetectionRadius));
         Put(stats, "target_size", Num(e.TargetSize));
         Put(stats, "sight", Num(e.SightOuterRadius));
         Put(stats, "speed_max", Num(e.SpeedMax));
@@ -502,6 +505,8 @@ internal static class Program
         Put(o, "pbgid", Num(s.PbgId));
         Put(o, "screen_name", Str(s.ScreenNameId));
         Put(o, "personnel_pop", Num(s.PersonnelPop));
+        Put(o, "capture_rate_multiplier", Num(s.CaptureRateMultiplier));
+        Put(o, "revert_rate_multiplier", Num(s.RevertRateMultiplier));
         Put(o, "num_slots", Num(s.NumSlots));
         Put(o, "default_stance_name", Str(s.DefaultStance));
 

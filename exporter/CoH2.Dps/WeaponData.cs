@@ -117,6 +117,10 @@ public sealed class ScatterVal
     [JsonPropertyName("distance_scatter_offset")] public double DistanceScatterOffset { get; set; }
     [JsonPropertyName("distance_scatter_ratio")] public double DistanceScatterRatio { get; set; }
     [JsonPropertyName("distance_scatter_max")] public double DistanceScatterMax { get; set; }
+    /// <summary>Scatter angle multiplier when the target position is in fog of war.</summary>
+    [JsonPropertyName("fow_angle_multiplier")] public double FowAngleMultiplier { get; set; } = 1;
+    /// <summary>Scatter distance multiplier when the target position is in fog of war (still capped by distance_scatter_max).</summary>
+    [JsonPropertyName("fow_distance_multiplier")] public double FowDistanceMultiplier { get; set; } = 1;
 }
 
 /// <summary>Dot fields the reference site resolves from the dot weapon; null extras mean the dot

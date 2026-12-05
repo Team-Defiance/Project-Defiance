@@ -126,19 +126,41 @@ else
                                             @foreach (var row in tier.Units)
                                             {
                                                 <div class="mb-3 d-flex justify-content-between align-items-center entry">
-                                                    <div class="flex-grow-1">
-                                                        <h5 class="mb-0">
-                                                            <a class="text-decoration-none" href="unit/@row.Key">@row.Name</a>
-                                                        </h5>
-                                                        <p class="mb-0 text-muted small">@row.Summary</p>
-                                                        <div class="key mono mt-1">@row.Key</div>
+                                                    <div class="d-flex gap-3">
+                                                        <img src="img/defdeflogo_border.png" alt="@row.Name" class="unit-icon">
+                                                        <div>
+                                                            <h5 class="mb-1">
+                                                                <a class="text-decoration-none" href="unit/@row.Key">@row.Name</a>
+                                                            </h5>
+                                                            @if (row.Lines.Count > 0)
+                                                            {
+                                                                <p class="mb-0">@row.Lines[0]@foreach (var line in row.Lines.Skip(1))
+                                                                { <br /><span>• @line</span> }</p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <p class="mb-0 text-muted small">—</p>
+                                                            }
+                                                        </div>
                                                     </div>
-                                                    <div class="col-auto text-end stat">
-                                                        <div class="label">Pop</div>
-                                                        <div class="value">@Num(row.Pop)</div>
-                                                        <hr>
-                                                        <div class="label">Slots</div>
-                                                        <div class="value">@Num(row.Slots)</div>
+                                                    <div class="d-flex gap-3 align-items-center cost-line">
+                                                        @if (row.Time.HasValue)
+                                                        {
+                                                            <div class="cost"><span class="dot time"></span>@Secs(row.Time)</div>
+                                                        }
+                                                        @if (row.Manpower.HasValue)
+                                                        {
+                                                            <div class="cost"><span class="dot manpower"></span>@Num(row.Manpower)</div>
+                                                        }
+                                                        @if (row.Munitions.HasValue)
+                                                        {
+                                                            <div class="cost"><span class="dot munitions"></span>@Num(row.Munitions)</div>
+                                                        }
+                                                        @if (row.Fuel.HasValue)
+                                                        {
+                                                            <div class="cost"><span class="dot fuel"></span>@Num(row.Fuel)</div>
+                                                        }
+                                                        <div class="cost"><span class="dot population"></span>@Num(row.Pop)</div>
                                                     </div>
                                                 </div>
                                             }
@@ -299,7 +321,8 @@ else
         return list;
     }
 
-    private sealed record UnitRow(string Key, string Name, string Summary, double? Pop, double? Slots);
+    private sealed record UnitRow(string Key, string Name, List<string> Lines, double? Pop,
+        double? Time, double? Manpower, double? Munitions, double? Fuel);
 
     private sealed record TierRow(string Label, string Building, string Name, List<string> Lines, string Note,
         double? Hp, double? Time, double? Manpower, double? Munitions, double? Fuel,
@@ -363,9 +386,20 @@ else
         var name = !string.IsNullOrEmpty(authoredName) ? authoredName
             : squad?.ScreenName is { Length: > 0 } sn && sn.All(char.IsLetter) ? sn : DisplayName(key);
 
-        var authoredDesc = JsonStr(m, "description");
-        var summary = !string.IsNullOrEmpty(authoredDesc) ? authoredDesc.Split('\n')[0] : "—";
-        return new UnitRow(key, name, summary, squad?.PersonnelPop, squad?.NumSlots);
+        var lines = JsonStr(m, "description")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
+
+        double? time = null, manpower = null, munitions = null, fuel = null;
+        if (m.ValueKind == JsonValueKind.Object && m.TryGetProperty("cost", out JsonElement costs) && costs.ValueKind == JsonValueKind.Object)
+        {
+            time = JsonNum(costs, "time");
+            manpower = JsonNum(costs, "manpower");
+            munitions = JsonNum(costs, "munitions");
+            fuel = JsonNum(costs, "fuel");
+        }
+
+        return new UnitRow(key, name, lines, squad?.PersonnelPop, time, manpower, munitions, fuel);
     }
 
     /// <summary>Visible faction squads no tech structure produces, grouped by exporter category.</summary>

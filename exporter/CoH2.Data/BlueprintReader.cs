@@ -121,6 +121,8 @@ public sealed class BlueprintReader
             AreaRadius = Number(Field(area, "area_info"), rel, "weapon_bag/area_effect/area_info", "radius"),
             AreaDistance = TripleOf(Field(area, "distance"), rel, "weapon_bag/area_effect/distance"),
             ScatterAngle = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "angle_scatter"),
+            FowAngleMultiplier = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "fow_angle_multiplier"),
+            FowDistanceMultiplier = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "fow_distance_multiplier"),
             ScatterDistanceOffset = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "distance_scatter_offset"),
             ScatterDistanceRatio = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "distance_scatter_ratio"),
             ScatterDistanceMax = Number(Field(bag, "scatter"), rel, "weapon_bag/scatter", "distance_scatter_max"),
@@ -153,6 +155,7 @@ public sealed class BlueprintReader
         var population = Extension(root, "population_ext", rel);
         var ui = Extension(root, "ui_ext", rel);
         var combat = Extension(root, "combat_ext", rel);
+        var detectCamo = Field(Extension(root, "sight_ext", rel), "detect_camouflage");
 
         var record = new EntityRecord
         {
@@ -165,6 +168,7 @@ public sealed class BlueprintReader
             Hitpoints = Number(health, rel, "health_ext", "hitpoints"),
             Armor = Number(health, rel, "health_ext", "armor"),
             RearArmor = Number(health, rel, "health_ext", "rear_armor"),
+            CamoDetectionRadius = Number(detectCamo, rel, "sight_ext/detect_camouflage", "tp_global"),
             TargetSize = Number(health, rel, "health_ext", "target_size"),
             PreciseSize = Number(blueprint, rel, "entity_blueprint_ext", "precise_size"),
             SpeedMax = Number(moving, rel, "moving_ext", "speed_max"),
@@ -205,6 +209,7 @@ public sealed class BlueprintReader
         var stance = Extension(root, "squad_combat_stance_ext", rel);
         var type = Extension(root, "squad_type_ext", rel);
         var veterancy = Extension(root, "squad_shared_veterancy_ext", rel);
+        var capture = Extension(root, "squad_capture_strategic_point_ext", rel);
         var vetExt = Extension(root, "squad_veterancy_ext", rel);
         var ranks = VeterancyRankRows(vetExt is null ? null : Field(vetExt, "race_list"), rel);
         var requirements = RequirementRows(Field(Extension(root, "squad_requirement_ext", rel), "requirement_table"), rel);
@@ -219,6 +224,8 @@ public sealed class BlueprintReader
             Faction = FactionOf(rel),
             Loadout = LoadoutRows(Field(Extension(root, "squad_loadout_ext", rel), "unit_list"), rel),
             PersonnelPop = Number(population, rel, "squad_population_ext", "personnel_pop"),
+            CaptureRateMultiplier = Number(capture, rel, "squad_capture_strategic_point_ext", "capture_rate_multiplier"),
+            RevertRateMultiplier = Number(capture, rel, "squad_capture_strategic_point_ext", "revert_rate_multiplier"),
             NumSlots = Number(itemSlot, rel, "squad_item_slot_ext", "num_slots"),
             DefaultStance = Text(stance, rel, "squad_combat_stance_ext", "default_stance_name"),
             SquadTypes = EnumValues(Field(type, "squad_type_list"), rel, "squad_type_ext/squad_type_list"),

@@ -455,12 +455,12 @@ function renderSidebar(s) {
 
   const upkeep = document.getElementById('side-upkeep');
   upkeep.innerHTML = m.upkeep
-    ? `<div class="label mb-1">Upkeep per minute</div>` + Object.entries(m.upkeep).map(([k, v]) => dot(k, k, v)).join('')
+    ? `<h5 class="mt-3 mb-2">Upkeep per minute</h5>` + Object.entries(m.upkeep).map(([k, v]) => dot(k, k, v)).join('')
     : '';
 
   const reinforce = document.getElementById('side-reinforce');
   reinforce.innerHTML = m.reinforce
-    ? `<div class="label mb-1">Reinforce</div>` + Object.entries(m.reinforce).map(([k, v]) => dot(k, k, v)).join('')
+    ? `<h5 class="mt-3 mb-2">Reinforce</h5>` + Object.entries(m.reinforce).map(([k, v]) => dot(k, k, v)).join('')
     : '';
 
   const hp = document.getElementById('side-hp');

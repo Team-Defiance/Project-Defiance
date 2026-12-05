@@ -1,8 +1,8 @@
 {
-  "_schema": "Keys are blueprint keys (never display names). Unit entries: {description (\\n = separate hero bullets), cost:{time,manpower,munitions,fuel}, upkeep:{...}, reinforce:{...}, capture, detection, veterancy:[{level,bonuses (\\n = bullet lines)}], upgrades:[{key,category,title,description,costs:{time,manpower,munitions}}], abilities:[{key,category,title,description,costs:{...}}]}. Weapon entries: {description, dot:{deflection_multiplier, infantry_penetrated, vehicle_penetrated, infantry_deflected, vehicle_deflected} — dot extras enable a DoT DPS model; without them DoT weapons show tick data only}. HP, sight, speed, armor, target size and magazine come from the exported ebps/sbps/weapon data, never from here. Only hand-authored values appear; nothing is fabricated.\n\nFaction blocks (soviet, aef, german, british, west_german): {tagline?, hq_buildings:{T1..T5: {building, name, hitpoint, description, costs:{time,manpower,munitions,fuel}, units:[squad keys], upgrades:[{key,title}], note?}}}. hq_buildings is authored here because the exporter does not read building spawn lists or upgrade lists. building is the real ebps key; name is hand-authored copy for you to rename (the game's locstrings are not available in the repo). hitpoint and costs are read from the building XML (health_ext / cost_ext); units and upgrades are the real spawner_ext / upgrade_ext references. A tier with no real structure keeps hitpoint null, empty arrays and a note.",
+  "_schema": "Keys are blueprint keys (never display names). Unit entries: {description (\\n = separate hero bullets), cost:{time,manpower,munitions,fuel}, upkeep:{...}, reinforce:{...}, veterancy:[{level,bonuses (\\n = bullet lines)}], upgrades:[{key,category,title,description,costs:{time,manpower,munitions}}], abilities:[{key,category,title,description,costs:{...}}]}. Weapon entries: {description, dot:{deflection_multiplier, infantry_penetrated, vehicle_penetrated, infantry_deflected, vehicle_deflected} — dot extras enable a DoT DPS model; without them DoT weapons show tick data only}. HP, sight, speed, frontal and rear armor, camouflage detection radius, capture and decapture multipliers, target size and magazine come from the exported ebps/sbps/weapon data, never from here. Only hand-authored values appear; nothing is fabricated.\n\nFaction blocks (soviet, aef, german, british, west_german): {tagline?, hq_buildings:{T1..T5: {building, name, hitpoint, description, costs:{time,manpower,munitions,fuel}, units:[squad keys], upgrades:[{key,title}], note?}}}. hq_buildings is authored here because the exporter does not read building spawn lists or upgrade lists. building is the real ebps key; name is hand-authored copy for you to rename (the game's locstrings are not available in the repo). hitpoint and costs are read from the building XML (health_ext / cost_ext); units and upgrades are the real spawner_ext / upgrade_ext references. A tier with no real structure keeps hitpoint null, empty arrays and a note.",
   "soviet": {
     "hq_buildings": {
-      "T0": {
+      "T1": {
         "building": "hq_mp",
         "name": "Headquarters",
         "hitpoint": 3000,
@@ -14,7 +14,7 @@
           { "key": "upgrade/soviet/research/mobilize_reserves_defiance", "title": "Mobilize Reserves" }
         ]
       },
-      "T1": {
+      "T2": {
         "building": "barracks_mp",
         "name": "Conscript Barracks",
         "hitpoint": 1500,
@@ -23,7 +23,7 @@
         "units": ["penal_battalion_squad_defiance", "scout_sniper_squad_defiance", "m3_scout_car_transport_squad_defiance", "m63_45mm_squad"],
         "upgrades": []
       },
-      "T2": {
+      "T3": {
         "building": "weapon_support_center_mp",
         "name": "Weapon Support Centre",
         "hitpoint": 1500,
@@ -32,7 +32,7 @@
         "units": ["maxim_hmg_squad_defiance", "pm41_82mm_mortar_squad_defiance", "zis3_76mm_squad_defiance", "120mm_hm38_squad_defiance"],
         "upgrades": []
       },
-      "T3": {
+      "T4": {
         "building": "motorpool_mp",
         "name": "Motor Pool",
         "hitpoint": 2000,
@@ -41,7 +41,7 @@
         "units": ["m5_soviet_halftrack_squad_defiance", "t70_light_tank_squad_defiance", "su76_tank_destroyer_squad_defiance"],
         "upgrades": []
       },
-      "T4": {
+      "T5": {
         "building": "tank_depot_mp",
         "name": "Tank Depot",
         "hitpoint": 2000,
@@ -55,7 +55,7 @@
   },
   "aef": {
     "hq_buildings": {
-      "T0": {
+      "T1": {
         "building": "usf_tier0_barracks_defiance",
         "name": "Rifle Company HQ",
         "hitpoint": 1500,
@@ -67,7 +67,7 @@
           { "key": "upgrade/aef/research/tier_0/weapon_rack_upgrade_defiance", "title": "Weapon Racks" }
         ]
       },
-      "T1": {
+      "T2": {
         "building": "usf_tier1_platoon_defiance",
         "name": "Recon & Artillery Platoon",
         "hitpoint": 2000,
@@ -79,7 +79,7 @@
           { "key": "upgrade/aef/research/tier_1/recon_support_authorization_defiance", "title": "Recon Support Authorization" }
         ]
       },
-      "T2": {
+      "T3": {
         "building": "usf_tier2_company_defiance",
         "name": "Heavy Weapons Company",
         "hitpoint": 1500,
@@ -91,7 +91,7 @@
           { "key": "upgrade/aef/research/tier_2/mobile_combat_group_authorization_defiance", "title": "Mobile Combat Group Authorization" }
         ]
       },
-      "T3": {
+      "T4": {
         "building": "usf_tier3_battalion_defiance",
         "name": "Tank Destroyer Battalion",
         "hitpoint": 2000,
@@ -108,7 +108,7 @@
   },
   "german": {
     "hq_buildings": {
-      "T0": {
+      "T1": {
         "building": "german_hq_mp",
         "name": "Headquarters",
         "hitpoint": 3000,
@@ -123,7 +123,7 @@
           { "key": "upgrade/german/research/vehicle_skirts_global_wehr", "title": "Vehicle Side Skirts" }
         ]
       },
-      "T1": {
+      "T2": {
         "building": "bereich_festung_mp",
         "name": "Festung Position",
         "hitpoint": 1500,
@@ -132,7 +132,7 @@
         "units": ["grenadiere_defiance", "grw42_81mm_mortar_team_defiance", "ger_sniper_defiance"],
         "upgrades": []
       },
-      "T2": {
+      "T3": {
         "building": "dolch_aktionen_mp",
         "name": "Dolch Aktionen",
         "hitpoint": 1500,
@@ -142,7 +142,7 @@
         "upgrades": [],
         "note": "The halftrack squad is a multiplayer-variant blueprint; the mod has no single-player version of it."
       },
-      "T3": {
+      "T4": {
         "building": "hintere_panzerwerk_mp",
         "name": "Hintere Panzerwerk",
         "hitpoint": 2000,
@@ -151,7 +151,7 @@
         "units": ["stug_iii_142_1_squad", "ostwind_squad_defiance", "panzer_iv_squad_defiance"],
         "upgrades": []
       },
-      "T4": {
+      "T4 Heavy": {
         "building": "schweres_kriegswerk_mp",
         "name": "Schweres Kriegswerk",
         "hitpoint": 2000,
@@ -165,7 +165,7 @@
   },
   "british": {
     "hq_buildings": {
-      "T0": {
+      "T1": {
         "building": "british_hq_truck_mp",
         "name": "Headquarters Truck",
         "hitpoint": 3000,
@@ -180,7 +180,7 @@
           { "key": "upgrade/british/research/tech_structure_2_mp", "title": "Anvil Building 2" }
         ]
       },
-      "T1": {
+      "T2": {
         "building": "british_building_1_mp",
         "name": "Anvil Building 1",
         "hitpoint": 1500,
@@ -192,7 +192,7 @@
           { "key": "upgrade/british/research/tier_1/platoon_aec_research", "title": "AEC Platoon Research" }
         ]
       },
-      "T2": {
+      "T3": {
         "building": "british_building_2_mp",
         "name": "Anvil Building 2",
         "hitpoint": 2000,
@@ -202,12 +202,22 @@
         "upgrades": [
           { "key": "upgrade/british/research/tier_2/heavy_armour_authorisation_defiance", "title": "Heavy Armour Authorisation" }
         ]
+      },
+      "T4": {
+        "building": null,
+        "name": "Fourth tier",
+        "hitpoint": null,
+        "description": "UK Forces has no fourth-tier tech structure in the mod.",
+        "costs": null,
+        "units": [],
+        "upgrades": [],
+        "note": "Tier-3-era British armour is fielded through doctrine squads, not a fourth building."
       }
     }
   },
   "west_german": {
     "hq_buildings": {
-      "T0": {
+      "T1": {
         "building": "west_german_hq_mp",
         "name": "Headquarters",
         "hitpoint": 3000,
@@ -218,7 +228,7 @@
           { "key": "upgrade/west_german/research/combat_halftracks_global_okw", "title": "Combat Halftracks" }
         ]
       },
-      "T1": {
+      "T2": {
         "building": "heavy_armor_support_mp",
         "name": "Heavy Armour Support",
         "hitpoint": 1920,
@@ -231,7 +241,7 @@
           { "key": "upgrade/west_german/research/t1_retreat_upgrade_defiance", "title": "Withdrawal" }
         ]
       },
-      "T2": {
+      "T3": {
         "building": "light_armor_support_mp",
         "name": "Light Armour Support",
         "hitpoint": 1920,
@@ -243,7 +253,7 @@
           { "key": "upgrade/west_german/research/t2_sidetech_defiance", "title": "Side Tech" }
         ]
       },
-      "T3": {
+      "T4": {
         "building": "infantry_support_mp",
         "name": "Infantry Support",
         "hitpoint": 1600,
@@ -262,17 +272,5 @@
   },
   "pathfinder_squad_defiance": {
     "description": "Airborne doctrine infantry unit of the US Forces."
-  },
-  "t34_76mm_squad_defiance":{
-    "description": "Standard Medium Tank of the Soviet Forces."
-  },
-  "zis3_76mm_squad_defiance":{
-    "description": "Standard Anti-Tank Gun of the Soviet Forces."
-  },
-  "kubelwagen_squad_defiance":{
-      "description": "Light utility vehicle of the West German Forces."
-  },
-  "sturmtiger_squad_defiance":{
-      "description": "The big one."
   }
 }

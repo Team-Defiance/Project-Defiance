@@ -171,6 +171,8 @@ public sealed record WeaponRecord
     public required double? ScatterDistanceOffset { get; init; } // weapon_bag/scatter/distance_scatter_offset
     public required double? ScatterDistanceRatio { get; init; }  // weapon_bag/scatter/distance_scatter_ratio
     public required double? ScatterDistanceMax { get; init; }    // weapon_bag/scatter/distance_scatter_max
+    public required double? FowAngleMultiplier { get; init; }    // weapon_bag/scatter/fow_angle_multiplier
+    public required double? FowDistanceMultiplier { get; init; } // weapon_bag/scatter/fow_distance_multiplier
     public required Triple Penetration { get; init; }            // weapon_bag/penetration/near,mid,far
     public required bool? HasDeflectionDamage { get; init; }     // weapon_bag/deflection/has_deflection_damage
     public required double? DeflectionDamageMultiplier { get; init; } // weapon_bag/deflection/deflection_damage_multiplier
@@ -202,6 +204,7 @@ public sealed record EntityRecord
     public required double? Hitpoints { get; init; }         // health_ext/hitpoints
     public required double? Armor { get; init; }             // health_ext/armor
     public required double? RearArmor { get; init; }         // health_ext/rear_armor
+    public required double? CamoDetectionRadius { get; init; } // sight_ext/detect_camouflage/tp_global
     public required double? TargetSize { get; init; }        // health_ext/target_size
     public required double? PreciseSize { get; init; }       // entity_blueprint_ext/precise_size (-1 kept)
     public required double? SpeedMax { get; init; }          // moving_ext/speed_max
@@ -232,6 +235,8 @@ public sealed record SquadRecord
     public required string? Faction { get; init; }           // first path segment under sbps/, e.g. "aef"
     public required IReadOnlyList<LoadoutEntry> Loadout { get; init; } // squad_loadout_ext/unit_list
     public required double? PersonnelPop { get; init; }      // squad_population_ext/personnel_pop (41 squads only)
+    public required double? CaptureRateMultiplier { get; init; } // squad_capture_strategic_point_ext/capture_rate_multiplier
+    public required double? RevertRateMultiplier { get; init; }  // squad_capture_strategic_point_ext/revert_rate_multiplier
     public required double? NumSlots { get; init; }          // squad_item_slot_ext/num_slots
     public required string? DefaultStance { get; init; }     // squad_combat_stance_ext/default_stance_name
     public required IReadOnlyList<SquadRaceData> RaceData { get; init; } // squad_ui_ext/race_list/race_data, all entries

@@ -305,9 +305,10 @@ else
                                                             <WeaponScatterDiagram Fan="@v.FanData" Trap="@v.TrapData"
                                                                 IsBallistic="@v.IsBallistic"
                                                                 MinRange="@v.MinR" MaxRange="@v.MaxR" TargetDistance="@v.Dist"
-                                                                MaxVisualRange="@v.MaxVisualRange" MaxXmaxM="@v.MaxXmaxM"
                                                                 ConeFrom="@v.ConeFrom" ConeTo="@v.ConeTo"
-                                                                Ys="@v.Ys" XminM="@v.XminM" XmaxM="@v.XmaxM"
+                                                                AngleScatterDeg="@v.AngleDeg" ScatterRatio="@v.ScatterRatio" ScatterMax="@v.ScatterMax"
+                                                                FowAngleMultiplier="@v.FowAngleMult" FowDistanceMultiplier="@v.FowDistMult"
+                                                                FieldId="@weaponKey"
                                                                 AoeMeters="@v.AoeM" VizLabel="@v.VizLabel"
                                                                 TargetChanged="@(metres => SetTarget(weaponKey, metres))" />
                                                         }
@@ -399,27 +400,16 @@ else
                     {
                         <p class="label mb-0">Build costs are not authored yet.</p>
                     }
-                </div>
-
-                @* <div class="card p-3 mb-3">
-                    <h5 class="mb-2">Upkeep (per minute)</h5>
-                    @foreach (var (cls, label, value) in PropRows(manual, "upkeep"))
+                    @{ var reinforceRows = PropRows(manual, "reinforce"); }
+                    <h5 class="mt-3 mb-2">Reinforce</h5>
+                    @if (reinforceRows.Count > 0)
                     {
-                        <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
+                        @foreach (var (cls, label, value) in reinforceRows)
+                        {
+                            <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
+                        }
                     }
-                    @if (PropRows(manual, "upkeep").Count == 0)
-                    {
-                        <p class="label mb-0">Upkeep is not authored yet.</p>
-                    }
-                </div> *@
-
-                <div class="card p-3 mb-3">
-                    <h5 class="mb-2">Reinforce</h5>
-                    @foreach (var (cls, label, value) in PropRows(manual, "reinforce"))
-                    {
-                        <div class="dot-row"><span class="dot @cls"></span><span class="label">@label</span><span class="value">@value</span></div>
-                    }
-                    @if (PropRows(manual, "reinforce").Count == 0)
+                    else
                     {
                         <p class="label mb-0">Reinforce costs are not authored yet.</p>
                     }
@@ -428,24 +418,39 @@ else
                 <div class="card p-3 mb-3">
                     <h5 class="mb-2">Hitpoints</h5>
                     @{
-                        double? hp = null;
-                        if (entity is not null && entity.Value.TryGetProperty("stats", out JsonElement stHp) && stHp.ValueKind == JsonValueKind.Object)
-                            hp = JsonNum(stHp, "hitpoints");
-                        double? count = squad.Loadout.Count > 0 ? squad.Loadout[0].Num : null;
+                        var hpGroups = HpGroups(squad);
                     }
-                    @if (hp.HasValue && count.HasValue && hp.Value > 0 && count.Value > 0)
+                    @if (hpGroups.Count == 0)
                     {
+                        <p class="label mb-0">HP not resolved.</p>
+                    }
+                    else if (hpGroups.Count == 1)
+                    {
+                        // Plain health bar: squad has no team_weapon_ext entity to separate.
+                        var g = hpGroups[0];
                         <div class="hp-bar">
-                            @for (var i = 0; i < (int)count.Value; i++)
+                            @foreach (var hp in g.Bars)
                             {
                                 <span class="bar">@Num(hp)</span>
                             }
                         </div>
-                        <div class="mt-2 text-end fw-bold mono">@Num(hp.Value * count.Value) HP</div>
+                        <div class="mt-2 text-end fw-bold mono">@Num(g.Total) HP</div>
                     }
                     else
                     {
-                        <p class="label mb-0">HP not resolved.</p>
+                        @foreach (var (label, bars, total) in hpGroups)
+                        {
+                            <div class="hp-row">
+                                <div class="hp-tag label">@label</div>
+                                <div class="hp-bar">
+                                    @foreach (var hp in bars)
+                                    {
+                                        <span class="bar">@Num(hp)</span>
+                                    }
+                                </div>
+                                <div class="hp-total mono">@Num(total)</div>
+                            </div>
+                        }
                     }
                 </div>
 
@@ -573,39 +578,67 @@ else
         return lines.Count == 0 ? ["Description not authored yet"] : lines;
     }
 
-    private JsonElement? EntityOf(SquadEntry s)
+    private JsonElement? EntityFor(string? typeRef)
     {
-        var typeRef = s.Loadout.Count > 0 ? s.Loadout[0].TypeRef : null;
         if (string.IsNullOrEmpty(typeRef)) return null;
         var last = typeRef.Split('\\').Last();
         return Data.Entities.TryGetValue(last, out JsonElement e) ? e : null;
     }
 
+    private JsonElement? EntityOf(SquadEntry s) =>
+        EntityFor(s.Loadout.Count > 0 ? s.Loadout[0].TypeRef : null);
+
+    /// Total HP = sum over every loadout entity. Entities with team_weapon_ext (the gun itself;
+    /// crews carry team_weapon_user_ext) get their own bar, since gun and crew die individually.
+    private List<(string Label, List<double> Bars, double Total)> HpGroups(SquadEntry s)
+    {
+        var personnel = new List<double>(); double personnelTotal = 0;
+        var team = new List<double>(); double teamTotal = 0;
+        foreach (var (typeRef, num) in s.Loadout)
+        {
+            if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
+            var en = EntityFor(typeRef);
+            if (en is null) continue;
+            double? hp = null;
+            if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+                hp = JsonNum(st, "hitpoints");
+            if (hp is null || hp.Value <= 0) continue;
+            bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+            var bars = teamWeapon ? team : personnel;
+            for (var i = 0; i < (int)num; i++) bars.Add(hp.Value);
+            if (teamWeapon) teamTotal += hp.Value * num; else personnelTotal += hp.Value * num;
+        }
+        var groups = new List<(string, List<double>, double)>();
+        if (personnel.Count > 0) groups.Add(("Personnel", personnel, personnelTotal));
+        if (team.Count > 0) groups.Add(("Team weapon", team, teamTotal));
+        return groups;
+    }
+
     private List<(string Label, string Value)> StatRows(SquadEntry s, JsonElement entity, JsonElement manual)
     {
-        double? sight = null, speed = null, armor = null, target = null;
+        double? sight = null, speed = null, armor = null, rear = null, camo = null, target = null;
         if (entity.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
         {
             sight = JsonNum(st, "sight");
             speed = JsonNum(st, "speed_max");
             armor = JsonNum(st, "armor");
+            rear = JsonNum(st, "rear_armor");
+            camo = JsonNum(st, "camo_detection_radius");
+            if (camo is not null && camo.Value < 0) camo = null; // -1 sentinel: no camo detection
             target = JsonNum(st, "target_size");
         }
         var rows = new List<(string, string)>
         {
             ("Sight Range", Num(sight)),
+            ("Camouflage Detection Radius", Num(camo)),
             ("Speed", Num(speed)),
-            ("Armor", Num(armor)),
+            ("Frontal Armor", Num(armor)),
+            ("Rear Armor", Num(rear)),
             ("Max Range", MaxRange(s)),
-            ("Capture Multiplier", Num(JsonNum(manual, "capture"))),
+            ("Capture Multiplier", Num(JsonNum(s.Raw, "capture_rate_multiplier"))),
+            ("Decapture Multiplier", Num(JsonNum(s.Raw, "revert_rate_multiplier"))),
             ("Target Size", Num(target)),
         };
-        int? hardpoints = null;
-        if (entity.TryGetProperty("hardpoints", out JsonElement hp) && hp.ValueKind == JsonValueKind.Array)
-            hardpoints = hp.GetArrayLength();
-        rows.Add(("Hardpoints", hardpoints.HasValue ? hardpoints.Value.ToString() : "—"));
-        var teamWeapon = entity.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True ? "Yes" : "No";
-        rows.Add(("Team weapon ext", entity.TryGetProperty("team_weapon_ext", out _) ? teamWeapon : "—"));
         return rows;
     }
 
@@ -722,8 +755,8 @@ else
         public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
         public List<(string Key, string Row)> Cover = [];
         public bool ShowViz, FanData, TrapData;
-        public double MinR, MaxR, Dist, ConeFrom, ConeTo, Ys, XminM, XmaxM, AoeM;
-        public double MaxVisualRange = 0;
+        public double MinR, MaxR, Dist, ConeFrom, ConeTo, AngleDeg, ScatterRatio, ScatterMax, AoeM;
+        public double FowAngleMult = 1, FowDistMult = 1;
         public string VizLabel = "";
         public string Kind = "none"; // nodata | zero | curve | ballistic | error
         public string Points = "", MaxY = "—", MaxD = "—", Dn = "0", Dm = "0", Df = "0";
@@ -784,8 +817,9 @@ else
 
             // Raw metre data for WeaponScatterDiagram: the tracking wedge is the turret's
             // aiming range from the gunner; the scatter trapezoid sits at the slider
-            // distance (engine.js scatterArea: depth ±ys at d, half-widths
-            // (d∓ys)·tan(angle_scatter)). Pixel maths lives in the component.
+            // distance. The component derives depth ±ys at d and half-widths
+            // (d∓ys)·tan(angle_scatter), scaled by the fog-of-war multipliers when
+            // toggled, and caps depth by distance_scatter_max. Pixel maths lives there.
             double minR = double.IsFinite(d.Range.Min) && d.Range.Min > 0 ? d.Range.Min : 0;
             double maxR = double.IsFinite(d.Range.Max) ? d.Range.Max : 0;
             v.MinR = minR; v.MaxR = maxR;
@@ -810,17 +844,11 @@ else
             {
                 v.TrapData = true;
                 scatterDeg = sc.AngleScatter;
-                v.Ys = Math.Min(sc.DistanceScatterRatio * target, sc.DistanceScatterMax);
-                
-                double ysMax = Math.Min(sc.DistanceScatterRatio * maxR, sc.DistanceScatterMax);
-                v.MaxVisualRange = maxR + ysMax; 
-
-                double tanA = Math.Tan(sc.AngleScatter * (Math.PI / 180));
-                v.XminM = Math.Max(0, (target - v.Ys) * tanA);
-                v.XmaxM = (target + v.Ys) * tanA;
-
-                double maxYs = Math.Min(sc.DistanceScatterRatio * maxR, sc.DistanceScatterMax);
-                v.MaxXmaxM = (maxR + maxYs) * tanA; 
+                v.AngleDeg = sc.AngleScatter;
+                v.ScatterRatio = sc.DistanceScatterRatio;
+                v.ScatterMax = sc.DistanceScatterMax;
+                v.FowAngleMult = sc.FowAngleMultiplier;
+                v.FowDistMult = sc.FowDistanceMultiplier;
             }
             if (w.Raw.TryGetProperty("area_effect", out JsonElement ae) && ae.ValueKind == JsonValueKind.Object
                 && ae.TryGetProperty("area_info", out JsonElement ai) && ai.ValueKind == JsonValueKind.Object

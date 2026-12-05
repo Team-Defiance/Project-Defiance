@@ -387,6 +387,8 @@ public sealed class DataStore
             DistanceScatterOffset = Num(v, "distance_scatter_offset") ?? 0,
             DistanceScatterRatio = Num(v, "distance_scatter_ratio") ?? 0,
             DistanceScatterMax = Num(v, "distance_scatter_max") ?? 0,
+            FowAngleMultiplier = Num(v, "fow_angle_multiplier") ?? 1,
+            FowDistanceMultiplier = Num(v, "fow_distance_multiplier") ?? 1,
         };
     }
 
