@@ -30,6 +30,12 @@ public sealed class SquadEntry
     public string? File { get; init; }
     public string? ScreenName { get; init; }
     public double? PersonnelPop { get; init; }
+    /// <summary>
+    /// Population the squad costs: its own personnel_pop (squad_population_ext) plus the
+    /// personnel_pop of every entity in its loadout (population_ext) times how many of them it
+    /// carries. A riflemen squad reads 2 + 5×1 = 7. Null when neither carries a value.
+    /// </summary>
+    public double? PopulationCost { get; init; }
     public double? NumSlots { get; init; }
     public IReadOnlyList<string> SquadTypes { get; init; } = [];
     public IReadOnlyList<(string? TypeRef, double Num)> Loadout { get; init; } = [];
@@ -95,11 +101,25 @@ public sealed class DataStore
             weaponMap[key] = AdaptWeapon(raw, manual.TryGetValue(key, out JsonElement m) ? m : null);
         }
 
+        // Entity population sits in each ebps stats block, so it is looked up while squads are built.
+        var entityPopByFile = new Dictionary<string, double>(StringComparer.Ordinal);
+        var entityPopByKey = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var raw in entities)
+        {
+            if (raw.TryGetProperty("stats", out JsonElement stats) && stats.ValueKind == JsonValueKind.Object
+                && Num(stats, "personnel_pop") is double pop)
+            {
+                if (Str(raw, "key") is string entityKey && entityKey.Length > 0) entityPopByKey[entityKey] = pop;
+                if (Str(raw, "file") is string file && file.Length > 0) entityPopByFile[NormalizeRef(file)] = pop;
+            }
+        }
+
         var squadMap = new Dictionary<string, SquadEntry>();
         foreach (var raw in squads)
         {
             string key = Str(raw, "key") ?? "";
             if (key.Length == 0) continue;
+            var loadout = LoadoutList(raw);
             squadMap[key] = new SquadEntry
             {
                 Key = key,
@@ -107,9 +127,10 @@ public sealed class DataStore
                 File = Str(raw, "file"),
                 ScreenName = Str(raw, "screen_name"),
                 PersonnelPop = Num(raw, "personnel_pop"),
+                PopulationCost = PopulationCost(raw, loadout, entityPopByFile, entityPopByKey),
                 NumSlots = Num(raw, "num_slots"),
                 SquadTypes = StrList(raw, "squad_type"),
-                Loadout = LoadoutList(raw),
+                Loadout = loadout,
                 Weapons = WeaponRefs(raw),
                 Raw = raw,
             };
@@ -399,6 +420,47 @@ public sealed class DataStore
         foreach (var row in v.EnumerateArray())
             list.Add((Str(row, "type_ref"), Num(row, "num") ?? 0));
         return list;
+    }
+
+    /// <summary>
+    /// Squad population = squad_population_ext plus every loadout entity's population_ext,
+    /// weighted by the number of those entities the squad spawns.
+    /// </summary>
+    private static double? PopulationCost(JsonElement raw, IReadOnlyList<(string? TypeRef, double Num)> loadout,
+        IReadOnlyDictionary<string, double> entityPopByFile, IReadOnlyDictionary<string, double> entityPopByKey)
+    {
+        double? squadPop = Num(raw, "personnel_pop");
+        double total = squadPop ?? 0;
+        bool authored = squadPop is not null;
+        foreach (var (typeRef, count) in loadout)
+        {
+            if (typeRef is not { Length: > 0 } reference) continue;
+            double? pop = EntityPop(reference, entityPopByFile, entityPopByKey);
+            if (pop is > 0)
+            {
+                authored = true;
+                total += pop.Value * count;
+            }
+        }
+        return authored ? total : null;
+    }
+
+    /// <summary>Entity pop by its blueprint file first, then by the trailing name of the type ref.</summary>
+    private static double? EntityPop(string typeRef, IReadOnlyDictionary<string, double> entityPopByFile,
+        IReadOnlyDictionary<string, double> entityPopByKey)
+    {
+        string reference = NormalizeRef(typeRef);
+        if (entityPopByFile.TryGetValue(reference, out double filePop)) return filePop;
+        int slash = reference.LastIndexOf('/');
+        string tail = slash >= 0 ? reference[(slash + 1)..] : reference;
+        return entityPopByKey.TryGetValue(tail, out double keyPop) ? keyPop : null;
+    }
+
+    /// <summary>Loadout refs use backslashes and entity files end in .xml; both collapse to one form.</summary>
+    private static string NormalizeRef(string reference)
+    {
+        string path = reference.Replace('\\', '/');
+        return path.EndsWith(".xml", StringComparison.Ordinal) ? path[..^4] : path;
     }
 
     private static IReadOnlyList<(string? Key, bool Resolves)> WeaponRefs(JsonElement raw)

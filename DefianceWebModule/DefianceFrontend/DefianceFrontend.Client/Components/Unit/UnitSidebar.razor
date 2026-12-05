@@ -165,7 +165,7 @@
                 if (v is > 0) rows.Add((key, key == "time" ? Format.Secs(v) : Format.Num(v)));
             }
         }
-        if (s.PersonnelPop is > 0) rows.Add(("population", Format.Num(s.PersonnelPop)));
+        if (s.PopulationCost is > 0) rows.Add(("population", Format.Num(s.PopulationCost)));
         return rows;
     }
 
@@ -188,7 +188,7 @@
         ["manpower"] = "Manpower",
         ["munitions"] = "Munitions",
         ["fuel"] = "Fuel",
-        ["population"] = "Population",
+        ["population"] = "Population: squad value plus the entities it spawns",
     };
 
     private static readonly Dictionary<string, string> ReinforceTips = new(StringComparer.Ordinal)

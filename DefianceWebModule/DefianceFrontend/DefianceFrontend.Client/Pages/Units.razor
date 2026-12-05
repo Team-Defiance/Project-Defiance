@@ -134,5 +134,5 @@ else
 
     private static int Resolved(SquadEntry s) => s.Weapons.Count(w => w.Resolves);
 
-    private static string PopSlots(SquadEntry s) => $"{Format.Num(s.PersonnelPop)} / {Format.Num(s.NumSlots)}";
+    private static string PopSlots(SquadEntry s) => $"{Format.Num(s.PopulationCost)} / {Format.Num(s.NumSlots)}";
 }
