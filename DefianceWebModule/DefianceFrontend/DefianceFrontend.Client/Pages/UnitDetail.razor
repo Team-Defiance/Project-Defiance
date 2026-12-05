@@ -314,31 +314,58 @@ else
                                                             </div>
                                                         }
 
-                                                        <div class="label mt-3 mb-1">DPS vs distance</div>
-                                                        @if (v.Kind == "nodata")
+                                                        @if (v.Kind == "ballistic")
                                                         {
-                                                            <div class="label">No DPS curve — weapon data incomplete.</div>
+                                                            <div class="label mt-3 mb-1">Target Type Multipliers</div>
+                                                            @if (v.TargetTypes.Count == 0)
+                                                            {
+                                                                <div class="label mb-2">No specific target type multipliers defined.</div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="card p-0 overflow-hidden mb-3">
+                                                                    <table class="table mb-0">
+                                                                        <thead>
+                                                                            <tr>
+                                                                                <th>Unit Type</th>
+                                                                                <th class="text-end">Accuracy</th>
+                                                                                <th class="text-end">Damage</th>
+                                                                                <th class="text-end">Penetration</th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            @foreach (var (unitType, acc, dmg, pen) in v.TargetTypes)
+                                                                            {
+                                                                                <tr>
+                                                                                    <td class="mono">@unitType</td>
+                                                                                    <td class="text-end mono text-accent">@acc</td>
+                                                                                    <td class="text-end mono text-accent">@dmg</td>
+                                                                                    <td class="text-end mono text-accent">@pen</td>
+                                                                                </tr>
+                                                                            }
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+                                                            }
                                                         }
-                                                        else if (v.Kind == "zero")
+                                                        else
                                                         {
-                                                            <div class="label mb-2">This weapon’s resolved DPS curve is empty (0 DPS across all distances).</div>
-                                                            @Chart(v)
+                                                            <div class="label mt-3 mb-1">DPS vs distance</div>
+                                                            @if (v.Kind == "nodata")
+                                                            {
+                                                                <div class="label">No DPS curve — weapon data incomplete.</div>
+                                                            }
+                                                            else if (v.Kind == "zero")
+                                                            {
+                                                                <div class="label mb-2">This weapon’s resolved DPS curve is empty (0 DPS across all distances).</div>
+                                                                @Chart(v)
+                                                            }
+                                                            else if (v.Kind == "curve")
+                                                            {
+                                                                @Chart(v)
+                                                            }
+                                                            <p class="key mono mt-3">Target assumptions: stationary infantry, armour 1, open cover.</p>
                                                         }
-                                                        else if (v.Kind == "ballistic")
-                                                        {
-                                                            <div class="mb-2">
-                                                                @foreach (var (label, value) in BallisticRows(v.Ball))
-                                                                {
-                                                                    <span class="chip"><span class="label">@label</span><span class="num">@value</span></span>
-                                                                }
-                                                            </div>
-                                                            <div class="label">Ballistic weapon: DPS is penetration × seconds between shots × damage on hit × AoE factor (reference model).</div>
-                                                        }
-                                                        else if (v.Kind == "curve")
-                                                        {
-                                                            @Chart(v)
-                                                        }
-                                                        <p class="key mono mt-3">Target assumptions: stationary infantry, armour 1, open cover.</p>
                                                     }
                                                 </div>
                                             }
@@ -518,15 +545,15 @@ else
     private JsonElement ManualFor(string key) => Data.Manual.TryGetValue(key, out JsonElement m) ? m : default;
 
     private static double? JsonNum(JsonElement e, string name) =>
-        e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
 
     private static string? JsonStr(JsonElement e, string name) =>
-        e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
     private static IReadOnlyList<string> JsonStrList(JsonElement e, string name)
     {
         var list = new List<string>();
-        if (e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Array)
+        if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Array)
             foreach (var item in v.EnumerateArray())
                 if (item.ValueKind == JsonValueKind.String) list.Add(item.GetString()!);
         return list;
@@ -696,7 +723,7 @@ else
         public List<(string X, string? Label)> XTicks = [];   // every 5 m; label only every Nth
         public List<(string Y, string Label)> YTicks = [];    // horizontal gridlines
         public List<ChartMarker> Markers = [];                // near/mid/far points on the curve
-        public List<string> Ball = [];
+        public List<(string UnitType, string Acc, string Dmg, string Pen)> TargetTypes = [];
     }
 
     private WeaponView? BuildView(WeaponEntry w)
@@ -810,7 +837,22 @@ else
             else if (_engine.IsBallistic(d))
             {
                 v.Kind = "ballistic";
-                v.Ball = vals.Select(val => Num(val)).ToList();
+                if (w.Raw.TryGetProperty("target_type_table", out JsonElement tt) && tt.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var row in tt.EnumerateArray())
+                    {
+                        var unitType = JsonStr(row, "unit_type") ?? "unknown";
+                        if (row.TryGetProperty("weapon_multipliers", out JsonElement wm) && wm.ValueKind == JsonValueKind.Object)
+                        {
+                            v.TargetTypes.Add((
+                                unitType,
+                                Pct(JsonNum(wm, "accuracy_multiplier")),
+                                Num(JsonNum(wm, "damage_multiplier")),
+                                Num(JsonNum(wm, "penetration_multiplier"))
+                            ));
+                        }
+                    }
+                }
             }
             else
             {
@@ -913,10 +955,4 @@ else
         e.TryGetProperty(outer, out JsonElement o) && o.ValueKind == JsonValueKind.Object
             && o.TryGetProperty(inner, out JsonElement v) && v.ValueKind == JsonValueKind.Number
             ? v.GetDouble() : null;
-
-    private static List<(string Label, string Value)> BallisticRows(List<string> ball)
-    {
-        var labels = new[] { "Penetration", "Seconds between shots", "Damage on hit", "AoE damage" };
-        return ball.Select((value, i) => (labels[i < labels.Length ? i : 0], value)).ToList();
-    }
 }
