@@ -89,6 +89,13 @@
                                 <span class="chip"><span class="label">Max range</span><span class="num">@($"{Format.Num(v.MaxR)} m")</span></span>
                             </div>
 
+                            @if (!string.IsNullOrEmpty(v.Deflection))
+                            {
+                                <div class="mb-3">
+                                    <span class="chip"><span class="label">Deflection damage</span><span class="num">@v.Deflection</span></span>
+                                </div>
+                            }
+
                             <div class="mb-3">
                                 <span class="chip"><span class="label">Accuracy</span><span class="num"><BandTriple Near="@v.Acc.Near" Mid="@v.Acc.Mid" Far="@v.Acc.Far" /></span></span>
                                 <span class="chip"><span class="label">RPM</span><span class="num">@v.Rpm</span></span>

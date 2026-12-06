@@ -26,6 +26,7 @@ public sealed class WeaponView
     public string Near = "—", Mid = "—", Far = "—", NearD = "—", MidD = "—", FarD = "—";
     public string Rpm = "—";
     public string DmgShot = "—";
+    public string Deflection = ""; // empty when the weapon has no deflection damage
     public (string Near, string Mid, string Far) Acc = ("—", "—", "—"), Pen = ("—", "—", "—");
     public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
     public List<(string Key, string Row)> Cover = [];
@@ -84,6 +85,16 @@ public sealed class WeaponViewBuilder
             v.Acc = (Format.Pct(d.Accuracy.Near), Format.Pct(d.Accuracy.Mid), Format.Pct(d.Accuracy.Far));
             v.Pen = (Format.Num(d.Penetration?.Near), Format.Num(d.Penetration?.Mid), Format.Num(d.Penetration?.Far));
             v.DmgShot = d.Damage.Min == d.Damage.Max ? Format.Num(d.Damage.Min) : $"{Format.Num(d.Damage.Min)}–{Format.Num(d.Damage.Max)}";
+
+            // A shot that deflects off armour deals damage × deflection_damage_multiplier
+            // (weapon_bag/deflection). Hidden when has_deflection_damage is false.
+            if (d.Deflection is { HasDeflectionDamage: true, DeflectionDamageMultiplier: > 0 } defl)
+            {
+                double m = defl.DeflectionDamageMultiplier;
+                v.Deflection = d.Damage.Min == d.Damage.Max
+                    ? Format.Num(d.Damage.Min * m)
+                    : $"{Format.Num(d.Damage.Min * m)}–{Format.Num(d.Damage.Max * m)}";
+            }
 
             v.Aim = $"{Format.Num(DpsEngine.Minmax(d.Aim.FireAimTime))} s";
             v.Burst = d.Burst.CanBurst
