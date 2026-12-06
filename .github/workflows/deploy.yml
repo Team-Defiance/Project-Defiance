@@ -28,10 +28,10 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Exporter data gate
-        run: dotnet run --project exporter/CoH2.Data.Tests -c Release
+        run: dotnet run --project exporter/CoH2.Data.Tests -c Release -- "${{ github.workspace }}"
 
       - name: DPS engine gate
-        run: dotnet run --project exporter/CoH2.Dps.Tests -c Release
+        run: dotnet run --project exporter/CoH2.Dps.Tests -c Release -- "${{ github.workspace }}"
 
       - name: Regenerate exporter data
         run: dotnet run --project exporter/DefianceExporter -c Release -- "${{ github.workspace }}"
