@@ -301,8 +301,11 @@ public sealed class BlueprintReader
 
     private XElement Load(string path, out string rel)
     {
-        rel = Path.GetRelativePath(_root, path).Replace('\\', '/');
-        var document = XDocument.Load(path);
+        // Callers may hand us Windows-style relative paths (the mod tree is authored on Windows).
+        // On Linux '\' is not a separator, so normalize to '/' before the path reaches XDocument.Load.
+        var open = path.Replace('\\', '/');
+        rel = Path.GetRelativePath(_root, open).Replace('\\', '/');
+        var document = XDocument.Load(open);
         var root = document.Root ?? throw new InvalidDataException($"{rel}: file has no root element");
         if (root.Name.LocalName != "instance")
             throw new InvalidDataException($"{rel}: root element is <{root.Name.LocalName}>, expected <instance>");
