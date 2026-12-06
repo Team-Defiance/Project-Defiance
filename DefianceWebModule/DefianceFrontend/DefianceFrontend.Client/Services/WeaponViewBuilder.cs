@@ -30,8 +30,8 @@ public sealed class WeaponView
     public (string Near, string Mid, string Far) Acc = ("—", "—", "—"), Pen = ("—", "—", "—");
     public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
     public List<(string Key, string Row)> Cover = [];
-    public bool ShowViz, FanData, TrapData;
-    public double MinR, MaxR, Dist, ConeFrom, ConeTo, AngleDeg, ScatterRatio, ScatterMax, AoeM;
+    public bool ShowViz, FireConeData, TraverseData, TrapData;
+    public double MinR, MaxR, Dist, ConeFrom, ConeTo, TraverseFrom, TraverseTo, AngleDeg, ScatterRatio, ScatterMax, AoeM;
     public double FowAngleMult = 1, FowDistMult = 1;
     public string VizLabel = "";
     public string Kind = "none"; // nodata | zero | curve | ballistic | error
@@ -111,11 +111,14 @@ public sealed class WeaponViewBuilder
                 if (d.CoverTable.TryGetValue(coverKey, out CoverVal? cv))
                     v.Cover.Add((coverKey, $"acc ×{Format.Num(cv.AccuracyMultiplier)} · dmg ×{Format.Num(cv.DamageMultiplier)}"));
 
-            // Raw metre data for WeaponScatterDiagram: the tracking wedge is the turret's
-            // aiming range from the gunner; the scatter trapezoid sits at the slider
-            // distance. The component derives depth ±ys at d and half-widths
-            // (d∓ys)·tan(angle_scatter), scaled by the fog-of-war multipliers when
-            // toggled, and caps depth by distance_scatter_max. Pixel maths lives there.
+            // Raw metre data for WeaponScatterDiagram. Fire cone (weapon_bag/tracking
+            // fire_cone_angle) and gun traverse arc (tracking/normal max_left/max_right) are
+            // two separate concepts: the fire cone is the angle in which a target may change
+            // without the weapon re-aiming (aim time does not reset), the traverse arc is the
+            // turret's physical aiming limits from the gunner. Never substitute one for the
+            // other. The scatter trapezoid sits at the slider distance; the component derives
+            // depth ±ys at d and half-widths (d∓ys)·tan(angle_scatter), scaled by the
+            // fog-of-war multipliers when toggled, and caps depth by distance_scatter_max.
             double minR = double.IsFinite(d.Range.Min) && d.Range.Min > 0 ? d.Range.Min : 0;
             double maxR = double.IsFinite(d.Range.Max) ? d.Range.Max : 0;
             v.MinR = minR; v.MaxR = maxR;
@@ -127,12 +130,12 @@ public sealed class WeaponViewBuilder
             {
                 if (Format.JsonNum(tr, "fire_cone_angle") is double cone && cone > 0)
                 {
-                    v.FanData = true; v.ConeFrom = -cone; v.ConeTo = cone; coneDeg = cone;
+                    v.FireConeData = true; v.ConeFrom = -cone; v.ConeTo = cone; coneDeg = cone;
                 }
-                else if (tr.TryGetProperty("normal", out JsonElement n) && n.ValueKind == JsonValueKind.Object
+                if (tr.TryGetProperty("normal", out JsonElement n) && n.ValueKind == JsonValueKind.Object
                     && Format.JsonNum(n, "max_left") is double left && Format.JsonNum(n, "max_right") is double right && left < right)
                 {
-                    v.FanData = true; v.ConeFrom = left; v.ConeTo = right;
+                    v.TraverseData = true; v.TraverseFrom = left; v.TraverseTo = right;
                 }
             }
 
@@ -151,11 +154,12 @@ public sealed class WeaponViewBuilder
                 && Format.JsonNum(ai, "radius") is double aoe && aoe > 0)
                 v.AoeM = aoe;
 
-            if (v.FanData || v.TrapData)
+            if (v.FireConeData || v.TraverseData || v.TrapData)
             {
                 v.ShowViz = true;
                 var parts = new List<string>();
-                if (v.FanData) parts.Add(coneDeg > 0 ? $"tracking cone ±{Format.Num(coneDeg)}° from gunner" : $"traverse {Format.Num(v.ConeFrom)}° to {Format.Num(v.ConeTo)}° from gunner");
+                if (v.FireConeData) parts.Add($"Fire cone ±{Format.Num(coneDeg)}°");
+                if (v.TraverseData) parts.Add($"Traverse arc {Format.Num(v.TraverseFrom)}° to {Format.Num(v.TraverseTo)}° from gunner");
                 if (v.AoeM > 0) parts.Add($"AoE radius {Format.Num(v.AoeM)} m around target");
                 v.VizLabel = string.Join(" | ", parts);
             }

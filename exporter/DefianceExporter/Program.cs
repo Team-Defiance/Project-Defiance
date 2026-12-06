@@ -405,6 +405,10 @@ internal static class Program
         Put(defl, "deflection_damage_multiplier", Num(w.DeflectionDamageMultiplier));
         if (defl.Count > 0) o["deflection"] = defl;
 
+        var behaviour = new JsonObject();
+        Put(behaviour, "enable_auto_target_search", Flag(w.AutoTargetSearch));
+        if (behaviour.Count > 0) o["behaviour"] = behaviour;
+
         var area = new JsonObject();
         var info = new JsonObject();
         Put(info, "radius", Num(w.AreaRadius));

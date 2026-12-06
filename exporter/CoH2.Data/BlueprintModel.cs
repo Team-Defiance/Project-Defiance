@@ -186,6 +186,7 @@ public sealed record WeaponRecord
     public required string? WeaponBuildingDamageRef { get; init; } // weapon_bag/area_effect/weapon_building_damage
     public required string? WeaponBuildingDamageKey { get; init; }
     public required TrackingData? Tracking { get; init; }          // weapon_bag/tracking (AA fire cones)
+    public required bool? AutoTargetSearch { get; init; }          // weapon_bag/behaviour/enable_auto_target_search (auto-firing weapon)
 }
 
 /// <summary>Build cost from <c>cost_ext/time_cost</c>: seconds plus the resource group.</summary>

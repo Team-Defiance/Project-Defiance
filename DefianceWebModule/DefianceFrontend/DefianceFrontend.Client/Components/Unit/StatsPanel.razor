@@ -1,4 +1,4 @@
-@* Stats tab: entity-derived stats plus the squad's capture multipliers and its widest weapon range. *@
+@* Stats tab: entity-derived stats plus the squad's capture multipliers and the widest range of its auto-firing weapons. *@
 @using System.Text.Json
 @inject DataStore Data
 
@@ -48,23 +48,24 @@
             ("Speed", Format.Num(speed)),
             ("Frontal Armor", Format.Num(armor)),
             ("Rear Armor", Format.Num(rear)),
-            ("Max Range", MaxRange(s)),
+            ("Max Range (Auto Fire)", AutoFireMaxRange(s)),
             ("Capture Multiplier", Format.Num(Format.JsonNum(s.Raw, "capture_rate_multiplier"))),
             ("Decapture Multiplier", Format.Num(Format.JsonNum(s.Raw, "revert_rate_multiplier"))),
             ("Target Size", Format.Num(target)),
         };
     }
 
-    private string MaxRange(SquadEntry s)
+    private string AutoFireMaxRange(SquadEntry s)
     {
         double? best = null;
         foreach (var (weaponKey, resolves) in s.Weapons)
         {
             if (!resolves || weaponKey is null) continue;
-            if (Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? e) && double.IsFinite(e.Data.Range.Max))
+            if (Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? e) && e.AutoFire
+                && double.IsFinite(e.Data.Range.Max))
                 best = best is null ? e.Data.Range.Max : Math.Max(best.Value, e.Data.Range.Max);
         }
-        return Format.Num(best);
+        return best is null ? "not applicable" : Format.Num(best);
     }
 
 }

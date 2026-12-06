@@ -2,13 +2,19 @@
 @using System.Globalization
 
 <div class="mb-3">
-    <div class="label mb-1">Tracking arc · shot scatter at target</div>
-    <svg class="chart-svg" viewBox="0 0 @W @DynamicVizH" role="img" aria-label="Tracking cone from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+    <div class="label mb-1">Weapon Tracking</div>
+    <svg class="chart-svg" viewBox="0 0 @W @DynamicVizH" role="img" aria-label="Fire cone and gun traverse arc from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+        @if (Traverse && MaxRange > 0)
+        {
+            <polygon class="traverse-wedge" points="@WedgePoints(TraverseFrom, TraverseTo)"></polygon>
+            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseFrom)" y2="@EdgeY(TraverseFrom)"></line>
+            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseTo)" y2="@EdgeY(TraverseTo)"></line>
+        }
         @if (Fan && MaxRange > 0)
         {
-            <polygon class="track-wedge" points="@WedgePoints()"></polygon>
-            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX1()" y2="@EdgeY1()"></line>
-            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX2()" y2="@EdgeY2()"></line>
+            <polygon class="track-wedge" points="@WedgePoints(ConeFrom, ConeTo)"></polygon>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeFrom)" y2="@EdgeY(ConeFrom)"></line>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeTo)" y2="@EdgeY(ConeTo)"></line>
         }
         <line class="chart-axis" x1="@Gx" y1="@DynamicGy" x2="@TargetX()" y2="@DynamicGy"></line>
         
@@ -68,9 +74,12 @@
     [Parameter] public EventCallback<double> TargetChanged { get; set; }
 
     [Parameter] public bool Fan { get; set; }
+    [Parameter] public bool Traverse { get; set; }
     [Parameter] public bool Trap { get; set; }
     [Parameter] public double ConeFrom { get; set; }
     [Parameter] public double ConeTo { get; set; }
+    [Parameter] public double TraverseFrom { get; set; }
+    [Parameter] public double TraverseTo { get; set; }
     [Parameter] public double AngleScatterDeg { get; set; }
     [Parameter] public double ScatterRatio { get; set; }
     [Parameter] public double ScatterMax { get; set; }
@@ -111,22 +120,20 @@
     private string DistY() => Px(Math.Min(DynamicGy + XmaxM * Scale() + 16, DynamicVizH - 8));
     private string AoePx() => Px(AoeMeters * Scale());
 
-    private string WedgePoints()
+    private string WedgePoints(double from, double to)
     {
         double r = MaxRange * Scale();
         var pts = new List<string> { $"{Px(Gx)},{Px(DynamicGy)}" };
-        pts.Add($"{Px(Gx + r * Math.Cos(ConeFrom * Rad))},{Px(DynamicGy + r * Math.Sin(ConeFrom * Rad))}");
-        double step = Math.Max((ConeTo - ConeFrom) / 24, 1);
-        for (double th = ConeFrom + step; th < ConeTo; th += step)
+        pts.Add($"{Px(Gx + r * Math.Cos(from * Rad))},{Px(DynamicGy + r * Math.Sin(from * Rad))}");
+        double step = Math.Max((to - from) / 24, 1);
+        for (double th = from + step; th < to; th += step)
             pts.Add($"{Px(Gx + r * Math.Cos(th * Rad))},{Px(DynamicGy + r * Math.Sin(th * Rad))}");
-        pts.Add($"{Px(Gx + r * Math.Cos(ConeTo * Rad))},{Px(DynamicGy + r * Math.Sin(ConeTo * Rad))}");
+        pts.Add($"{Px(Gx + r * Math.Cos(to * Rad))},{Px(DynamicGy + r * Math.Sin(to * Rad))}");
         return string.Join(" ", pts);
     }
 
-    private string EdgeX1() => Px(Gx + MaxRange * Scale() * Math.Cos(ConeFrom * Rad));
-    private string EdgeY1() => Px(DynamicGy + MaxRange * Scale() * Math.Sin(ConeFrom * Rad));
-    private string EdgeX2() => Px(Gx + MaxRange * Scale() * Math.Cos(ConeTo * Rad));
-    private string EdgeY2() => Px(DynamicGy + MaxRange * Scale() * Math.Sin(ConeTo * Rad));
+    private string EdgeX(double deg) => Px(Gx + MaxRange * Scale() * Math.Cos(deg * Rad));
+    private string EdgeY(double deg) => Px(DynamicGy + MaxRange * Scale() * Math.Sin(deg * Rad));
 
     private string TrapPoints()
     {

@@ -12,6 +12,8 @@ public sealed class WeaponEntry
     public string? WeaponType { get; init; }
     public string? File { get; init; }
     public WeaponData Data { get; init; } = new();
+    /// <summary>True when weapon_bag/behaviour/enable_auto_target_search is set: the weapon picks targets on its own (auto fire).</summary>
+    public bool AutoFire { get; init; }
     /// <summary>Full exporter weapon object; display-only (tracking wedge, scatter geometry).</summary>
     public JsonElement Raw { get; init; }
     /// <summary>Raw exporter dot block, for display only; null when the weapon has no dot.</summary>
@@ -282,6 +284,9 @@ public sealed class DataStore
             WeaponType = Str(raw, "weapon_type"),
             File = Str(raw, "file"),
             Data = data,
+            AutoFire = raw.TryGetProperty("behaviour", out JsonElement behaviour)
+                && behaviour.ValueKind == JsonValueKind.Object
+                && Bool(behaviour, "enable_auto_target_search"),
             Raw = raw,
             DotInfo = dotInfo,
             Incomplete = RequiredWeaponFields.Any(f => raw.TryGetProperty(f, out JsonElement v) && v.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined),

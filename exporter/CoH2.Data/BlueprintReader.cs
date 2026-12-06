@@ -138,6 +138,7 @@ public sealed class BlueprintReader
             WeaponBuildingDamageRef = buildingDamageRef,
             WeaponBuildingDamageKey = string.IsNullOrEmpty(buildingDamageRef) ? null : KeyOf(buildingDamageRef!),
             Tracking = TrackingOf(Field(bag, "tracking"), rel),
+            AutoTargetSearch = Flag(Field(bag, "behaviour"), rel, "weapon_bag/behaviour", "enable_auto_target_search"),
         };
 
         return new ReadResult<WeaponRecord>(record, TakeMissing(from));

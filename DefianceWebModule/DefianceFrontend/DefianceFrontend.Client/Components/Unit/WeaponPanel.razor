@@ -113,10 +113,11 @@
 
                             @if (v.ShowViz)
                             {
-                                <WeaponScatterDiagram Fan="@v.FanData" Trap="@v.TrapData"
+                                <WeaponScatterDiagram Fan="@v.FireConeData" Traverse="@v.TraverseData" Trap="@v.TrapData"
                                     IsBallistic="@v.IsBallistic"
                                     MinRange="@v.MinR" MaxRange="@v.MaxR" TargetDistance="@v.Dist"
                                     ConeFrom="@v.ConeFrom" ConeTo="@v.ConeTo"
+                                    TraverseFrom="@v.TraverseFrom" TraverseTo="@v.TraverseTo"
                                     AngleScatterDeg="@v.AngleDeg" ScatterRatio="@v.ScatterRatio" ScatterMax="@v.ScatterMax"
                                     FowAngleMultiplier="@v.FowAngleMult" FowDistanceMultiplier="@v.FowDistMult"
                                     FieldId="@weaponKey"
