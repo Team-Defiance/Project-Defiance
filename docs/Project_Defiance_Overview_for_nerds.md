@@ -342,7 +342,7 @@ Defiance introduces a custom lethal grenade system replacing vanilla CoH2's gren
 **Processing**
 
 - Damage is applied immediately upon detonation to all targets within the blast radius.
-- If a bundle grenade detonation connects with a vehicle target, the explosion is classified as a snaring attack and follows the rules defined in 3.1.4.
+- If a bundle grenade detonation connects with a vehicle target, the explosion is classified as a snaring attack and follows the rules defined in 3.1.5.
 
 **Outputs**
 
@@ -368,7 +368,7 @@ Defiance introduces a custom lethal grenade system replacing vanilla CoH2's gren
 **Deviation from Vanilla**
 
 - Vanilla CoH2 features two grenade types: fragmentation and bundle. Defiance replaces vanilla's grenade damage model entirely, introducing four distinct grenade types with custom damage profiles.
-- Vanilla bundle grenades do not apply a snare effect against vehicle targets. Defiance classifies bundle grenade detonations against vehicles as snaring attacks, following the rules defined in 3.1.6. This is an emergent interaction that rewards skilled play rather than a primary design intent.
+- Vanilla bundle grenades do not apply a snare effect against vehicle targets. Defiance classifies bundle grenade detonations against vehicles as snaring attacks, following the rules defined in 3.1.5. This is an emergent interaction that rewards skilled play rather than a primary design intent.
 
 ---
 
@@ -464,7 +464,7 @@ All combat units in Defiance have access to 5 veterancy levels, standardising th
 
 **Description**
 
-All vehicle health values in Defiance have been custom tuned from vanilla baselines. Health values are assigned according to vehicle class, with a standardised damage breakpoint of 140 — the base damage of a standard 75mm AP shell — serving as the reference point around which vehicle survivability is balanced. Reducing health values across all vehicle classes compared to vanilla increases the relative lethality of the battlefield without changing the underlying damage calculation system.
+All vehicle health values in Defiance have been custom tuned from vanilla baselines. Health values are assigned according to vehicle class, with a standardised damage breakpoint of 140 — the base damage of a standard 75mm AP shell — serving as the reference point around which vehicle survivability is balanced. Reducing health values across most vehicle classes compared to vanilla increases the relative lethality of the battlefield without changing the underlying damage calculation system.
 
 **Inputs**
 
@@ -705,11 +705,7 @@ extra (infantry or vehicle), and `miss` is base damage × the dot deflection mul
 the deflected extra. Moving fire and zero tick frequency give 0 DPS.
 
 **Ballistic weapons** (single-shot projectiles with raw accuracy near < 0.1 or > 10, AoE
-radius > 2 m, or average damage ≥ 80) are not given a DPS curve. They are typically slow
-firing and have low accuracy against the default target assumption (stationary infantry),
-so a per-metre DPS figure is unreliable for them and should not be used to judge them.
-Players should rely on their area-of-effect damage instead. In place of the curve, four
-values are reported (stationary only; moving fire reports nothing):
+radius > 2 m, or average damage ≥ 80) are not given a DPS curve. They are typically slow firing and have low accuracy against the default target assumption (stationary infantry), so a per-metre DPS figure is unreliable for them and should not be used to judge them. Players should rely on their area-of-effect damage instead. The exception is AT guns and tank destroyers, which deal no significant AoE by design (see 3.2.2) and are better judged by their penetration, damage and time between shots. In place of the curve, four values are reported:
 
 - penetration at mid-range (capped at 525);
 - seconds between shots (capped at 20);
