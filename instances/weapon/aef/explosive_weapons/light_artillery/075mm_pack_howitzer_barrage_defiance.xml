@@ -335,7 +335,7 @@
 		</group>
 		<group name="projectile">
 			<bool name="delete_previous_on_hit" value="False" />
-			<instance_reference name="projectile" value="ebps\projectile\075mm_pack_howitzer_he_shell" mod="84428889d71d41a48e2eff09c2425d54" />
+			<instance_reference name="projectile" value="ebps\projectile\075mm_pack_howitzer_barrage_shell" mod="84428889d71d41a48e2eff09c2425d54" />
 		</group>
 		<group name="range">
 			<float name="max" value="200" />
@@ -381,8 +381,8 @@
 			<float name="tilt_scatter_chance" value="0" />
 		</group>
 		<group name="setup">
-			<float name="duration" value="1.8" />
-			<bool name="has_instant_setup" value="False" />
+			<float name="duration" value="0" />
+			<bool name="has_instant_setup" value="True" />
 			<bool name="can_interrupt_setup" value="False" />
 			<float name="attach_duration" value="0" />
 		</group>

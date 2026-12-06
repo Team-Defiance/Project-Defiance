@@ -43,7 +43,7 @@
 				<float name="angle_left" value="0" />
 				<float name="angle_right" value="0" />
 				<enum name="area_type" value="circle" />
-				<float name="radius" value="3" />
+				<float name="radius" value="0" />
 			</group>
 			<group name="damage">
 				<float name="far" value="0.2" />
@@ -74,16 +74,16 @@
 			</group>
 			<bool name="damage_all_in_hold" value="True" />
 			<template_reference name="aoe_penetration" value="tables\range_table">
-				<float name="far" value="75" />
-				<float name="mid" value="75" />
-				<float name="near" value="75" />
+				<float name="far" value="0" />
+				<float name="mid" value="0" />
+				<float name="near" value="0" />
 			</template_reference>
 			<group name="building_damage">
 				<float name="near" value="1" />
 				<float name="mid" value="0.5" />
 				<float name="far" value="0.005" />
 			</group>
-			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_he_shell" />
+			<instance_reference name="weapon_building_damage" value="weapon_building_damage\aoe_profile_he_defiance" mod="84428889d71d41a48e2eff09c2425d54" />
 			<enum name="aoe_origin_and_direction" value="hit_position_and_direction" />
 			<int name="damage_max_members_per_squad" value="-1" />
 		</group>

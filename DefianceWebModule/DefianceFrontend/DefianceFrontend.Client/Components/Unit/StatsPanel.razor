@@ -1,0 +1,71 @@
+@* Stats tab: entity-derived stats plus the squad's capture multipliers and the widest range of its auto-firing weapons. *@
+@using System.Text.Json
+@inject DataStore Data
+
+<div class="card p-0 overflow-hidden">
+    <div class="bg-dark border-bottom border-secondary p-2">
+        <span class="label text-light">@Title</span>
+        <span class="unit-class ms-2">@UnitClass</span>
+    </div>
+    <div class="card-body p-3">
+        @if (Entity is null)
+        {
+            <div class="label">Entity blueprint not resolved — stats unavailable.</div>
+        }
+        else
+        {
+            @foreach (var (label, value) in StatRows(Squad, Entity.Value))
+            {
+                <div class="stat-row"><span class="label">@label</span><span class="value">@value</span></div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public SquadEntry Squad { get; set; } = default!;
+    [Parameter] public JsonElement? Entity { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string UnitClass { get; set; } = "";
+
+    private List<(string Label, string Value)> StatRows(SquadEntry s, JsonElement entity)
+    {
+        double? sight = null, speed = null, armor = null, rear = null, camo = null, target = null;
+        if (entity.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+        {
+            sight = Format.JsonNum(st, "sight");
+            speed = Format.JsonNum(st, "speed_max");
+            armor = Format.JsonNum(st, "armor");
+            rear = Format.JsonNum(st, "rear_armor");
+            camo = Format.JsonNum(st, "camo_detection_radius");
+            if (camo is not null && camo.Value < 0) camo = null; // -1 sentinel: no camo detection
+            target = Format.JsonNum(st, "target_size");
+        }
+        return new List<(string, string)>
+        {
+            ("Sight Range", Format.Num(sight)),
+            ("Camouflage Detection Radius", Format.Num(camo)),
+            ("Speed", Format.Num(speed)),
+            ("Frontal Armor", Format.Num(armor)),
+            ("Rear Armor", Format.Num(rear)),
+            ("Max Range (Auto Fire)", AutoFireMaxRange(s)),
+            ("Capture Multiplier", Format.Num(Format.JsonNum(s.Raw, "capture_rate_multiplier"))),
+            ("Decapture Multiplier", Format.Num(Format.JsonNum(s.Raw, "revert_rate_multiplier"))),
+            ("Target Size", Format.Num(target)),
+        };
+    }
+
+    private string AutoFireMaxRange(SquadEntry s)
+    {
+        double? best = null;
+        foreach (var (weaponKey, resolves) in s.Weapons)
+        {
+            if (!resolves || weaponKey is null) continue;
+            if (Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? e) && e.AutoFire
+                && double.IsFinite(e.Data.Range.Max))
+                best = best is null ? e.Data.Range.Max : Math.Max(best.Value, e.Data.Range.Max);
+        }
+        return best is null ? "not applicable" : Format.Num(best);
+    }
+
+}

@@ -1,0 +1,226 @@
+@* Sidebar shared by every tab: build and reinforce costs, hitpoint bars, veterancy levels. *@
+@using System.Text.Json
+@inject DataStore Data
+
+<div class="card p-3 mb-3">
+    <h5 class="mb-2">Costs</h5>
+    @{ var costRows = CostRows(Squad, Manual); }
+    @if (costRows.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var (cls, value) in costRows)
+            {
+                <div class="cost cost-tip" title="@Format.CostTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
+            }
+        </div>
+    }
+    @if (!HasBuildCost(Manual))
+    {
+        <p class="label mb-0">Build costs are not authored yet.</p>
+    }
+    @{ var reinforceRows = PropRows(Manual, "reinforce"); }
+    <h5 class="mt-3 mb-2">Reinforce</h5>
+    @if (!Squad.CanReinforce)
+    {
+        <p class="label mb-0">Cannot be reinforced.</p>
+    }
+    else if (reinforceRows.Count > 0)
+    {
+        <div class="d-flex flex-wrap gap-3">
+            @foreach (var (cls, value) in reinforceRows)
+            {
+                <div class="cost cost-tip" title="@Format.CostTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="label mb-0">Reinforce costs are not authored yet.</p>
+    }
+</div>
+
+<div class="card p-3 mb-3">
+    <h5 class="mb-2">Hitpoints</h5>
+    @{
+        var hpGroups = HpGroups(Squad);
+    }
+    @if (hpGroups.Count == 0)
+    {
+        <p class="label mb-0">HP not resolved.</p>
+    }
+    else if (hpGroups.Count == 1)
+    {
+        // Plain health bar: squad has no team_weapon_ext entity to separate.
+        var g = hpGroups[0];
+        <div class="hp-bar">
+            @foreach (var hp in g.Bars)
+            {
+                <span class="bar">@Format.Num(hp)</span>
+            }
+        </div>
+        <div class="mt-2 text-end fw-bold mono">@HpTotalLabel(g.Total, g.Effective)</div>
+    }
+    else
+    {
+        @foreach (var (label, bars, total, effective) in hpGroups)
+        {
+            <div class="hp-row">
+                <div class="hp-tag label">@label</div>
+                <div class="hp-bar">
+                    @foreach (var hp in bars)
+                    {
+                        <span class="bar">@Format.Num(hp)</span>
+                    }
+                </div>
+                <div class="hp-total mono">@HpTotalLabel(total, effective)</div>
+            </div>
+        }
+    }
+</div>
+
+<div class="card p-3">
+    <h5 class="mb-2">Veterancy</h5>
+    @{
+        var levels = VetLevels(Squad);
+    }
+    @if (levels.Count == 0)
+    {
+        <p class="label mb-0">no squad_veterancy_ext</p>
+    }
+    else
+    {
+        @foreach (var (level, xp) in levels)
+        {
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="stars">@Stars((int)level)</span>
+                    <span class="mono">@Format.Num(xp) XP</span>
+                </div>
+                @{
+                    var bonus = VetBonus(Manual, level);
+                }
+                @if (!string.IsNullOrEmpty(bonus))
+                {
+                    <div class="vet-desc">@bonus</div>
+                }
+                else
+                {
+                    <div class="vet-desc"><span class="label">Bonus list not authored yet</span></div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public SquadEntry Squad { get; set; } = default!;
+    [Parameter] public JsonElement Manual { get; set; }
+
+    /// Total HP = sum over every loadout entity. Entities with team_weapon_ext (the gun itself;
+    /// crews carry team_weapon_user_ext) get their own bar, since gun and crew die individually.
+    /// Entities whose ebp applies a multiplication received_damage_modifier (modifier_apply_ext)
+    /// also get an effective total: incoming damage is scaled by that value, so EHP = HP ÷ it.
+    private List<(string Label, List<double> Bars, double Total, double Effective)> HpGroups(SquadEntry s)
+    {
+        var personnel = new List<double>(); double personnelTotal = 0; double personnelEff = 0;
+        var team = new List<double>(); double teamTotal = 0; double teamEff = 0;
+        foreach (var (typeRef, num) in s.Loadout)
+        {
+            if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
+            var en = EntityFor(typeRef);
+            if (en is null) continue;
+            double? hp = null;
+            double? dmgMult = null;
+            if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+            {
+                hp = Format.JsonNum(st, "hitpoints");
+                dmgMult = Format.JsonNum(st, "damage_received_multiplier");
+            }
+            if (hp is null || hp.Value <= 0) continue;
+            double effective = dmgMult is > 0 && dmgMult.Value != 1 ? hp.Value / dmgMult.Value : hp.Value;
+            bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+            var bars = teamWeapon ? team : personnel;
+            for (var i = 0; i < (int)num; i++) bars.Add(hp.Value);
+            if (teamWeapon) { teamTotal += hp.Value * num; teamEff += effective * num; }
+            else { personnelTotal += hp.Value * num; personnelEff += effective * num; }
+        }
+        var groups = new List<(string, List<double>, double, double)>();
+        if (personnel.Count > 0) groups.Add(("Personnel", personnel, personnelTotal, personnelEff));
+        if (team.Count > 0) groups.Add(("Team weapon", team, teamTotal, teamEff));
+        return groups;
+    }
+
+    /// Total label: HP, or effective HP when a received_damage_modifier applies (HP ÷ multiplier),
+    /// with the base HP in parentheses next to it.
+    private static string HpTotalLabel(double total, double effective) =>
+        effective != total ? $"{Format.Num(effective)} EHP" : $"{Format.Num(total)} HP";
+
+    private JsonElement? EntityFor(string? typeRef)
+    {
+        if (string.IsNullOrEmpty(typeRef)) return null;
+        var last = typeRef.Split('\\').Last();
+        return Data.Entities.TryGetValue(last, out JsonElement e) ? e : null;
+    }
+
+    private bool HasBuildCost(JsonElement manual)
+    {
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty("cost", out JsonElement cost) || cost.ValueKind != JsonValueKind.Object)
+            return false;
+        return Format.JsonNum(cost, "time") is not null || Format.JsonNum(cost, "manpower") is not null;
+    }
+
+    /// Cost chips for the build block; a value of 0 means the unit consumes nothing of that
+    /// resource, so it is dropped rather than shown. Time reads as seconds.
+    private List<(string Cls, string Value)> CostRows(SquadEntry s, JsonElement manual)
+    {
+        var rows = new List<(string, string)>();
+        if (HasBuildCost(manual) && manual.TryGetProperty("cost", out JsonElement cost))
+        {
+            foreach (var key in new[] { "time", "manpower", "munitions", "fuel" })
+            {
+                var v = Format.JsonNum(cost, key);
+                if (v is > 0) rows.Add((key, key == "time" ? Format.Secs(v) : Format.Num(v)));
+            }
+        }
+        if (s.PopulationCost is > 0) rows.Add(("population", Format.Num(s.PopulationCost)));
+        return rows;
+    }
+
+    /// Reinforce chips, same rule: only the resources a reinforcement actually consumes.
+    private List<(string Cls, string Value)> PropRows(JsonElement manual, string name)
+    {
+        var rows = new List<(string, string)>();
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty(name, out JsonElement obj) || obj.ValueKind != JsonValueKind.Object)
+            return rows;
+        foreach (var prop in obj.EnumerateObject())
+            if (prop.Value.ValueKind == JsonValueKind.Number && prop.Value.GetDouble() > 0)
+                rows.Add((prop.Name, Format.Num(prop.Value.GetDouble())));
+        return rows;
+    }
+
+    private List<(double Level, double? Xp)> VetLevels(SquadEntry s)
+    {
+        var levels = new List<(double, double?)>();
+        if (!s.Raw.TryGetProperty("veterancy", out JsonElement vet) || vet.ValueKind != JsonValueKind.Object)
+            return levels;
+        if (!vet.TryGetProperty("levels", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return levels;
+        foreach (var item in arr.EnumerateArray())
+            if (item.ValueKind == JsonValueKind.Object && item.TryGetProperty("level", out JsonElement lv) && lv.ValueKind == JsonValueKind.Number)
+                levels.Add((lv.GetDouble(), Format.JsonNum(item, "xp")));
+        return levels;
+    }
+
+    private static string? VetBonus(JsonElement manual, double level)
+    {
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty("veterancy", out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return null;
+        foreach (var item in arr.EnumerateArray())
+            if (item.ValueKind == JsonValueKind.Object && Format.JsonNum(item, "level") == level)
+                return Format.JsonStr(item, "bonuses");
+        return null;
+    }
+
+    private static string Stars(int level) => string.Concat(Enumerable.Repeat('★', Math.Max(0, level)));
+
+}

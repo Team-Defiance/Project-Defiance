@@ -2,7 +2,7 @@
 title: "Tuning Pack Requirements Specification for COH2: DEFIANCE"
 version: "1.0 Approved"
 author: 'Ribs — Team Defiance'
-date: 2025-08-08
+date: 2026-12-06
 ---
 
 # Tuning Pack Requirements Specification
@@ -342,7 +342,7 @@ Defiance introduces a custom lethal grenade system replacing vanilla CoH2's gren
 **Processing**
 
 - Damage is applied immediately upon detonation to all targets within the blast radius.
-- If a bundle grenade detonation connects with a vehicle target, the explosion is classified as a snaring attack and follows the rules defined in 3.1.4.
+- If a bundle grenade detonation connects with a vehicle target, the explosion is classified as a snaring attack and follows the rules defined in 3.1.5.
 
 **Outputs**
 
@@ -368,7 +368,7 @@ Defiance introduces a custom lethal grenade system replacing vanilla CoH2's gren
 **Deviation from Vanilla**
 
 - Vanilla CoH2 features two grenade types: fragmentation and bundle. Defiance replaces vanilla's grenade damage model entirely, introducing four distinct grenade types with custom damage profiles.
-- Vanilla bundle grenades do not apply a snare effect against vehicle targets. Defiance classifies bundle grenade detonations against vehicles as snaring attacks, following the rules defined in 3.1.6. This is an emergent interaction that rewards skilled play rather than a primary design intent.
+- Vanilla bundle grenades do not apply a snare effect against vehicle targets. Defiance classifies bundle grenade detonations against vehicles as snaring attacks, following the rules defined in 3.1.5. This is an emergent interaction that rewards skilled play rather than a primary design intent.
 
 ---
 
@@ -464,7 +464,7 @@ All combat units in Defiance have access to 5 veterancy levels, standardising th
 
 **Description**
 
-All vehicle health values in Defiance have been custom tuned from vanilla baselines. Health values are assigned according to vehicle class, with a standardised damage breakpoint of 140 — the base damage of a standard 75mm AP shell — serving as the reference point around which vehicle survivability is balanced. Reducing health values across all vehicle classes compared to vanilla increases the relative lethality of the battlefield without changing the underlying damage calculation system.
+All vehicle health values in Defiance have been custom tuned from vanilla baselines. Health values are assigned according to vehicle class, with a standardised damage breakpoint of 140 — the base damage of a standard 75mm AP shell — serving as the reference point around which vehicle survivability is balanced. Reducing health values across most vehicle classes compared to vanilla increases the relative lethality of the battlefield without changing the underlying damage calculation system.
 
 **Inputs**
 
@@ -620,7 +620,98 @@ The core design principles of CoH2: Defiance are:
 
 ## 6.3 Damage Calculation Formula
 
-*(To be filled in by InvertedJadgpanther)*
+For a live demonstration of the calculation formula, please refer to the Defiance Database.
+
+Default target assumptions: stationary infantry, armour 1, open cover.
+
+**Core formula (non-DoT weapons):**
+
+```
+DPS(d) = per_shot(d) × shots / cycle_time(d)
+per_shot(d) = hit × accuracy(d) + blast × miss(d)
+miss(d) = (1 − accuracy(d)) × splash(d)
+```
+
+A shot that hits deals `hit`; a shot that misses sprays the area effect onto whatever
+else is in the scatter wedge, worth `blast × splash(d)`.
+
+**Hit damage.** Average damage is `(damage_min + max(damage_min, damage_max)) / 2`,
+times the cover damage multiplier for the current cover tier, times the target-type
+damage multiplier (from the weapon's target type table). Against armour > 1, penetration
+is resolved as `p = clamp(penetration(d) / armour)`; `p ≤ 3%` counts as 0, `p ≥ 100%` as 1.
+Expected damage per hit is then
+
+```
+hit = damage × (p + (1 − p) × deflection_multiplier)
+```
+
+so a deflected shot (see 6.4) still lands its deflection fraction. `blast` is the same
+damage gated by the AoE penetration value's own penetration roll (0 when the weapon has
+no AoE penetration).
+
+**Accuracy(d).** Near/mid/far accuracy is interpolated piecewise-linearly across the
+range bands (anything outside min..max range is 0), then multiplied by the cover accuracy
+multiplier, target size, and the moving-fire multiplier; final accuracy is capped at 1.
+Where a near/mid/far group has `mid = -1` but near and far are set, mid is filled in as
+their average, matching the game's loader. A raw accuracy of 0, or ≥ 3, is treated as 0
+by the calculator. This is *not* a game rule: the game's hit roll has no such cutoff. It is
+a heuristic that keeps projectile weapons (panzerfaust, AT grenades, ramming), whose large
+accuracy values go through scatter in the game rather than a plain hit roll, out of the
+direct-fire curve, and it should be revisited once the projectile/scatter path is traced.
+
+**Splash(d).** `AoeFactor` integrates the AoE damage bands (near/mid/far, clamped to the
+blast radius) over a 24×24 grid of the scatter wedge at distance d, weighting cells by
+their radial spread, and scales by `1 − distance_scatter_offset`. Weapons without an AoE
+radius contribute 0, so a miss deals nothing.
+
+**Shots and cycle time.** Burst weapons use `burstExpectation`, which is a
+reconstruction of the game's own burst logic, taken from decompiled game code, not a rule published by the game. The game resolves
+bursts on a fixed 8 Hz tick (⅛ s per tick), and `burstExpectation` simulates that tick
+behaviour analytically:
+
+- Burst duration is rolled uniformly in [min, max] × the range/moving multiplier, then
+  rounded to whole ticks at random (n or n+1 ticks, so the mean is unchanged), with a
+  minimum of 1 tick.
+- Rate of fire is rolled uniformly per burst, expressed in shots per tick. Each tick fires
+  `floor(rof + carry)` shots and keeps the fractional remainder as carry. The carry persists
+  across bursts when rof ≥ 1 per tick, and restarts at `1 − rof` when rof < 1 (so the first
+  tick always fires).
+- Because the true rolls are random, the expectation is taken by a 32×32 midpoint
+  integration over the duration and rate-of-fire ranges, giving expected shots and burst
+  time per burst. Weapons that cannot burst count as 1 shot in one tick.
+
+Since this models behaviour observed in decompiled code, results should be treated as an
+approximation of the live game and re-checked against in-game testing when the game or
+the reverse-engineering notes change.
+
+`shots = expected_shots × (reload_frequency + 1)` (reload_frequency = reloads per magazine).
+Cycle time `DPSTime(d)` is:
+
+```
+(burst_time + fire_aim + cooldown + windup + winddown) × reload_frequency
+  + fire_aim + reload_duration + burst_time + windup + winddown
+  + cooldown   (only when reload_frequency.max == 0)
+```
+
+Aim times and cooldown take the range aim/duration multipliers; windup/winddown are
+stored by the game as whole ticks (`(int)(seconds × 8)`, truncated), so they are rounded down to
+⅛-second ticks. All min/max pairs use the same repair the game's weapon loader applies: if
+max < min, max is raised to min, then the value is rolled uniformly, so the midpoint is the
+expected value.
+
+**DoT weapons bypass the above.** DPS = `(p × hit + (1 − p) × miss) × stacks / tick_frequency`,
+where `hit` is base damage × the centre-distance multiplier plus the dot weapon's penetrated
+extra (infantry or vehicle), and `miss` is base damage × the dot deflection multiplier plus
+the deflected extra. Moving fire and zero tick frequency give 0 DPS.
+
+**Ballistic weapons** (single-shot projectiles with raw accuracy near < 0.1 or > 10, AoE
+radius > 2 m, or average damage ≥ 80) are not given a DPS curve. They are typically slow firing and have low accuracy against the default target assumption (stationary infantry), so a per-metre DPS figure is unreliable for them and should not be used to judge them. Players should rely on their area-of-effect damage instead. The exception is AT guns and tank destroyers, which deal no significant AoE by design (see 3.2.2) and are better judged by their penetration, damage and time between shots. In place of the curve, these values are reported:
+
+- penetration value at near, mid and long ranges;
+- seconds between shots;
+- damage per shot;
+- deflection damage (if any);
+- AoE damage: damage × the fraction of the scatter wedge at 40 m covered by the AoE circle, band-limited by the AoE damage tiers.
 
 ## 6.4 Deflection Damage Reference
 

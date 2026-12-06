@@ -1,0 +1,20 @@
+@using DefianceFrontend.Client.Components.Layout
+@inject NavigationManager Nav
+
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(MainLayout)">
+            <div class="container-xl my-4">
+                <div class="border-bottom border-secondary pb-2 mb-4">
+                    <h1 class="page-title mb-0 text-light">NOT FOUND</h1>
+                    <p class="key mono mb-0 mt-1">NO SUCH PAGE IN THE DATABASE</p>
+                </div>
+                <p class="key mono text-muted">Return to the <a href="@Nav.BaseUri">database index</a>.</p>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

@@ -1,0 +1,8 @@
+@* Three values in near / mid / far order, colour-coded to match the range key. *@
+<span class="band-near" title="Near">@Near</span> / <span class="band-mid" title="Mid">@Mid</span> / <span class="band-far" title="Far">@Far</span>
+
+@code {
+    [Parameter] public string Near { get; set; } = "—";
+    [Parameter] public string Mid { get; set; } = "—";
+    [Parameter] public string Far { get; set; } = "—";
+}

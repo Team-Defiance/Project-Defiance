@@ -1,0 +1,73 @@
+@* Manual-authored list entries: the upgrades and abilities tabs share this card. *@
+@using System.Text.Json
+
+@if (Items.Count == 0)
+{
+    <div class="label">@EmptyLabel</div>
+}
+else
+{
+    @foreach (var item in Items)
+    {
+        <div class="card mb-3 p-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-auto">
+                    <img src="@item.Image" class="card-icon" alt="@item.Title">
+                </div>
+                <div class="col">
+                    <div class="crumb mb-1">@item.Category</div>
+                    <h5>@item.Title</h5>
+                    <div class="key mono mb-2">@item.Key</div>
+                    @if (!string.IsNullOrEmpty(item.Description))
+                    {
+                        <div class="vet-desc">@item.Description</div>
+                    }
+                    @if (item.Costs.Count > 0)
+                    {
+                        <div class="mt-2 d-flex gap-3">
+                            @foreach (var (cls, label, value) in item.Costs)
+                            {
+                                <div class="cost"><span class="dot @cls"></span>@value</div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public JsonElement Manual { get; set; }
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string EmptyLabel { get; set; } = "Not authored yet.";
+
+    private sealed record ManualItem(string Key, string Category, string Title, string Description, List<(string Cls, string Label, string Value)> Costs, string Image);
+
+    private List<ManualItem> Items => ManualItems(Manual, Name);
+
+    private static List<ManualItem> ManualItems(JsonElement manual, string name)
+    {
+        var list = new List<ManualItem>();
+        if (manual.ValueKind != JsonValueKind.Object || !manual.TryGetProperty(name, out JsonElement arr) || arr.ValueKind != JsonValueKind.Array)
+            return list;
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            var costs = new List<(string, string, string)>();
+            if (item.TryGetProperty("costs", out JsonElement c) && c.ValueKind == JsonValueKind.Object)
+                foreach (var prop in c.EnumerateObject())
+                    if (prop.Value.ValueKind == JsonValueKind.Number)
+                        costs.Add((prop.Name, prop.Name, Format.Num(prop.Value.GetDouble())));
+            list.Add(new ManualItem(
+                Format.JsonStr(item, "key") ?? "",
+                Format.JsonStr(item, "category") ?? name,
+                Format.JsonStr(item, "title") ?? "",
+                Format.JsonStr(item, "description") ?? "",
+                costs,
+                Format.ImageSrc(item)));
+        }
+        return list;
+    }
+
+}

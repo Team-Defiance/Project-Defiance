@@ -165,7 +165,7 @@
 			<list name="on_detonate_actions">
 				<template_reference name="action" value="action\off_map_artillery">
 					<float name="num_salvo" value="1" />
-					<float name="radius" value="3" />
+					<float name="radius" value="0" />
 					<float name="source_offset_x" value="0" />
 					<float name="source_offset_y" value="1" />
 					<float name="source_offset_z" value="0" />
@@ -177,7 +177,7 @@
 			</list>
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\projectile_ext">
-			<float name="acceleration" value="50" />
+			<float name="acceleration" value="0" />
 			<group name="artillery">
 				<bool name="can_counter_barrage" value="False" />
 				<bool name="is_artillery" value="False" />
@@ -202,7 +202,7 @@
 			<float name="life_time_while_alive" value="0" />
 			<float name="rotation_speed" value="10000" />
 			<bool name="spawn_collision_fx" value="True" />
-			<float name="speed" value="200" />
+			<float name="speed" value="100" />
 			<bool name="collision_land_ignore" value="False" />
 		</template_reference>
 		<template_reference name="exts" value="ebpextensions\action_apply_ext">

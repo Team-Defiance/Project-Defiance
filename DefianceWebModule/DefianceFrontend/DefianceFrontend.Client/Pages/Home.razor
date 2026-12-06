@@ -1,0 +1,125 @@
+@page "/"
+@using System.Text.Json
+@inject DataStore Data
+
+<main class="container-xl my-4">
+
+    <!-- Page Header -->
+    <div class="border-bottom border-secondary pb-2 mb-4">
+        <h1 class="page-title mb-0 text-light">DATABASE INDEX</h1>
+        <p class="key mono mb-0 mt-1">SELECT A FACTION TO VIEW UNIT ROSTERS AND WEAPON STATS</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Faction Directory -->
+        <div class="col-lg-8">
+            <div class="card p-0 overflow-hidden">
+                <div class="bg-dark border-bottom border-secondary p-2">
+                    <span class="label text-light mb-0">FACTION DIRECTORY</span>
+                </div>
+                <div class="list-group list-group-flush faction-list">
+                    @{ var sovietImage = Badge("soviet"); }
+                    <!-- Soviet -->
+                    <a href="faction/soviet" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
+                        <div>
+                            <h5 class="mb-0 text-danger font-head">SOVIET UNION</h5>
+                            <span class="key mono text-muted">Mother Russia has more men than the enemy has bullets.</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@sovietImage" class="faction-badge" alt="Soviet Union emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
+                    </a>
+                    @{ var germanImage = Badge("german"); }
+                    <!-- Wehrmacht -->
+                    <a href="faction/german" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
+                        <div>
+                            <h5 class="mb-0 text-light font-head">WEHRMACHT</h5>
+                            <span class="key mono text-muted">Fewer men, better machines, and the discipline to hold the line.</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@germanImage" class="faction-badge" alt="Wehrmacht emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
+                    </a>
+                    @{ var aefImage = Badge("aef"); }
+                    <!-- USF -->
+                    <a href="faction/aef" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
+                        <div>
+                            <h5 class="mb-0 text-success font-head">US FORCES</h5>
+                            <span class="key mono text-muted">Fast, well supplied, and ready to bring every weapon to bear at once.</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@aefImage" class="faction-badge" alt="US Forces emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
+                    </a>
+                    @{ var britishImage = Badge("british"); }
+                    <!-- UKF -->
+                    <a href="faction/british" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row">
+                        <div>
+                            <h5 class="mb-0 text-info font-head">UK FORCES</h5>
+                            <span class="key mono text-muted">Methodical, patient, and never in a hurry to lose.</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@britishImage" class="faction-badge" alt="UK Forces emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
+                    </a>
+                    @{ var westGermanImage = Badge("west_german"); }
+                    <!-- OKW -->
+                    <a href="faction/west_german" class="list-group-item list-group-item-action bg-transparent border-secondary p-3 d-flex justify-content-between align-items-center faction-row faction-row-last">
+                        <div>
+                            <h5 class="mb-0 text-warning font-head">OBERKOMMANDO WEST</h5>
+                            <span class="key mono text-muted">The last of the best, striking hard with what little remains.</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@westGermanImage" class="faction-badge" alt="OberKommando West emblem">
+                            <span class="mono text-muted" aria-hidden="true">&raquo;</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Useful Information -->
+        <div class="col-lg-4">
+            <!-- Stat Legend -->
+            <div class="card p-3 mb-4">
+                <h5 class="mb-3 text-accent">STAT LEGEND</h5>
+                <p class="key mono text-muted small mb-3">When viewing weapon stats, damage and accuracy are broken down into three range bands:</p>
+
+                <div class="d-flex align-items-center mb-2">
+                    <span class="band-near mono fw-bold me-3 legend-label">NEAR</span>
+                    <span class="key mono text-muted small">Close quarters. Highest accuracy and penetration.</span>
+                </div>
+                <div class="d-flex align-items-center mb-2">
+                    <span class="band-mid mono fw-bold me-3 legend-label">MID</span>
+                    <span class="key mono text-muted small">Standard engagement range.</span>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                    <span class="band-far mono fw-bold me-3 legend-label">FAR</span>
+                    <span class="key mono text-muted small">Max range. Lowest accuracy, often lower rate of fire.</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-chart mono fw-bold me-3 legend-label">DPS</span>
+                    <span class="key mono text-muted small">Calculated against a stationary target in open cover.</span>
+                </div>
+            </div>
+
+            <!-- About the Mod -->
+            <div class="card p-3">
+                <h5 class="mb-3 text-accent">ABOUT DEFIANCE</h5>
+                <p class="text-muted small mb-0">
+                    CoH2: Defiance is a total overhaul mod built around a simple idea: what if Company of Heroes 2 was as good as it could be? Five factions rebuilt from the ground up, tuned over two years of playtesting to ensure every match is decided by strategy and skill. No broken units. No lopsided matchups. Just you and the enemy. This tool provides exact statistics for every weapon in the mod.
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+
+@code {
+    /// Faction badge from manual.json's `image`; the placeholder logo when a faction has none.
+    private string Badge(string factionKey) =>
+        Data.Manual.TryGetValue(factionKey, out JsonElement entry) ? Format.ImageSrc(entry) : Format.PlaceholderImage;
+}
