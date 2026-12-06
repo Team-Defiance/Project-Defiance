@@ -705,13 +705,13 @@ extra (infantry or vehicle), and `miss` is base damage × the dot deflection mul
 the deflected extra. Moving fire and zero tick frequency give 0 DPS.
 
 **Ballistic weapons** (single-shot projectiles with raw accuracy near < 0.1 or > 10, AoE
-radius > 2 m, or average damage ≥ 80) are not given a DPS curve. They are typically slow firing and have low accuracy against the default target assumption (stationary infantry), so a per-metre DPS figure is unreliable for them and should not be used to judge them. Players should rely on their area-of-effect damage instead. The exception is AT guns and tank destroyers, which deal no significant AoE by design (see 3.2.2) and are better judged by their penetration, damage and time between shots. In place of the curve, four values are reported:
+radius > 2 m, or average damage ≥ 80) are not given a DPS curve. They are typically slow firing and have low accuracy against the default target assumption (stationary infantry), so a per-metre DPS figure is unreliable for them and should not be used to judge them. Players should rely on their area-of-effect damage instead. The exception is AT guns and tank destroyers, which deal no significant AoE by design (see 3.2.2) and are better judged by their penetration, damage and time between shots. In place of the curve, these values are reported:
 
-- penetration at mid-range (capped at 525);
-- seconds between shots (capped at 20);
+- penetration value at near, mid and long ranges;
+- seconds between shots;
 - damage per shot;
-- AoE damage: damage × the fraction of the scatter wedge at 40 m covered by the AoE circle,
-  band-limited by the AoE damage tiers.
+- deflection damage (if any);
+- AoE damage: damage × the fraction of the scatter wedge at 40 m covered by the AoE circle, band-limited by the AoE damage tiers.
 
 ## 6.4 Deflection Damage Reference
 
