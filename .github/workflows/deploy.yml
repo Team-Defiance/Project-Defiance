@@ -3,6 +3,9 @@ name: Deploy static site
 on:
   push:
     branches: [main]
+    paths-ignore:
+          - 'docs/**'
+          - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -45,6 +48,9 @@ jobs:
       - name: Page fallback for deep links
         run: cp web/wwwroot/index.html web/wwwroot/404.html
 
+      - name: Disable Jekyll processing
+        run: touch web/wwwroot/.nojekyll
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/wwwroot
@@ -57,4 +63,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v3
+        uses: actions/deploy-pages@v4
