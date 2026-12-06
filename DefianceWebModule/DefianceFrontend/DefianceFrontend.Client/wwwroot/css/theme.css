@@ -504,3 +504,47 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 
 /* Fixed-width labels in the stat legend */
 .legend-label { width: 50px; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------------------
+   FAQ page — CoH3-style topic sidebar with anchored sections.
+   --------------------------------------------------------------------------- */
+
+.faq-title {
+    text-align: center;
+    border: none;
+    padding: 0;
+}
+
+/* Topic links stacked in the left rail, each separated by a rule. */
+.faq-nav {
+    border-top: 1px solid var(--border);
+    position: sticky;
+    top: 1rem;
+}
+.faq-nav a {
+    display: block;
+    padding: 0.9rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+}
+.faq-nav a:hover { color: var(--accent); }
+
+/* Section headings keep the CoH3 underline instead of the accent bar. */
+.faq-section h2 {
+    border-left: none;
+    padding-left: 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+}
+
+.faq-question {
+    color: var(--accent);
+    margin-top: 1.25rem;
+}
+
+.faq-answer { color: var(--text); }
+
+@media (max-width: 991.98px) {
+    .faq-nav { position: static; }
+}
