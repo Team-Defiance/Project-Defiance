@@ -3,7 +3,7 @@
   "soviet": {
     "image": "img/factions/soviet.webp",
     "hq_buildings": {
-      "T1": {
+      "T0": {
         "building": "hq_mp",
         "name": "Headquarters",
         "hitpoint": 3000,
@@ -15,7 +15,7 @@
           { "key": "upgrade/soviet/research/mobilize_reserves_defiance", "title": "Mobilize Reserves" }
         ]
       },
-      "T2": {
+      "T1": {
         "building": "barracks_mp",
         "name": "Conscript Barracks",
         "hitpoint": 1500,
@@ -24,7 +24,7 @@
         "units": ["penal_battalion_squad_defiance", "scout_sniper_squad_defiance", "m3_scout_car_transport_squad_defiance", "m63_45mm_squad"],
         "upgrades": []
       },
-      "T3": {
+      "T2": {
         "building": "weapon_support_center_mp",
         "name": "Weapon Support Centre",
         "hitpoint": 1500,
@@ -33,7 +33,7 @@
         "units": ["maxim_hmg_squad_defiance", "pm41_82mm_mortar_squad_defiance", "zis3_76mm_squad_defiance", "120mm_hm38_squad_defiance"],
         "upgrades": []
       },
-      "T4": {
+      "T3": {
         "building": "motorpool_mp",
         "name": "Motor Pool",
         "hitpoint": 2000,
@@ -42,7 +42,7 @@
         "units": ["m5_soviet_halftrack_squad_defiance", "t70_light_tank_squad_defiance", "su76_tank_destroyer_squad_defiance"],
         "upgrades": []
       },
-      "T5": {
+      "T4": {
         "building": "tank_depot_mp",
         "name": "Tank Depot",
         "hitpoint": 2000,
@@ -57,7 +57,7 @@
   "aef": {
     "image": "img/factions/usf.webp",
     "hq_buildings": {
-      "T1": {
+      "T0": {
         "building": "usf_tier0_barracks_defiance",
         "name": "Rifle Company HQ",
         "hitpoint": 1500,
@@ -69,7 +69,7 @@
           { "key": "upgrade/aef/research/tier_0/weapon_rack_upgrade_defiance", "title": "Weapon Racks" }
         ]
       },
-      "T2": {
+      "T1": {
         "building": "usf_tier1_platoon_defiance",
         "name": "Recon & Artillery Platoon",
         "hitpoint": 2000,
@@ -81,7 +81,7 @@
           { "key": "upgrade/aef/research/tier_1/recon_support_authorization_defiance", "title": "Recon Support Authorization" }
         ]
       },
-      "T3": {
+      "T2": {
         "building": "usf_tier2_company_defiance",
         "name": "Heavy Weapons Company",
         "hitpoint": 1500,
@@ -93,7 +93,7 @@
           { "key": "upgrade/aef/research/tier_2/mobile_combat_group_authorization_defiance", "title": "Mobile Combat Group Authorization" }
         ]
       },
-      "T4": {
+      "T3": {
         "building": "usf_tier3_battalion_defiance",
         "name": "Tank Destroyer Battalion",
         "hitpoint": 2000,
@@ -111,8 +111,10 @@
   "german": {
     "image": "img/factions/wehrmacht.webp",
     "hq_buildings": {
-      "T1": {
+      "T0": {
         "building": "german_hq_mp",
+        "icon": "img/structures/Icons_buildings_building_german_hq.png",
+        "image": "img/structures/Icons_portraits_building_german_headquarters_s_portrait.png",
         "name": "Headquarters",
         "hitpoint": 3000,
         "description": "The opening tech structure: pioneers, the MG42 heavy machine gun team and Panzergrenadiere. Carries the battle-phase research that opens the later tiers.\nCan reinforce infantry.",
@@ -126,7 +128,7 @@
           { "key": "upgrade/german/research/vehicle_skirts_global_wehr", "title": "Vehicle Side Skirts" }
         ]
       },
-      "T2": {
+      "T1": {
         "building": "bereich_festung_mp",
         "name": "Festung Position",
         "hitpoint": 1500,
@@ -135,7 +137,7 @@
         "units": ["grenadiere_defiance", "grw42_81mm_mortar_team_defiance", "ger_sniper_defiance"],
         "upgrades": []
       },
-      "T3": {
+      "T2": {
         "building": "dolch_aktionen_mp",
         "name": "Dolch Aktionen",
         "hitpoint": 1500,
@@ -145,7 +147,7 @@
         "upgrades": [],
         "note": "The halftrack squad is a multiplayer-variant blueprint; the mod has no single-player version of it."
       },
-      "T4": {
+      "T3": {
         "building": "hintere_panzerwerk_mp",
         "name": "Hintere Panzerwerk",
         "hitpoint": 2000,
@@ -169,7 +171,7 @@
   "british": {
     "image": "img/factions/british.webp",
     "hq_buildings": {
-      "T1": {
+      "T0": {
         "building": "british_hq_truck_mp",
         "name": "Headquarters Truck",
         "hitpoint": 3000,
@@ -184,7 +186,7 @@
           { "key": "upgrade/british/research/tech_structure_2_mp", "title": "Anvil Building 2" }
         ]
       },
-      "T2": {
+      "T1": {
         "building": "british_building_1_mp",
         "name": "Anvil Building 1",
         "hitpoint": 1500,
@@ -196,7 +198,7 @@
           { "key": "upgrade/british/research/tier_1/platoon_aec_research", "title": "AEC Platoon Research" }
         ]
       },
-      "T3": {
+      "T2": {
         "building": "british_building_2_mp",
         "name": "Anvil Building 2",
         "hitpoint": 2000,
@@ -207,7 +209,7 @@
           { "key": "upgrade/british/research/tier_2/heavy_armour_authorisation_defiance", "title": "Heavy Armour Authorisation" }
         ]
       },
-      "T4": {
+      "T3": {
         "building": null,
         "name": "Fourth tier",
         "hitpoint": null,
@@ -222,7 +224,7 @@
   "west_german": {
     "image": "img/factions/wgerman.webp",
     "hq_buildings": {
-      "T1": {
+      "T0": {
         "building": "west_german_hq_mp",
         "name": "Headquarters",
         "hitpoint": 3000,
@@ -233,7 +235,7 @@
           { "key": "upgrade/west_german/research/combat_halftracks_global_okw", "title": "Combat Halftracks" }
         ]
       },
-      "T2": {
+      "T1": {
         "building": "heavy_armor_support_mp",
         "name": "Heavy Armour Support",
         "hitpoint": 1920,
@@ -246,7 +248,7 @@
           { "key": "upgrade/west_german/research/t1_retreat_upgrade_defiance", "title": "Withdrawal" }
         ]
       },
-      "T3": {
+      "T2": {
         "building": "light_armor_support_mp",
         "name": "Light Armour Support",
         "hitpoint": 1920,
@@ -258,7 +260,7 @@
           { "key": "upgrade/west_german/research/t2_sidetech_defiance", "title": "Side Tech" }
         ]
       },
-      "T4": {
+      "T3": {
         "building": "infantry_support_mp",
         "name": "Infantry Support",
         "hitpoint": 1600,
@@ -274,7 +276,11 @@
   },
   "rifleman_squad_defiance": {
     "description": "The backbone of the US Army. Riflemen are expected to adapt and improvise no matter what stands in their way. They may not arrive with all the answers, but they usually find them before the day is over.",
+    "extra_text": "Can be upgraded with double M1918 BARs or dual M9 Bazooka Rocket Launchers.",
     "screen_name": "Riflemen",
+    "role": "Standard Infantry / Anti-Infantry",
+    "icon": "img/units/Icons_units_unit_aef_riflemen.png",
+    "image": "img/units/Icons_portraits_unit_aef_rifleman_s_portrait.png",
     "cost": { "time": 25, "manpower": 280, "munitions": 0, "fuel": 0 },
     "reinforce": { "manpower": 28, "munitions": 0, "fuel": 0 },
     "veterancy": [
@@ -293,6 +299,30 @@
         "title": "Throw Mk 2 Frag Grenade", "description": "...", "costs": {  "munitions": 30 } }
     ]
   },
+  "is2_squad_defiance": {
+  "description": "The IS-2 was built to carry the offensive forward. Protected by thick armor and armed with a powerful 122mm gun, it gives Soviet crews the confidence to press ahead, while the infantry behind it take comfort in its familiar silhouette.",
+  "extra_text": "All-Rounder Heavy Tank.",
+  "screen_name": "IS-2 (Obr. 1944)",
+  "icon": "img/units/Icons_vehicles_vehicle_soviet_is2.png",
+  "image": "img/units/Icons_portraits_vehicle_soviet_is2_heavy_tank_s_portrait.png",
+  "role": "Heavy Tank / Anti-Armour",
+  "cost": { "time": 0, "manpower": 640, "munitions": 0, "fuel": 230 },
+  "veterancy": [
+    { "level": 1, "bonuses": "Unlocks the 'Inspire Infantry' ability" },
+    { "level": 2, "bonuses": "+50% Turret Traverse Rate\n+10 Main Gun Range\n-10% Main Gun Reload Time" },
+    { "level": 3, "bonuses": "+20% Top Speed & Ac/Deceleration & Rotation Rate\n-25% Main Gun Reload Time" },
+    { "level": 4, "bonuses": "+10% Main Gun Accuracy\n-10% Scatter\n'Inspire Infantry'now cleanses suppression" },
+    { "level": 5, "bonuses": "+10s 'Inspire Infantry' Duration" }
+  ],
+  "upgrades": [
+      { "key": "upgrade/defiance/item/rifleman_dualbazooka_upgrade_defiance", "category": "weapon",
+        "title": "Anti-Tank Package", "description": "...", "costs": { "time": 30, "munitions": 30 } }
+    ],
+    "abilities": [
+      { "key": "abilities/aef/modal_ability/grenades/mk2_frag_grenade_rifleman_defiance", "category": "grenade",
+        "title": "Throw Mk 2 Frag Grenade", "description": "...", "costs": {  "munitions": 30 } }
+    ]
+},
   "pathfinder_squad_defiance": {
     "description": "Airborne doctrine infantry unit of the US Forces."
   }

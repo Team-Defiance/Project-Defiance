@@ -98,11 +98,20 @@ else
                             <div class="value">@Format.Num(tier.Hp)</div>
                             <hr>
                             <div class="label">Cost</div>
-                            <div class="d-flex gap-3 justify-content-end">
-                                <div class="cost"><span class="dot manpower"></span>@Format.Num(tier.Manpower)</div>
-                                <div class="cost"><span class="dot munitions"></span>@Format.Num(tier.Munitions)</div>
-                                <div class="cost"><span class="dot fuel"></span>@Format.Num(tier.Fuel)</div>
-                            </div>
+                            @{ var tierChips = TierCostChips(tier); }
+                            @if (tierChips.Count > 0)
+                            {
+                                <div class="d-flex gap-3 justify-content-end">
+                                    @foreach (var chip in tierChips)
+                                    {
+                                        <div class="cost cost-tip" title="@Format.CostTip(chip.Dot)"><span class="dot @chip.Dot"></span><span class="cost-value @chip.Dot">@chip.Value</span></div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="value">—</div>
+                            }
                             <hr>
                             <div class="label">Build time</div>
                             <div class="value">@Format.Secs(tier.Time)</div>
@@ -129,7 +138,7 @@ else
                                                 var chips = CostChips(row);
                                                 var href = "unit/" + row.Key;
                                                 <EntryRow Name="@row.Name" Href="@href" IconAlt="@row.Name" IconSrc="@row.Image"
-                                                          Lines="@row.Lines" Costs="@chips" />
+                                                          Lines="@row.Lines" Costs="@(chips.Count > 0 ? chips : null)" />
                                             }
                                         </div>
                                     </div>
@@ -248,11 +257,22 @@ else
     private static IReadOnlyList<CostChip> CostChips(UnitRow row)
     {
         var chips = new List<CostChip>();
-        if (row.Time.HasValue) chips.Add(new CostChip("time", Format.Secs(row.Time)));
-        if (row.Manpower.HasValue) chips.Add(new CostChip("manpower", Format.Num(row.Manpower)));
-        if (row.Munitions.HasValue) chips.Add(new CostChip("munitions", Format.Num(row.Munitions)));
-        if (row.Fuel.HasValue) chips.Add(new CostChip("fuel", Format.Num(row.Fuel)));
-        chips.Add(new CostChip("population", Format.Num(row.Pop)));
+        if (row.Time is > 0) chips.Add(new CostChip("time", Format.Secs(row.Time)));
+        if (row.Manpower is > 0) chips.Add(new CostChip("manpower", Format.Num(row.Manpower)));
+        if (row.Munitions is > 0) chips.Add(new CostChip("munitions", Format.Num(row.Munitions)));
+        if (row.Fuel is > 0) chips.Add(new CostChip("fuel", Format.Num(row.Fuel)));
+        if (row.Pop is > 0) chips.Add(new CostChip("population", Format.Num(row.Pop)));
+        return chips;
+    }
+
+    /// Building cost chips; a 0 resource means the structure consumes nothing of it, so it is
+    /// dropped — same rule as the unit sidebar.
+    private static IReadOnlyList<CostChip> TierCostChips(TierRow tier)
+    {
+        var chips = new List<CostChip>();
+        if (tier.Manpower is > 0) chips.Add(new CostChip("manpower", Format.Num(tier.Manpower)));
+        if (tier.Munitions is > 0) chips.Add(new CostChip("munitions", Format.Num(tier.Munitions)));
+        if (tier.Fuel is > 0) chips.Add(new CostChip("fuel", Format.Num(tier.Fuel)));
         return chips;
     }
 
@@ -332,7 +352,7 @@ else
             fuel = Format.JsonNum(costs, "fuel");
         }
 
-        return new UnitRow(key, name, lines, squad?.PopulationCost, time, manpower, munitions, fuel, Format.ImageSrc(m));
+        return new UnitRow(key, name, lines, squad?.PopulationCost, time, manpower, munitions, fuel, Format.IconSrc(m));
     }
 
     /// <summary>Visible faction squads no tech structure produces, grouped by exporter category.</summary>

@@ -10,7 +10,7 @@
         <div class="d-flex flex-wrap gap-3">
             @foreach (var (cls, value) in costRows)
             {
-                <div class="cost cost-tip" title="@CostTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
+                <div class="cost cost-tip" title="@Format.CostTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
             }
         </div>
     }
@@ -20,12 +20,16 @@
     }
     @{ var reinforceRows = PropRows(Manual, "reinforce"); }
     <h5 class="mt-3 mb-2">Reinforce</h5>
-    @if (reinforceRows.Count > 0)
+    @if (!Squad.CanReinforce)
+    {
+        <p class="label mb-0">Cannot be reinforced.</p>
+    }
+    else if (reinforceRows.Count > 0)
     {
         <div class="d-flex flex-wrap gap-3">
             @foreach (var (cls, value) in reinforceRows)
             {
-                <div class="cost cost-tip" title="@ReinforceTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
+                <div class="cost cost-tip" title="@Format.CostTip(cls)"><span class="dot @cls"></span><span class="cost-value @cls">@value</span></div>
             }
         </div>
     }
@@ -180,26 +184,6 @@
                 rows.Add((prop.Name, Format.Num(prop.Value.GetDouble())));
         return rows;
     }
-
-    /// Hover text for each cost dot; keys are the exporter's cost names.
-    private static readonly Dictionary<string, string> CostTips = new(StringComparer.Ordinal)
-    {
-        ["time"] = "Build time",
-        ["manpower"] = "Manpower",
-        ["munitions"] = "Munitions",
-        ["fuel"] = "Fuel",
-        ["population"] = "Population: squad value plus the entities it spawns",
-    };
-
-    private static readonly Dictionary<string, string> ReinforceTips = new(StringComparer.Ordinal)
-    {
-        ["manpower"] = "Manpower",
-        ["munitions"] = "Munitions",
-        ["fuel"] = "Fuel",
-    };
-
-    private static string CostTip(string cls) => CostTips.TryGetValue(cls, out string? tip) ? tip : Format.TitleCase(cls);
-    private static string ReinforceTip(string cls) => ReinforceTips.TryGetValue(cls, out string? tip) ? tip : Format.TitleCase(cls);
 
     private List<(double Level, double? Xp)> VetLevels(SquadEntry s)
     {

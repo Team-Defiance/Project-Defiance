@@ -44,7 +44,7 @@
         <div class="d-flex gap-3 align-items-center cost-line">
             @foreach (var chip in Costs)
             {
-                <div class="cost"><span class="dot @chip.Dot"></span>@chip.Value</div>
+                <div class="cost cost-tip" title="@Format.CostTip(chip.Dot)"><span class="dot @chip.Dot"></span><span class="cost-value @chip.Dot">@chip.Value</span></div>
             }
         </div>
     }
@@ -64,7 +64,7 @@
                     <div class="d-flex gap-3 justify-content-end">
                         @foreach (var chip in block.Chips)
                         {
-                            <div class="cost"><span class="dot @chip.Dot"></span>@chip.Value</div>
+                            <div class="cost cost-tip" title="@Format.CostTip(chip.Dot)"><span class="dot @chip.Dot"></span><span class="cost-value @chip.Dot">@chip.Value</span></div>
                         }
                     </div>
                 }

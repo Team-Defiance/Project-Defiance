@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text.Json;
 using CoH2.Dps;
 
@@ -39,6 +40,13 @@ public sealed class SquadEntry
     public double? NumSlots { get; init; }
     public IReadOnlyList<string> SquadTypes { get; init; } = [];
     public IReadOnlyList<(string? TypeRef, double Num)> Loadout { get; init; } = [];
+    /// <summary>
+    /// Whether the squad can be reinforced. Multi-entity squads (infantry) can be topped up
+    /// until the loadout is full; a squad whose loadout holds a single entity — a vehicle, gun
+    /// or plane — is wiped when that entity is lost and must be rebuilt. Derived from the
+    /// exported loadout, never authored in manual.json.
+    /// </summary>
+    public bool CanReinforce => Loadout.Sum(l => l.Num) > 1;
     public IReadOnlyList<(string? Key, bool Resolves)> Weapons { get; init; } = [];
     public JsonElement Raw { get; init; }
 }

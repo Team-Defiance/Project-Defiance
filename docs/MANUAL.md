@@ -4,11 +4,11 @@
 numeric about a unit, building or weapon comes from `ebps.json`, `sbps.json` and `weapon.json`,
 and this file only holds copy and the costs the XML does not expose.
 
-Two copies exist and must stay identical:
+There is one copy — the file the Blazor site ships:
 
-- `WebTemplate/data/manual.json` — the authoring source, used by the static prototype.
-- `DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot/data/manual.json` — the copy
-  the Blazor site ships. Edit the first, then copy it here.
+- `DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot/data/manual.json`
+
+The old `WebTemplate` prototype mirror has been untracked from the repo; edit this file directly.
 
 ## Key rule
 
@@ -35,7 +35,9 @@ An entry whose key matches nothing renders as missing (`—`) on the site, so ne
 ```json
 "rifleman_squad_defiance": {
   "description": "The backbone of the US Army. Riflemen are expected to adapt and improvise no matter what stands in their way. They may not arrive with all the answers, but they usually find them before the day is over.",
+  "extra_text": "Can be upgraded with double M1918 BARs or dual M9 Bazooka Rocket Launchers.",
   "screen_name": "Riflemen",
+  "role": "Standard Infantry / Anti-Infantry",
   "cost": { "time": 25, "manpower": 280, "munitions": 0, "fuel": 0 },
   "reinforce": { "manpower": 28, "munitions": 0, "fuel": 0 },
   "veterancy": [
@@ -58,12 +60,15 @@ An entry whose key matches nothing renders as missing (`—`) on the site, so ne
 
 | Field | What the site does with it | Notes |
 | --- | --- | --- |
-| `description` | hero bullets, and the squad row on a faction page | string, `\n` = bullets |
+| `description` | hero paragraph, and the squad row on a faction page | plain string; the hero renders it as one paragraph, not bullets |
+| `extra_text` | muted line below the hero description | optional supporting note (e.g. upgrade hints); omitted when not authored |
 | `screen_name` | row title on faction pages; wins over the exported `ScreenName` | only worth authoring when the export value is unusable |
 | `cost` | sidebar **Costs** block | numbers; the block only renders if `time` or `manpower` is present |
-| `reinforce` | sidebar **Reinforce** block | numbers, same four keys; labels are title-cased (`fuel` → "Fuel") |
+| `reinforce` | sidebar **Reinforce** block | numbers, same four keys; labels are title-cased (`fuel` → "Fuel"). Eligibility is derived from the exported loadout, not authored: a squad whose loadout holds a single entity (vehicle, gun, plane) shows "Cannot be reinforced" and needs no `reinforce` field |
 | `veterancy` | sidebar rank list, matched to the exported rank | see below |
-| `image` | hero artwork, and the icon on faction and construct rows | site-root-relative path, see **Images** |
+| `role` | yellow line above the name on the unit detail hero | free-form combat role text; omitted when not authored |
+| `image` | the **portrait** on the unit detail hero | site-root-relative path, see **Images** |
+| `icon` | the small icon on faction rows and unit cards | site-root-relative path, see **Images** |
 | `upgrades` / `abilities` | the unit page tabs | deferred pass, shape below |
 
 Cost keys are always `time`, `manpower`, `munitions`, `fuel`. Unit entries use `cost`; tech tiers and
@@ -94,7 +99,7 @@ Levels and the XP needed to reach them are exported: `sbps.json` carries
 ```json
 "german": {
   "hq_buildings": {
-    "T1": {
+    "T0": {
       "building": "hq_mp",
       "name": "Kampfgruppe Hauptquartier",
       "hitpoint": 3000,
@@ -114,7 +119,8 @@ Levels and the XP needed to reach them are exported: `sbps.json` carries
 ```
 
 This block is authored because the exporter does not read building spawn lists or upgrade lists.
-Tier names (`T0`..`T4`) are free-form; the page lists them in file order.
+Tier names are free-form; the page lists them in file order. Defiance tech buildings start at
+Tier 0, so every faction's tier keys run `T0` upward.
 
 - `building` is the real `ebps` key.
 - `name` is hand-written copy — the game's locstrings are not in the repo.
@@ -122,7 +128,8 @@ Tier names (`T0`..`T4`) are free-form; the page lists them in file order.
   matching the export.
 - `units` and `upgrades[].key` are the real `spawner_ext` / `upgrade_ext` references.
 - A tier with no real structure keeps `hitpoint: null`, empty arrays and a `note`.
-- `image` is the structure's artwork (see **Images**).
+- `image` is the structure's large artwork, shown on the faction page building cards; tech tiers
+  also carry `icon` for appearances outside that page (see **Images**).
 - The faction object's own `image` is its badge: the emblem in the faction page header and the
   small badge on the index page's faction directory.
 
@@ -142,19 +149,37 @@ only. This belongs to the weapons pass.
 ## Images
 
 Every entry object — a faction, a unit, a faction tech tier, an upgrade or ability item, a weapon —
-may carry one `image` field:
+may carry an `image` field. **Unit and structure entries carry two fields**: the game ships each
+unit and building as a small icon and a large portrait, so
 
 ```json
-"rifleman_squad_defiance": { "image": "img/units/rifleman.png", "description": "..." }
+"rifleman_squad_defiance": {
+  "icon": "img/units/Icons_units_unit_aef_riflemen.png",
+  "image": "img/units/Icons_portraits_unit_aef_rifleman_s_portrait.png",
+  "description": "..."
+}
 ```
 
+```json
+"T0": {
+  "building": "german_hq_mp",
+  "icon": "img/structures/Icons_buildings_building_german_hq.png",
+  "image": "img/structures/Icons_portraits_building_german_headquarters_s_portrait.png",
+  ...
+}
+```
+
+- `image` is the large artwork: the unit detail page hero portrait, the faction badge, and the
+  faction page building cards. `icon` is the small artwork and is used wherever a unit or structure
+  appears **outside** its detail page — faction page unit rows, `/units` cards, construct rows.
+- A portrait is never squeezed into a row and an icon is never blown up into the hero: each field
+  falls back to the placeholder on its own, so authoring one without the other degrades cleanly.
 - The value is a path relative to the site root, so it resolves against
   `DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot/`. Art lives under
   `wwwroot/img/` (`img/factions/…`, `img/units/…`, `img/structures/…`, `img/icons/…`).
-- All art is hand-authored. The site never guesses a filename: an entry without `image` shows the
-  placeholder logo (`img/defdeflogo_border.png`), and nothing renders a path that does not exist.
-- The field is per entry, so the same unit can use different crops in different places only by
-  changing that one value.
+- All art is hand-authored. The site never guesses a filename: an entry without `image`/`icon`
+  shows the placeholder logo (`img/defdeflogo_border.png`), and nothing renders a path that does
+  not exist.
 
 ## Deferred
 

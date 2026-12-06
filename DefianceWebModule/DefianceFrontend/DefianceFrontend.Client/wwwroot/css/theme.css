@@ -98,6 +98,27 @@ hr {
   aspect-ratio: 1 / 1;
 }
 
+/* Large unit portrait, detail-page hero only */
+.unit-portrait {
+  width: 8rem;
+  height: 10rem;
+  object-fit: contain;
+}
+
+@media (max-width: 991.98px) {
+  .unit-portrait {
+    width: 5rem;
+    height: 6.25rem;
+  }
+}
+
+/* Authored combat role line, shown above the unit name in the hero */
+.unit-role {
+  color: #ffd24a;
+  font-weight: 700;
+  margin-bottom: .35rem;
+}
+
 /* Right column alignment (anchor's later rule wins: min-width 95px) */
 .accordion-body .text-end {
   min-width: 95px;

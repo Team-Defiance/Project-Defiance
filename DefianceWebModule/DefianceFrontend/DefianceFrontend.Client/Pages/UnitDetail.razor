@@ -54,11 +54,15 @@ else
     var title = Format.Title(Format.JsonStr(manual, "screen_name"), squad.ScreenName, squad.Key,
         "defiance", "ai", "mp", "defunc");
     var image = Format.ImageSrc(manual);
+    var badge = Format.ImageSrc(ManualFor(faction));
+    var role = Format.JsonStr(manual, "role");
+    var desc = DescText(manual);
+    var extra = Format.JsonStr(manual, "extra_text");
 
     <main class="container-xl my-4">
 
-        <UnitHero Key="@squad.Key" Title="@title" Image="@image" UnitClass="@UnitClass(squad)"
-                  Lines="@DescLines(manual)" Faction="@faction" />
+        <UnitHero Key="@squad.Key" Title="@title" Image="@image" Badge="@badge" Role="@role" UnitClass="@UnitClass(squad)"
+                  Description="@desc" ExtraText="@extra" Faction="@faction" />
 
         <div class="row g-4">
 
@@ -134,13 +138,11 @@ else
         return Data.Entities.TryGetValue(last, out JsonElement e) ? e : null;
     }
 
-    /// Description lines for the hero; manual entries hold one multi-line string, else a placeholder.
-    private static IReadOnlyList<string> DescLines(JsonElement manual)
+    /// Hero description as one paragraph; manual entries hold the full string, else a placeholder.
+    private static string DescText(JsonElement manual)
     {
         var desc = Format.JsonStr(manual, "description");
-        if (string.IsNullOrEmpty(desc)) return ["Description not authored yet"];
-        var lines = desc.Split('\n').Where(x => x.Length > 0).ToList();
-        return lines.Count == 0 ? ["Description not authored yet"] : lines;
+        return string.IsNullOrEmpty(desc) ? "Description not authored yet" : desc;
     }
 
 

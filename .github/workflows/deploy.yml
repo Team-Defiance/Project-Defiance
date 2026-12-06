@@ -33,15 +33,11 @@ jobs:
       - name: Regenerate exporter data
         run: dotnet run --project exporter/DefianceExporter -c Release -- "${{ github.workspace }}"
 
-      - name: Copy data and template assets into the client
+      - name: Copy exporter data into the client
         run: |
           client=DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot
-          mkdir -p "$client/data" "$client/css" "$client/js" "$client/img"
+          mkdir -p "$client/data"
           cp exporter/out/weapon.json exporter/out/ebps.json exporter/out/sbps.json exporter/out/index.json "$client/data/"
-          cp WebTemplate/data/manual.json "$client/data/"
-          cp WebTemplate/css/theme.css "$client/css/"
-          cp WebTemplate/js/bootstrap.bundle.min.js "$client/js/"
-          cp WebTemplate/img/defdeflogo_border.png "$client/img/"
 
       - name: Publish Blazor WASM
         run: dotnet publish DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/DefianceFrontend.Client.csproj -c Release -o web
