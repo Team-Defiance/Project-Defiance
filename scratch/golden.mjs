@@ -1,13 +1,14 @@
 // Parity harness: runs the REFERENCE engine.js + pages.js (read-only) in a stubbed
-// Node context over scratch/fixtures.json and writes golden values to scratch/golden.json.
-// The C# CoH2.Dps.Tests assert the C# engine reproduces these numbers exactly.
+// Node context over the committed fixtures and writes golden values back to
+// exporter/CoH2.Dps.Tests/data/. The C# CoH2.Dps.Tests assert the C# engine
+// reproduces these numbers exactly; commit both files after regenerating.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
 const REF = 'D:/ProgrammingProjects/COH2-VeLas-DPS';
-const SCRATCH = 'C:/Mod/Project-Defiance/scratch';
-const fx = JSON.parse(fs.readFileSync(path.join(SCRATCH, 'fixtures.json'), 'utf8'));
+const DATA = 'C:/Mod/Project-Defiance/exporter/CoH2.Dps.Tests/data';
+const fx = JSON.parse(fs.readFileSync(path.join(DATA, 'fixtures.json'), 'utf8'));
 
 function el() {
   return {
@@ -115,6 +116,6 @@ JSON.stringify(out);
 `;
 
 const result = vm.runInNewContext(script, ctx);
-fs.writeFileSync(path.join(SCRATCH, 'golden.json'), result);
+fs.writeFileSync(path.join(DATA, 'golden.json'), result);
 const parsed = JSON.parse(result);
 console.log(`golden.json: dps=${parsed.dps.length} ballistic=${parsed.ballistic.length} dot=${parsed.dot.length} modifiers=${parsed.modifiers.length}`);
