@@ -3,20 +3,20 @@
 
 <div class="mb-3">
     <div class="label mb-1">Weapon Tracking</div>
-    <svg class="chart-svg" viewBox="0 0 @W @DynamicVizH" role="img" aria-label="Fire cone and gun traverse arc from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+    <svg class="chart-svg" viewBox="0 0 @Px(W) @Px(DynamicVizH)" role="img" aria-label="Fire cone and gun traverse arc from the gunner, shot scatter trapezoid and AoE circle centred on the target">
         @if (Traverse && MaxRange > 0)
         {
             <polygon class="traverse-wedge" points="@WedgePoints(TraverseFrom, TraverseTo)"></polygon>
-            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseFrom)" y2="@EdgeY(TraverseFrom)"></line>
-            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseTo)" y2="@EdgeY(TraverseTo)"></line>
+            <line class="traverse-edge" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@EdgeX(TraverseFrom)" y2="@EdgeY(TraverseFrom)"></line>
+            <line class="traverse-edge" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@EdgeX(TraverseTo)" y2="@EdgeY(TraverseTo)"></line>
         }
         @if (Fan && MaxRange > 0)
         {
             <polygon class="track-wedge" points="@WedgePoints(ConeFrom, ConeTo)"></polygon>
-            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeFrom)" y2="@EdgeY(ConeFrom)"></line>
-            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeTo)" y2="@EdgeY(ConeTo)"></line>
+            <line class="track-edge" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@EdgeX(ConeFrom)" y2="@EdgeY(ConeFrom)"></line>
+            <line class="track-edge" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@EdgeX(ConeTo)" y2="@EdgeY(ConeTo)"></line>
         }
-        <line class="chart-axis" x1="@Gx" y1="@DynamicGy" x2="@TargetX()" y2="@DynamicGy"></line>
+        <line class="chart-axis" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@TargetX()" y2="@Px(DynamicGy)"></line>
         
         @if (IsBallistic && Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
         {
@@ -25,17 +25,17 @@
         
         @if (IsBallistic && AoeMeters > 0 && TargetDistance > 0)
         {
-            <circle class="aoe-circle" cx="@TargetX()" cy="@DynamicGy" r="@AoePx()"></circle>
+            <circle class="aoe-circle" cx="@TargetX()" cy="@Px(DynamicGy)" r="@AoePx()"></circle>
         }
         
-        <circle class="viz-target" cx="@TargetX()" cy="@DynamicGy" r="3"><title>target</title></circle>
+        <circle class="viz-target" cx="@TargetX()" cy="@Px(DynamicGy)" r="3"><title>target</title></circle>
         <text class="chart-text" x="@TargetX()" y="@DistY()" text-anchor="middle">d = @Num(TargetDistance) m</text>
     </svg>
     
     @if (IsBallistic)
     {
         <div class="d-flex align-items-center gap-2 mt-2">
-            <input type="range" class="form-range" min="@MinRange" max="@MaxRange" step="1" value="@TargetDistance" @oninput="OnInput" aria-label="Target distance" />
+            <input type="range" class="form-range" min="@Px(MinRange)" max="@Px(MaxRange)" step="1" value="@Px(TargetDistance)" @oninput="OnInput" aria-label="Target distance" />
             <span class="mono text-accent" style="min-width: 50px; text-align: right;">@Num(TargetDistance) m</span>
         </div>
         @if (Trap && HasFow)
