@@ -2,6 +2,10 @@
 	<group name="ability_bag">
 		<group name="action_list">
 			<list name="end_self_actions">
+				<template_reference name="action" value="action\force_reload_action">
+					<int name="hardpoint_index" value="1" />
+					<uniqueid name="id" value="1073804210" />
+				</template_reference>
 			</list>
 			<list name="end_target_actions">
 			</list>
@@ -43,7 +47,7 @@
 							<string name="modifier_id" value="" />
 							<string name="target_type_name" value="" />
 							<enum name="usage_type" value="addition" />
-							<float name="value" value="1" />
+							<float name="value" value="0.8" />
 							<instance_reference name="tooltip" value="modifier_tooltip\capture_revert_rate_squad_modifier" />
 						</template_reference>
 					</list>
@@ -196,8 +200,8 @@
 			<template_reference name="target_special_validation" value="type_ability_target_type\all">
 			</template_reference>
 		</group>
-		<float name="toggled_recharge_time_off" value="3" />
-		<float name="toggled_recharge_time_on" value="3" />
+		<float name="toggled_recharge_time_off" value="5" />
+		<float name="toggled_recharge_time_on" value="5" />
 		<group name="ui_cursor">
 			<string name="cursor_bad" value="modal_ability_cancel" />
 			<string name="cursor_good" value="modal_ability" />

@@ -1,0 +1,49 @@
+@* Unit identity, CoH3stats-style: portrait left, name/key/description in the middle, faction
+   badge on the right. The badge is hidden below the lg breakpoint. *@
+<div class="card p-3 mb-3">
+    <div class="row align-items-center g-3">
+
+        <div class="col-auto text-center">
+            <img src="@Image" class="unit-portrait" alt="@Title portrait">
+        </div>
+
+        <div class="col">
+            @if (!string.IsNullOrEmpty(Role))
+            {
+                <div class="unit-role">@Role</div>
+            }
+            <div class="d-flex align-items-baseline gap-2">
+                <h1 class="mb-0">@Title</h1>
+            </div>
+            <div class="key mono mt-1">@Key</div>
+            <p class="mb-0 mt-2">@Description</p>
+            @if (!string.IsNullOrEmpty(ExtraText))
+            {
+                <div class="text-muted mt-2">@ExtraText</div>
+            }
+        </div>
+
+        <div class="col-auto text-center d-none d-lg-block">
+            <img src="@Badge" class="emblem" alt="@Factions.Label(Faction) emblem">
+            <div class="label mt-1">@Factions.Label(Faction)</div>
+        </div>
+
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Key { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "";
+    /// Authored portrait for the unit; the placeholder logo when the entry has none.
+    [Parameter] public string Image { get; set; } = Format.PlaceholderImage;
+    /// Authored combat role (e.g. "Standard Infantry / Anti-Infantry"); omitted when not written.
+    [Parameter] public string? Role { get; set; }
+    /// Authored faction badge shown on the right; hidden on mobile.
+    [Parameter] public string Badge { get; set; } = Format.PlaceholderImage;
+    [Parameter] public string UnitClass { get; set; } = "";
+    /// Authored description, rendered as one paragraph; the placeholder when not written.
+    [Parameter] public string Description { get; set; } = "";
+    /// Authored extra note shown as muted text below the description; omitted when not written.
+    [Parameter] public string? ExtraText { get; set; }
+    [Parameter] public string Faction { get; set; } = "";
+}

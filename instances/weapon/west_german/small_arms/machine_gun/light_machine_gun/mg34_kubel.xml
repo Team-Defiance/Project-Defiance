@@ -106,7 +106,7 @@
 			<bool name="share_parent_anim" value="False" />
 			<bool name="single_handed_weapon" value="False" />
 			<bool name="substitute_weapon" value="False" />
-			<bool name="support_weapon" value="True" />
+			<bool name="support_weapon" value="False" />
 			<bool name="surprises_idle" value="False" />
 			<bool name="piercing" value="False" />
 			<float name="reaction_radius" value="0" />
@@ -127,7 +127,7 @@
 				<float name="min" value="0.7" />
 			</group>
 			<group name="incremental_target_table">
-				<float name="accuracy_multiplier" value="1.08" />
+				<float name="accuracy_multiplier" value="1.06" />
 				<group name="search_radius">
 					<float name="far" value="10" />
 					<float name="near" value="6" />
@@ -296,12 +296,12 @@
 			</list>
 		</group>
 		<float name="flinch_radius" value="0" />
-		<string name="fx_action_target_name" value="lmg_mg34_target" />
+		<string name="fx_action_target_name" value="pintle_mg42_gunner_target" />
 		<bool name="fx_always_visible" value="False" />
 		<float name="fx_building_hit_delay" value="0" />
 		<float name="fx_delay_in_building" value="0" />
 		<string name="fx_munition_name" value="hmg" />
-		<string name="fx_tracer_name" value="fx_lmg_mg34_tracer" />
+		<string name="fx_tracer_name" value="pintle_mg34_tracer" />
 		<float name="fx_tracer_speed" value="75" />
 		<bool name="fx_use_building_panel_normal" value="True" />
 		<locstring name="help_text" value="0" />
@@ -418,10 +418,10 @@
 			<float name="fire_cone_angle" value="3" />
 			<group name="normal">
 				<float name="max_down" value="-90" />
-				<float name="max_left" value="-90" />
-				<float name="max_right" value="90" />
+				<float name="max_left" value="-35" />
+				<float name="max_right" value="35" />
 				<float name="max_up" value="45" />
-				<float name="speed_horizontal" value="120" />
+				<float name="speed_horizontal" value="25" />
 				<float name="speed_vertical" value="60" />
 			</group>
 			<float name="pivot_end_time" value="0" />

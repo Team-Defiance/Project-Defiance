@@ -1,0 +1,66 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm border-bottom">
+        <div class="container-fluid container-xl">
+            <a class="navbar-brand d-flex align-items-center" href="@Nav.BaseUri">
+                <img src="img/defdeflogo_border.png" width="34" height="34" alt="Defiance logo" class="me-2">
+                <span class="h4 mb-0 text-light">Defiance</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-light" href="#" role="button" aria-expanded="false" data-bs-toggle="dropdown">Factions</a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="faction/soviet">Soviet Union</a></li>
+                            <li><a class="dropdown-item" href="faction/german">Wehrmacht</a></li>
+                            <li><a class="dropdown-item" href="faction/aef">US Forces</a></li>
+                            <li><a class="dropdown-item" href="faction/british">UK Forces</a></li>
+                            <li><a class="dropdown-item" href="faction/west_german">Oberkommando West</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link text-light" href="units">Units</a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="faq">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+@Body
+
+<footer class="bg-dark text-light mt-5 pt-4 pb-2 border-top">
+    <div class="container-xl">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <h5>Defiance Stats</h5>
+                <p class="text-muted small">A stats dump page for all things Defiance related.</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h5>Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-decoration-none text-muted">GitHub</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h5>Connect</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" class="text-decoration-none text-muted">Discord</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="text-center border-top pt-3 mt-3">
+            <p class="text-muted small mb-2">COPYRIGHT LOLOLOLOLOL</p>
+            <p class="text-muted small mb-2">
+                The Company of Heroes is a registered trademark of Relic Entertainment.
+                The COH images and other assets are owned by Relic Entertainment.
+                CoH2: Defiance is a fan-made mod and is not affiliated with or endorsed by Relic Entertainment.
+            </p>
+            <p class="text-muted small mb-0">This site is heavily inspired by CoH3 Stats and the now defunct CoH2.win.</p>
+        </div>
+    </div>
+</footer>

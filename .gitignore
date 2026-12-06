@@ -1,4 +1,17 @@
 *.sga
+DISCREPANCIES.md
+
+# Static prototype mirror — untracked, kept locally only
+WebTemplate/
+
+# Local verification scratch: throwaway Chrome profiles, screenshots, temp dumps
+scratch/chrome-*/
+scratch/v-*/
+scratch/shot-*.png
+scratch/dump-*.html
+
+# Session checkpoint doc — regenerated per chat session, not versioned
+docs/CHECKPOINT.md
 
 # =========================
 # Visual Studio / IDE files
@@ -15,22 +28,7 @@ DefianceWebModule/.vs/
 # =========================
 # Build artifacts (backend + frontend)
 # =========================
-# Backend
-DefianceWebModule/DefianceBackendAPI/bin/
-DefianceWebModule/DefianceBackendAPI/obj/
-DefianceWebModule/ModImporter/bin/
-DefianceWebModule/ModImporter/obj/
-DefianceWebModule/ModImporter.CLI/bin/
-DefianceWebModule/ModImporter.CLI/obj/
-
-# Frontend
-DefianceWebModule/DefianceFrontend/DefianceFrontend/bin/
-DefianceWebModule/DefianceFrontend/DefianceFrontend/obj/
-DefianceWebModule/DefianceFrontend/DefianceFrontend/wwwroot/_framework/
-DefianceWebModule/DefianceFrontend/DefianceFrontend/wwwroot/_bin/
-DefianceWebModule/DefianceFrontend/DefianceFrontend/wwwroot/**/*.map
-DefianceWebModule/DefianceFrontend/DefianceFrontend/wwwroot/_content/
-
+# Frontend (standalone Blazor WASM)
 DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/bin/
 DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/obj/
 DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot/_framework/
@@ -45,6 +43,13 @@ publish/
 *.publish/
 *.deploy/
 *.deploy.cmd
+
+# =========================
+# Defiance exporter: build artifacts and regenerated logs
+# =========================
+exporter/**/bin/
+exporter/**/obj/
+exporter/**/.vs/
 
 # =========================
 # NuGet packages

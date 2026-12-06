@@ -1,0 +1,152 @@
+@page "/unit/{Key}"
+@using System.Text.Json
+@inject DataStore Data
+
+@if (!Data.Ready)
+{
+    <main class="container-xl my-4">
+        <p class="text-muted mono">Loading data…</p>
+    </main>
+}
+else if (Squad is null)
+{
+    <main class="container-xl my-4">
+
+        <div class="card p-3 mb-3">
+            <div class="row align-items-center g-3">
+                <div class="col-lg">
+                    <div class="crumb mb-1">unit</div>
+                    <h1 class="mb-0">Unit not found</h1>
+                    <div class="key mono mt-1">@Key</div>
+                    <ul class="mb-0 mt-2 ps-3">
+                        <li>Blueprint not in exports. <a href="units">Browse all units</a></li>
+                    </ul>
+                </div>
+                <div class="col-auto text-center">
+                    <img src="img/defdeflogo_border.png" class="emblem" alt="Faction emblem">
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" type="button" role="tab">Stats</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" role="tabpanel">
+                        <div class="label">No data.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+}
+else
+{
+    var squad = Squad!;
+    var manual = ManualFor(squad.Key);
+    var entity = EntityOf(squad);
+    var faction = squad.Faction ?? "";
+    var title = Format.Title(Format.JsonStr(manual, "screen_name"), squad.ScreenName, squad.Key,
+        "defiance", "ai", "mp", "defunc");
+    var image = Format.ImageSrc(manual);
+    var badge = Format.ImageSrc(ManualFor(faction));
+    var role = Format.JsonStr(manual, "role");
+    var desc = DescText(manual);
+    var extra = Format.JsonStr(manual, "extra_text");
+
+    <main class="container-xl my-4">
+
+        <UnitHero Key="@squad.Key" Title="@title" Image="@image" Badge="@badge" Role="@role" UnitClass="@UnitClass(squad)"
+                  Description="@desc" ExtraText="@extra" Faction="@faction" />
+
+        <div class="row g-4">
+
+            <!-- Left column: active tab content -->
+            <div class="col-lg-8">
+
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    @foreach (var (name, label) in Tabs)
+                    {
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @(name == _tab ? "active" : "")" type="button" role="tab" @onclick="() => OpenTab(name)">@label</button>
+                        </li>
+                    }
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" role="tabpanel">
+                        @switch (_tab)
+                        {
+                            case "stats":
+                                <StatsPanel Squad="@squad" Entity="@entity" Title="@title" UnitClass="@UnitClass(squad)" />
+                                break;
+                            case "upgrades":
+                                <ManualPanel Manual="@manual" Name="upgrades" EmptyLabel="Upgrades are not authored yet." />
+                                break;
+                            case "abilities":
+                                <ManualPanel Manual="@manual" Name="abilities" EmptyLabel="Abilities are not authored yet." />
+                                break;
+                            case "construct":
+                                <ConstructPanel Squad="@squad" />
+                                break;
+                            case "weapons":
+                                <WeaponPanel Squad="@squad" />
+                                break;
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: costs, HP bars, veterancy — shared across tabs -->
+            <div class="col-lg-4">
+                <UnitSidebar Squad="@squad" Manual="@manual" />
+            </div>
+
+        </div>
+
+    </main>
+}
+
+@code {
+    [Parameter] public string Key { get; set; } = "";
+
+    private string _tab = "stats";
+    private static readonly (string Name, string Label)[] Tabs =
+        [("stats", "Stats"), ("upgrades", "Upgrades"), ("abilities", "Abilities"), ("construct", "Can Construct"), ("weapons", "Weapons")];
+
+    protected override async Task OnInitializedAsync() => await Data.LoadAsync();
+
+    private void OpenTab(string tab) => _tab = tab;
+
+    private SquadEntry? Squad =>
+        Data.Squads.TryGetValue(Key, out SquadEntry? s) ? s : null;
+
+    private JsonElement ManualFor(string key) => Data.Manual.TryGetValue(key, out JsonElement m) ? m : default;
+
+    private JsonElement? EntityOf(SquadEntry s) =>
+        EntityFor(s.Loadout.Count > 0 ? s.Loadout[0].TypeRef : null);
+
+    private JsonElement? EntityFor(string? typeRef)
+    {
+        if (string.IsNullOrEmpty(typeRef)) return null;
+        var last = typeRef.Split('\\').Last();
+        return Data.Entities.TryGetValue(last, out JsonElement e) ? e : null;
+    }
+
+    /// Hero description as one paragraph; manual entries hold the full string, else a placeholder.
+    private static string DescText(JsonElement manual)
+    {
+        var desc = Format.JsonStr(manual, "description");
+        return string.IsNullOrEmpty(desc) ? "Description not authored yet" : desc;
+    }
+
+
+    private static string UnitClass(SquadEntry s) =>
+        s.SquadTypes.Count == 0 ? "squad" : string.Join(", ", s.SquadTypes.Select(t => t.Replace('_', ' ')));
+
+}

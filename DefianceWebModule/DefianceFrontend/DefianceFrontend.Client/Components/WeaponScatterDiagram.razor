@@ -1,0 +1,193 @@
+@using CoH2.Dps
+@using System.Globalization
+
+<div class="mb-3">
+    <div class="label mb-1">Weapon Tracking</div>
+    <svg class="chart-svg" viewBox="0 0 @W @DynamicVizH" role="img" aria-label="Fire cone and gun traverse arc from the gunner, shot scatter trapezoid and AoE circle centred on the target">
+        @if (Traverse && MaxRange > 0)
+        {
+            <polygon class="traverse-wedge" points="@WedgePoints(TraverseFrom, TraverseTo)"></polygon>
+            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseFrom)" y2="@EdgeY(TraverseFrom)"></line>
+            <line class="traverse-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(TraverseTo)" y2="@EdgeY(TraverseTo)"></line>
+        }
+        @if (Fan && MaxRange > 0)
+        {
+            <polygon class="track-wedge" points="@WedgePoints(ConeFrom, ConeTo)"></polygon>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeFrom)" y2="@EdgeY(ConeFrom)"></line>
+            <line class="track-edge" x1="@Gx" y1="@DynamicGy" x2="@EdgeX(ConeTo)" y2="@EdgeY(ConeTo)"></line>
+        }
+        <line class="chart-axis" x1="@Gx" y1="@DynamicGy" x2="@TargetX()" y2="@DynamicGy"></line>
+        
+        @if (IsBallistic && Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
+        {
+            <polygon class="scatter-trap" points="@TrapPoints()"></polygon>
+        }
+        
+        @if (IsBallistic && AoeMeters > 0 && TargetDistance > 0)
+        {
+            <circle class="aoe-circle" cx="@TargetX()" cy="@DynamicGy" r="@AoePx()"></circle>
+        }
+        
+        <circle class="viz-target" cx="@TargetX()" cy="@DynamicGy" r="3"><title>target</title></circle>
+        <text class="chart-text" x="@TargetX()" y="@DistY()" text-anchor="middle">d = @Num(TargetDistance) m</text>
+    </svg>
+    
+    @if (IsBallistic)
+    {
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <input type="range" class="form-range" min="@MinRange" max="@MaxRange" step="1" value="@TargetDistance" @oninput="OnInput" aria-label="Target distance" />
+            <span class="mono text-accent" style="min-width: 50px; text-align: right;">@Num(TargetDistance) m</span>
+        </div>
+        @if (Trap && HasFow)
+        {
+            <div class="d-flex align-items-center gap-2 mt-1">
+                <input type="checkbox" class="form-check-input" id="fow-@FieldId" @bind="_fow" />
+                <label class="key mono" for="fow-@FieldId">Fog of War (angle ×@Num(FowAngleMultiplier), distance ×@Num(FowDistanceMultiplier))</label>
+            </div>
+        }
+        @if (Trap)
+        {
+            <div class="key mono mt-1 text-muted">
+                Distance Scatter Depth: ±@Num(Ys) m | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m
+                @if (_fow)
+                {
+                    <span class="text-accent"> · FoW</span>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="key mono mt-2 text-muted" style="font-style: italic;">Small arms use a hit-chance roll.</div>
+    }
+    
+    <div class="key mt-1">@VizLabel</div>
+</div>
+
+@code {
+    private const double W = 640, Gx = 8, Rad = Math.PI / 180;
+
+    [Parameter] public bool IsBallistic { get; set; }
+    [Parameter] public double MinRange { get; set; }
+    [Parameter] public double MaxRange { get; set; }
+    [Parameter] public double TargetDistance { get; set; }
+    [Parameter] public EventCallback<double> TargetChanged { get; set; }
+
+    [Parameter] public bool Fan { get; set; }
+    [Parameter] public bool Traverse { get; set; }
+    [Parameter] public bool Trap { get; set; }
+    [Parameter] public double ConeFrom { get; set; }
+    [Parameter] public double ConeTo { get; set; }
+    [Parameter] public double TraverseFrom { get; set; }
+    [Parameter] public double TraverseTo { get; set; }
+    [Parameter] public double AngleScatterDeg { get; set; }
+    [Parameter] public double ScatterRatio { get; set; }
+    [Parameter] public double ScatterMax { get; set; }
+    [Parameter] public double FowAngleMultiplier { get; set; } = 1;
+    [Parameter] public double FowDistanceMultiplier { get; set; } = 1;
+    [Parameter] public string FieldId { get; set; } = "scatter";
+    [Parameter] public double AoeMeters { get; set; }
+    [Parameter] public string VizLabel { get; set; } = "";
+
+    private bool _fow;
+    private bool HasFow => FowAngleMultiplier != 1 || FowDistanceMultiplier != 1;
+
+    // Scatter geometry, with fog-of-war multipliers applied when toggled.
+    // Distance scatter stays capped by distance_scatter_max in both states.
+    private double AngleDeg() => AngleScatterDeg * (_fow ? FowAngleMultiplier : 1);
+    private double Ratio() => ScatterRatio * (_fow ? FowDistanceMultiplier : 1);
+    private double YsAt(double d) => Math.Min(Ratio() * d, ScatterMax);
+    private double TanA() => Math.Tan(AngleDeg() * Rad);
+
+    private double Ys => YsAt(TargetDistance);
+    private double XminM => Math.Max(0, (TargetDistance - Ys) * TanA());
+    private double XmaxM => (TargetDistance + Ys) * TanA();
+
+    private double Scale()
+    {
+        double maxVisual = MaxRange + YsAt(MaxRange);
+        return maxVisual > 0 ? (W - 30) / maxVisual : 10;
+    }
+
+    // Dynamically grow the canvas height if the scatter box gets too tall.
+    // Math.Max(240, ...) ensures normal weapons still have a nice baseline height.
+    private const double WedgeHalfCapPx = 230;
+
+    private double DynamicVizH
+    {
+        get
+        {
+            double s = Scale();
+
+            double trapHalf = (IsBallistic && Trap && XmaxMAtMaxRange > 0)
+                ? XmaxMAtMaxRange * s
+                : 0;
+
+            double wedgeHalfRaw = 0;
+            if (Traverse && MaxRange > 0)
+                wedgeHalfRaw = Math.Max(wedgeHalfRaw, MaxRange * s * MaxAbsSin(TraverseFrom, TraverseTo));
+            if (Fan && MaxRange > 0)
+                wedgeHalfRaw = Math.Max(wedgeHalfRaw, MaxRange * s * MaxAbsSin(ConeFrom, ConeTo));
+
+            double wedgeHalf = Math.Min(wedgeHalfRaw, WedgeHalfCapPx);
+
+            double half = Math.Max(trapHalf, wedgeHalf);
+            return Math.Max(240, (half + 20) * 2);
+        }
+    }
+
+    private double XmaxMAtMaxRange => (MaxRange + YsAt(MaxRange)) * TanA();
+
+    // max |sin(θ)| over [from, to]; = 1 iff the arc contains any 90° + 180°k.
+    private static double MaxAbsSin(double from, double to)
+    {
+        if (from > to) (from, to) = (to, from);
+        double kMin = Math.Ceiling((from - 90) / 180);
+        double kMax = Math.Floor((to - 90) / 180);
+        if (kMin <= kMax) return 1;
+        return Math.Max(Math.Abs(Math.Sin(from * Rad)), Math.Abs(Math.Sin(to * Rad)));
+    }
+    
+    // Center the gunner vertically in the dynamic canvas
+    private double DynamicGy => DynamicVizH / 2;
+
+    private string TargetX() => Px(Gx + TargetDistance * Scale());
+    private string DistY() => Px(Math.Min(DynamicGy + XmaxM * Scale() + 16, DynamicVizH - 8));
+    private string AoePx() => Px(AoeMeters * Scale());
+
+    private string WedgePoints(double from, double to)
+    {
+        double r = MaxRange * Scale();
+        var pts = new List<string> { $"{Px(Gx)},{Px(DynamicGy)}" };
+        pts.Add($"{Px(Gx + r * Math.Cos(from * Rad))},{Px(DynamicGy + r * Math.Sin(from * Rad))}");
+        double step = Math.Max((to - from) / 24, 1);
+        for (double th = from + step; th < to; th += step)
+            pts.Add($"{Px(Gx + r * Math.Cos(th * Rad))},{Px(DynamicGy + r * Math.Sin(th * Rad))}");
+        pts.Add($"{Px(Gx + r * Math.Cos(to * Rad))},{Px(DynamicGy + r * Math.Sin(to * Rad))}");
+        return string.Join(" ", pts);
+    }
+
+    private string EdgeX(double deg) => Px(Gx + MaxRange * Scale() * Math.Cos(deg * Rad));
+    private string EdgeY(double deg) => Px(DynamicGy + MaxRange * Scale() * Math.Sin(deg * Rad));
+
+    private string TrapPoints()
+    {
+        double s = Scale();
+        double xN = Gx + (TargetDistance - Ys) * s, xF = Gx + (TargetDistance + Ys) * s;
+        return string.Join(" ",
+            $"{Px(xN)},{Px(DynamicGy - XminM * s)}",
+            $"{Px(xF)},{Px(DynamicGy - XmaxM * s)}",
+            $"{Px(xF)},{Px(DynamicGy + XmaxM * s)}",
+            $"{Px(xN)},{Px(DynamicGy + XminM * s)}");
+    }
+
+    private static string Px(double v) => Math.Round(v, 1).ToString(CultureInfo.InvariantCulture);
+    private static string Num(double v) =>
+        double.IsFinite(v) ? (DpsEngine.Round(v * 100) / 100).ToString(CultureInfo.InvariantCulture) : "—";
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        if (double.TryParse(System.Convert.ToString(e.Value), NumberStyles.Float, CultureInfo.InvariantCulture, out double v))
+            TargetChanged.InvokeAsync(v);
+    }
+}
