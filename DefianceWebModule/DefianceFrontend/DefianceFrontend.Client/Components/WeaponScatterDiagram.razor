@@ -111,7 +111,42 @@
 
     // Dynamically grow the canvas height if the scatter box gets too tall.
     // Math.Max(240, ...) ensures normal weapons still have a nice baseline height.
-    private double DynamicVizH => Math.Max(240, ((MaxRange + YsAt(MaxRange)) * TanA() * Scale() + 20) * 2);
+    private const double WedgeHalfCapPx = 230;
+
+    private double DynamicVizH
+    {
+        get
+        {
+            double s = Scale();
+
+            double trapHalf = (IsBallistic && Trap && XmaxMAtMaxRange > 0)
+                ? XmaxMAtMaxRange * s
+                : 0;
+
+            double wedgeHalfRaw = 0;
+            if (Traverse && MaxRange > 0)
+                wedgeHalfRaw = Math.Max(wedgeHalfRaw, MaxRange * s * MaxAbsSin(TraverseFrom, TraverseTo));
+            if (Fan && MaxRange > 0)
+                wedgeHalfRaw = Math.Max(wedgeHalfRaw, MaxRange * s * MaxAbsSin(ConeFrom, ConeTo));
+
+            double wedgeHalf = Math.Min(wedgeHalfRaw, WedgeHalfCapPx);
+
+            double half = Math.Max(trapHalf, wedgeHalf);
+            return Math.Max(240, (half + 20) * 2);
+        }
+    }
+
+    private double XmaxMAtMaxRange => (MaxRange + YsAt(MaxRange)) * TanA();
+
+    // max |sin(θ)| over [from, to]; = 1 iff the arc contains any 90° + 180°k.
+    private static double MaxAbsSin(double from, double to)
+    {
+        if (from > to) (from, to) = (to, from);
+        double kMin = Math.Ceiling((from - 90) / 180);
+        double kMax = Math.Floor((to - 90) / 180);
+        if (kMin <= kMax) return 1;
+        return Math.Max(Math.Abs(Math.Sin(from * Rad)), Math.Abs(Math.Sin(to * Rad)));
+    }
     
     // Center the gunner vertically in the dynamic canvas
     private double DynamicGy => DynamicVizH / 2;
