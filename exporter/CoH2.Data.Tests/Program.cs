@@ -146,6 +146,9 @@ static class Program
         Eq(2, e.Hardpoints[1].Slot, "slot 2");
         Eq(1.0, e.Hardpoints[1].ParentHardpoint, "slot 2 parent_hardpoint 1");
         Eq("dt_t70_coax_defiance", e.Hardpoints[1].Weapons[0].Key, "slot 2 weapon key");
+        Eq(0.9, reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\stalin_tank\is2.xml")).Record.DamageReceivedMultiplier,
+            "modifier_apply_ext received_damage_modifier multiplication value (IS-2 EHP = 990 ÷ 0.9)");
+        Eq<double?>(null, e.DamageReceivedMultiplier, "entity without modifier_apply_ext exports null");
 
         // ---------- sbps: m21_mortar_halftrack_squad_defiance ----------
         var s = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\doctrine\m21_mortar_halftrack_squad_defiance.xml")).Record;

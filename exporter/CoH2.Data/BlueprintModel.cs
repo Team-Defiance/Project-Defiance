@@ -207,6 +207,7 @@ public sealed record EntityRecord
     public required double? Hitpoints { get; init; }         // health_ext/hitpoints
     public required double? Armor { get; init; }             // health_ext/armor
     public required double? RearArmor { get; init; }         // health_ext/rear_armor
+    public required double? DamageReceivedMultiplier { get; init; } // modifier_apply_ext/modifiers: product of multiplication received_damage_modifier values; effective HP = hitpoints ÷ it
     public required double? CamoDetectionRadius { get; init; } // sight_ext/detect_camouflage/tp_global
     public required double? TargetSize { get; init; }        // health_ext/target_size
     public required double? PreciseSize { get; init; }       // entity_blueprint_ext/precise_size (-1 kept)

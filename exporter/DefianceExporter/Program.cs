@@ -455,6 +455,7 @@ internal static class Program
         Put(stats, "hitpoints", Num(e.Hitpoints));
         Put(stats, "armor", Num(e.Armor));
         Put(stats, "rear_armor", Num(e.RearArmor));
+        Put(stats, "damage_received_multiplier", Num(e.DamageReceivedMultiplier));
         Put(stats, "camo_detection_radius", Num(e.CamoDetectionRadius));
         Put(stats, "target_size", Num(e.TargetSize));
         Put(stats, "sight", Num(e.SightOuterRadius));

@@ -169,6 +169,7 @@ public sealed class BlueprintReader
             Hitpoints = Number(health, rel, "health_ext", "hitpoints"),
             Armor = Number(health, rel, "health_ext", "armor"),
             RearArmor = Number(health, rel, "health_ext", "rear_armor"),
+            DamageReceivedMultiplier = DamageReceivedMultiplierOf(Extension(root, "modifier_apply_ext", rel)),
             CamoDetectionRadius = Number(detectCamo, rel, "sight_ext/detect_camouflage", "tp_global"),
             TargetSize = Number(health, rel, "health_ext", "target_size"),
             PreciseSize = Number(blueprint, rel, "entity_blueprint_ext", "precise_size"),
@@ -451,6 +452,33 @@ public sealed class BlueprintReader
     /// data. An element that is absent still yields null.
     private static string? RefRaw(XElement? parent, string name) =>
         Field(parent, name)?.Attribute("value")?.Value;
+
+    /// <summary>
+    /// Effective-HP multiplier from <c>modifier_apply_ext/modifiers</c>: the product of the <c>value</c>
+    /// of every <c>received_damage_modifier</c> whose <c>usage_type</c> is "multiplication" — incoming
+    /// damage is scaled by that value, so effective HP is hitpoints ÷ multiplier (IS-2: 990 ÷ 0.9 = 1100).
+    /// Addition modifiers cannot be expressed as a multiplier and are skipped. Files without the
+    /// extension, or without such modifiers, export null; the extension is optional on entities, so
+    /// its absence is not reported.
+    /// </summary>
+    private static double? DamageReceivedMultiplierOf(XElement? modApply)
+    {
+        var list = Field(modApply, "modifiers");
+        if (list is null) return null;
+        double? product = null;
+        foreach (var modifier in list.Elements().Where(e => e.Name.LocalName == "template_reference"
+                                                        && e.Attribute("value")?.Value == "modifiers\\received_damage_modifier"))
+        {
+            var usage = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "enum" && e.Attribute("name")?.Value == "usage_type")?.Attribute("value")?.Value;
+            if (usage != "multiplication") continue;
+            var raw = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "float" && e.Attribute("name")?.Value == "value")?.Attribute("value")?.Value;
+            if (raw is null || !double.TryParse(raw, CultureInfo.InvariantCulture, out var value)) continue;
+            product = (product ?? 1.0) * value;
+        }
+        return product;
+    }
 
     /// <c>dot_type\none</c> means the weapon has no DoT: no inline fields are read and nothing is
     /// reported. An active dot_type reads its inline overrides and resolves dot_weapon in this tree.
