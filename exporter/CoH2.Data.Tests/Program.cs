@@ -29,7 +29,13 @@ static class Program
 
     static int Main(string[] argv)
     {
-        var instances = argv.Length > 0 ? argv[0] : @"C:\Mod\Project-Defiance\instances";
+        // CI passes the repo workspace root (deploy.yml), so prepend "instances" like the exporter
+        // does; an argument that already points at the instances dir is accepted as-is.
+        var given = argv.Length > 0 ? argv[0] : @"C:\Mod\Project-Defiance";
+        given = given.TrimEnd('/', '\\');
+        var instances = given.EndsWith("instances", StringComparison.Ordinal)
+            ? given
+            : Path.Combine(given, "instances");
         var reader = new BlueprintReader(instances);
 
         // ---------- weapon: 076mm_m1_m4a2_defiance ----------
