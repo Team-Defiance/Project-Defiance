@@ -368,9 +368,14 @@ internal static class Program
         Put(o, "damage", MinMaxJson(w.Damage));
         Put(o, "accuracy", TripleJson(w.Accuracy));
         Put(o, "penetration", TripleJson(w.Penetration));
-        Put(o, "cooldown", MinMaxJson(w.CooldownDuration));
+        var cooldown = new JsonObject();
+        Put(cooldown, "duration", MinMaxJson(w.CooldownDuration));
+        Put(cooldown, "duration_multiplier", TripleJson(w.CooldownDurationMultiplier));
+        if (cooldown.Count > 0) o["cooldown"] = cooldown;
+
         var reload = new JsonObject();
         Put(reload, "duration", MinMaxJson(w.ReloadDuration));
+        Put(reload, "duration_multiplier", TripleJson(w.ReloadDurationMultiplier));
         Put(reload, "frequency", MinMaxJson(w.ReloadFrequency));
         if (reload.Count > 0) o["reload"] = reload;
 
