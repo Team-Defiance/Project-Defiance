@@ -100,7 +100,9 @@ public sealed class WeaponViewBuilder
             v.Burst = d.Burst.CanBurst
                 ? $"{Format.Num(DpsEngine.Minmax(d.Burst.Duration))} s @ {Format.Num(DpsEngine.Minmax(d.Burst.RateOfFire))} shots/s"
                 : "single shot";
-            v.Between = $"{Format.Num(DpsEngine.Minmax(d.Cooldown.Duration))} s";
+            // Cooldown is shown at the near band: duration × the near cooldown duration
+            // multiplier, same range-modifier model the engine applies in DPSTime.
+            v.Between = $"{Format.Num(DpsEngine.Minmax(d.Cooldown.Duration) * DpsEngine.RangeModifier(near, d.Cooldown.DurationMultiplier, d.Range))} s";
             v.Reload = $"{Format.Num(DpsEngine.Minmax(d.Reload.Duration))} s";
             v.Magazine = d.Burst.CanBurst
                 ? $"{Format.Num(d.Reload.Frequency.Min)} - {Format.Num(d.Reload.Frequency.Max)} bursts"
