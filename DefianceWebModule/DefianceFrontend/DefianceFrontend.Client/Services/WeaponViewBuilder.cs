@@ -31,7 +31,7 @@ public sealed class WeaponView
     public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
     public List<(string Key, string Row)> Cover = [];
     public bool ShowViz, FireConeData, TraverseData, TrapData;
-    public double MinR, MaxR, Dist, ConeFrom, ConeTo, TraverseFrom, TraverseTo, AngleDeg, ScatterRatio, ScatterMax, AoeM;
+    public double MinR, MaxR, Dist, ConeFrom, ConeTo, TraverseFrom, TraverseTo, AngleDeg, ScatterRatio, ScatterMax, ScatterOffset, AoeM;
     public double FowAngleMult = 1, FowDistMult = 1;
     public string VizLabel = "";
     public string Kind = "none"; // nodata | zero | curve | ballistic | error
@@ -119,8 +119,9 @@ public sealed class WeaponViewBuilder
             // without the weapon re-aiming (aim time does not reset), the traverse arc is the
             // turret's physical aiming limits from the gunner. Never substitute one for the
             // other. The scatter trapezoid sits at the slider distance; the component derives
-            // depth ±ys at d and half-widths (d∓ys)·tan(angle_scatter), scaled by the
-            // fog-of-war multipliers when toggled, and caps depth by distance_scatter_max.
+            // its near/far edges from distance_scatter_ratio × d capped by distance_scatter_max,
+            // biased rearward by distance_scatter_offset (near edge d − ys·(1−offset), far edge
+            // d + ys·(1+offset)), scaled by the fog-of-war multipliers when toggled.
             double minR = double.IsFinite(d.Range.Min) && d.Range.Min > 0 ? d.Range.Min : 0;
             double maxR = double.IsFinite(d.Range.Max) ? d.Range.Max : 0;
             v.MinR = minR; v.MaxR = maxR;
@@ -148,6 +149,7 @@ public sealed class WeaponViewBuilder
                 v.AngleDeg = sc.AngleScatter;
                 v.ScatterRatio = sc.DistanceScatterRatio;
                 v.ScatterMax = sc.DistanceScatterMax;
+                v.ScatterOffset = sc.DistanceScatterOffset;
                 v.FowAngleMult = sc.FowAngleMultiplier;
                 v.FowDistMult = sc.FowDistanceMultiplier;
             }

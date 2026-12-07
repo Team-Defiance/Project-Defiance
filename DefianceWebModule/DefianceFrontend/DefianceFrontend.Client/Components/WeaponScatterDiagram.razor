@@ -48,7 +48,15 @@
         @if (Trap)
         {
             <div class="key mono mt-1 text-muted">
-                Distance Scatter Depth: ±@Num(Ys) m | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m
+                @if (Offset > 0)
+                {
+                    <text>Distance Scatter Depth: -@Num(YsMin) / +@Num(YsMax) m (@Num(Offset * 100)% offset)</text>
+                }
+                else
+                {
+                    <text>Distance Scatter Depth: ±@Num(Ys) m</text>
+                }
+                <text> | Angle Scatter Width: ±@Num((XminM + XmaxM) / 2) m</text>
                 @if (_fow)
                 {
                     <span class="text-accent"> · FoW</span>
@@ -83,6 +91,7 @@
     [Parameter] public double AngleScatterDeg { get; set; }
     [Parameter] public double ScatterRatio { get; set; }
     [Parameter] public double ScatterMax { get; set; }
+    [Parameter] public double ScatterOffset { get; set; }
     [Parameter] public double FowAngleMultiplier { get; set; } = 1;
     [Parameter] public double FowDistanceMultiplier { get; set; } = 1;
     [Parameter] public string FieldId { get; set; } = "scatter";
@@ -99,13 +108,25 @@
     private double YsAt(double d) => Math.Min(Ratio() * d, ScatterMax);
     private double TanA() => Math.Tan(AngleDeg() * Rad);
 
+    // distance_scatter_offset biases the wedge away from the gunner; clamped to [0,1]
+    // like DpsEngine's inside = 1 - offset guard, so bad data never flips the wedge.
+    private double Offset => Math.Clamp(ScatterOffset, 0, 1);
+
     private double Ys => YsAt(TargetDistance);
-    private double XminM => Math.Max(0, (TargetDistance - Ys) * TanA());
-    private double XmaxM => (TargetDistance + Ys) * TanA();
+    private double YsMin => Ys * (1 - Offset);
+    private double YsMax => Ys * (1 + Offset);
+
+    // Near/far edges of the wedge; the clamp keeps the near edge from falling behind the gunner
+    // when a small slider distance plus a large offset would put it at negative range.
+    private double DistNear => Math.Max(0, TargetDistance - YsMin);
+    private double DistFar => TargetDistance + YsMax;
+
+    private double XminM => DistNear * TanA();
+    private double XmaxM => DistFar * TanA();
 
     private double Scale()
     {
-        double maxVisual = MaxRange + YsAt(MaxRange);
+        double maxVisual = MaxRange + YsAt(MaxRange) * (1 + Offset);
         return maxVisual > 0 ? (W - 30) / maxVisual : 10;
     }
 
@@ -136,7 +157,7 @@
         }
     }
 
-    private double XmaxMAtMaxRange => (MaxRange + YsAt(MaxRange)) * TanA();
+    private double XmaxMAtMaxRange => (MaxRange + YsAt(MaxRange) * (1 + Offset)) * TanA();
 
     // max |sin(θ)| over [from, to]; = 1 iff the arc contains any 90° + 180°k.
     private static double MaxAbsSin(double from, double to)
@@ -173,7 +194,7 @@
     private string TrapPoints()
     {
         double s = Scale();
-        double xN = Gx + (TargetDistance - Ys) * s, xF = Gx + (TargetDistance + Ys) * s;
+        double xN = Gx + DistNear * s, xF = Gx + DistFar * s;
         return string.Join(" ",
             $"{Px(xN)},{Px(DynamicGy - XminM * s)}",
             $"{Px(xF)},{Px(DynamicGy - XmaxM * s)}",
