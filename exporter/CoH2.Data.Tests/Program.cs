@@ -155,6 +155,16 @@ static class Program
         Eq(0.9, reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\stalin_tank\is2.xml")).Record.DamageReceivedMultiplier,
             "modifier_apply_ext received_damage_modifier multiplication value (IS-2 EHP = 990 ÷ 0.9)");
         Eq<double?>(null, e.DamageReceivedMultiplier, "entity without modifier_apply_ext exports null");
+        Eq(0, e.Spawns.Count, "entity without spawner_ext exports no spawns");
+        var platoon = reader.ReadEntity(Path.Combine(instances, @"ebps\races\aef\buildings\base_building\usf_tier1_platoon_defiance.xml")).Record;
+        Eq(4, platoon.Spawns.Count, "spawner_ext spawn_items count");
+        Eq("usf_81mm_mortar_squad_defiance", platoon.Spawns[0].SquadKey, "first spawn item squad key, file order");
+        Eq<double?>(11.0, platoon.Spawns[0].UiPosition, "spawn item ui_position");
+        Eq<string?>(null, platoon.Spawns[0].EntityKey, "building spawn entity slot is empty padding, exports null");
+        var m5 = reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\halftracks\m5_soviet_halftrack_defiance.xml")).Record;
+        Eq(0, m5.Spawns.Count, "spawner_ext with an empty spawn_items list exports no spawns (m5 crew comes from squad_capture_ext)");
+        Check(platoon.Spawns.All(x => x.SquadKey is not null && x.EntityKey is null),
+            "spawn items fill the squad slot; the entity slot is empty padding throughout ebps");
 
         // ---------- sbps: m21_mortar_halftrack_squad_defiance ----------
         var s = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\doctrine\m21_mortar_halftrack_squad_defiance.xml")).Record;

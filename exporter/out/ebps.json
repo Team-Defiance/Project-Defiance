@@ -2866,6 +2866,30 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\tier_1\\penal_battalion_squad_defiance",
+          "squad_key": "penal_battalion_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\soviet\\tier_1\\scout_sniper_squad_defiance",
+          "squad_key": "scout_sniper_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\soviet\\tier_1\\m3_scout_car_transport_squad_defiance",
+          "squad_key": "m3_scout_car_transport_squad_defiance"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\soviet\\commander\\reserve_infantry_tactics\\team_weapons\\m63_45mm_squad",
+          "squad_key": "m63_45mm_squad"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -2992,6 +3016,25 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\german\\soldiers\\grenadiere\\grenadiere_defiance",
+          "squad_key": "grenadiere_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\german\\soldiers\\mortar_team\\grw42_81mm_mortar_team_defiance",
+          "squad_key": "grw42_81mm_mortar_team_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\german\\soldiers\\ger_sniper\\ger_sniper_defiance",
+          "squad_key": "ger_sniper_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -3889,6 +3932,30 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\british\\tier_1\\assault_officer_squad_defiance",
+          "squad_key": "assault_officer_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\british\\tier_1\\lovat_sharpshooter_squad_defiance",
+          "squad_key": "lovat_sharpshooter_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\british\\tier_1\\6_pounder_at_gun_squad_defiance",
+          "squad_key": "6_pounder_at_gun_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\british\\tier_1\\aec_armoured_car_squad_defiance",
+          "squad_key": "aec_armoured_car_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -4104,6 +4171,40 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\british\\tier_2\\centaur_spaa_squad_defiance",
+          "squad_key": "centaur_spaa_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\british\\tier_2\\cromwell_iv_cruiser_squad_defiance",
+          "squad_key": "cromwell_iv_cruiser_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\british\\tier_2\\churchill_vii_squad_defiance",
+          "squad_key": "churchill_vii_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\british\\tier_2\\sherman_firefly_squad_defiance",
+          "squad_key": "sherman_firefly_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\british\\doctrines\\mobile_assault\\comet_a34_cruiser_squad_defiance",
+          "squad_key": "comet_a34_cruiser_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\british\\doctrines\\lend_lease\\sherman_iv_75mm_squad_defiance",
+          "squad_key": "sherman_iv_75mm_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -4392,6 +4493,30 @@
       "manpower": 500,
       "munitions": 0,
       "fuel": 0
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\british\\tier_0\\infantry_section_squad_defiance",
+          "squad_key": "infantry_section_squad_defiance"
+        },
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\british\\tier_0\\royal_engineer_squad_defiance",
+          "squad_key": "royal_engineer_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\british\\tier_0\\vickers_machine_gun_squad_defiance",
+          "squad_key": "vickers_machine_gun_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\british\\tier_0\\universal_carrier_standard_defiance",
+          "squad_key": "universal_carrier_standard_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -7048,6 +7173,25 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\german\\vehicles\\at_gun_squad\\pak40_at_squad_defiance",
+          "squad_key": "pak40_at_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\german\\vehicles\\halftrack_squad\\sdkfz_251_halftrack_squad_mp",
+          "squad_key": "sdkfz_251_halftrack_squad_mp"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panzer_ii_squad\\panzer_ii_luchs_squad_defiance",
+          "squad_key": "panzer_ii_luchs_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -7994,6 +8138,25 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\german\\soldiers\\pioniere\\pioniere_defiance",
+          "squad_key": "pioniere_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\german\\soldiers\\heavy_machine_gun_squad\\hmg42_machine_gun_squad_defiance",
+          "squad_key": "hmg42_machine_gun_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\german\\soldiers\\panzergrenadiere\\panzergrenadiere_defiance",
+          "squad_key": "panzergrenadiere_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -8797,6 +8960,30 @@
       "munitions": 0,
       "fuel": 15
     },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\halftrack_squads\\wg_sdkfz_250_halftrack_transport_defiance",
+          "squad_key": "wg_sdkfz_250_halftrack_transport_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\west_german\\soldiers\\nachtjager_squad\\nachtjager_squad_defiance",
+          "squad_key": "nachtjager_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\sdkfz_221\\sdkfz_221_squad_defiance",
+          "squad_key": "sdkfz_221_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\west_german\\team_weapons\\leig_squad\\leig_squad_defiance",
+          "squad_key": "leig_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -8851,6 +9038,25 @@
       "manpower": 100,
       "munitions": 0,
       "fuel": 15
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\german\\vehicles\\stug_iii_squad\\stug_iii_142_1_squad",
+          "squad_key": "stug_iii_142_1_squad"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panzer_iv_squad\\ostwind_squad_defiance",
+          "squad_key": "ostwind_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panzer_iv_squad\\panzer_iv_squad_defiance",
+          "squad_key": "panzer_iv_squad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -9324,6 +9530,25 @@
       "manpower": 500,
       "munitions": 0,
       "fuel": 0
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\tier_0\\soviet_engineer_squad_defiance",
+          "squad_key": "soviet_engineer_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\soviet\\tier_0\\strelki_riflemen_squad_defiance",
+          "squad_key": "strelki_riflemen_squad_defiance"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\soviet\\commander\\reserve_infantry_tactics\\team_weapons\\dshk38_hmgsquad_defiance",
+          "squad_key": "dshk38_hmgsquad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -10141,6 +10366,40 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\west_german\\soldiers\\panzer_lehr_grenadiere_squad\\panzer_lehr_grenadiere_squad_defiance",
+          "squad_key": "panzer_lehr_grenadiere_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\panzer_iv_squad\\wg_panzer_iv_squad_defiance",
+          "squad_key": "wg_panzer_iv_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\jagdpanzer_iv_squad\\jagdpanzer_iv_squad_defiance",
+          "squad_key": "jagdpanzer_iv_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\panther_squad\\wg_panther_squad_defiance",
+          "squad_key": "wg_panther_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\halftrack_squads\\sdkfz_251_wurfrahmen_40_squad_defiance",
+          "squad_key": "sdkfz_251_wurfrahmen_40_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\panzer_iv_squad\\wg_ostwind_squad_defiance",
+          "squad_key": "wg_ostwind_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -11773,6 +12032,30 @@
       "manpower": 150,
       "munitions": 0,
       "fuel": 15
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\halftrack_squads\\wg_sdkfz_251_halftrack_squad_defiance",
+          "squad_key": "wg_sdkfz_251_halftrack_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\halftrack_squads\\sdkfz_251_ir_squad_defiance",
+          "squad_key": "sdkfz_251_ir_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\halftrack_squads\\sdkfz_251_flak_squad_defiance",
+          "squad_key": "sdkfz_251_flak_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\sdkfz_234_squad\\sdkfz_234_squad_defiance",
+          "squad_key": "sdkfz_234_squad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -16064,6 +16347,25 @@
       "manpower": 160,
       "munitions": 0,
       "fuel": 75
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\tier_3\\m5_soviet_halftrack_squad_defiance",
+          "squad_key": "m5_soviet_halftrack_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\soviet\\tier_3\\t70_light_tank_squad_defiance",
+          "squad_key": "t70_light_tank_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\soviet\\tier_3\\su76_tank_destroyer_squad_defiance",
+          "squad_key": "su76_tank_destroyer_squad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -22231,6 +22533,25 @@
       "munitions": 0,
       "fuel": 15
     },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panther_squad\\panther_squad_defiance",
+          "squad_key": "panther_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panzerwerfer_squad\\panzerwerfer_squad_defiance",
+          "squad_key": "panzerwerfer_squad_defiance"
+        },
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\german\\vehicles\\panzer_iv_squad\\stupa_squad_defiance",
+          "squad_key": "stupa_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -24345,6 +24666,15 @@
         "parent_hardpoint": -1
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\commander\\terror_tactics\\infantry\\desantniki_defiance",
+          "squad_key": "desantniki_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -26638,6 +26968,45 @@
       "munitions": 0,
       "fuel": 110
     },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\tier_4\\t34_76mm_squad_defiance",
+          "squad_key": "t34_76mm_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\soviet\\tier_4\\kv1_heavy_tank_squad_defiance",
+          "squad_key": "kv1_heavy_tank_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\soviet\\tier_4\\su85_squad",
+          "squad_key": "su85_squad"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\soviet\\tier_4\\katyusha_132mm_squad",
+          "squad_key": "katyusha_132mm_squad"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\soviet\\commander\\counterattack\\vehicles\\t_3485_squad_counterattack",
+          "squad_key": "t_3485_squad_counterattack"
+        },
+        {
+          "ui_position": 23,
+          "squad_ref": "sbps\\races\\soviet\\commander\\counterattack\\vehicles\\su_100_squad_defiance",
+          "squad_key": "su_100_squad_defiance"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\soviet\\commander\\lend_lease_tactics\\vehicles\\sherman_m4a2_76",
+          "squad_key": "sherman_m4a2_76"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -28903,6 +29272,35 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\aef\\tier_0\\rear_echelon_squad_defiance",
+          "squad_key": "rear_echelon_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\aef\\tier_0\\rifleman_squad_defiance",
+          "squad_key": "rifleman_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\aef\\tier_0\\usf_wc51_transport_squad_defiance",
+          "squad_key": "usf_wc51_transport_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\aef\\tier_0\\usf_wc54_ambulance_squad_defiance",
+          "squad_key": "usf_wc54_ambulance_squad_defiance"
+        },
+        {
+          "ui_position": -1,
+          "squad_ref": "sbps\\races\\aef\\tier_0\\captain_squad_defiance_ai",
+          "squad_key": "captain_squad_defiance_ai"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -28958,6 +29356,30 @@
       "manpower": 275,
       "munitions": 0,
       "fuel": 90
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\aef\\tier_1\\usf_81mm_mortar_squad_defiance",
+          "squad_key": "usf_81mm_mortar_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\aef\\tier_1\\designated_marksman_squad_defiance",
+          "squad_key": "designated_marksman_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\aef\\tier_1\\m2hb_hmg_squad_defiance",
+          "squad_key": "m2hb_hmg_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\aef\\tier_1\\m20_scout_car_squad_defiance",
+          "squad_key": "m20_scout_car_squad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -29027,6 +29449,30 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\aef\\tier_2\\usf_57mm_atgun_squad_defiance",
+          "squad_key": "usf_57mm_atgun_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\aef\\tier_2\\75mm_pack_howitzer_squad",
+          "squad_key": "75mm_pack_howitzer_squad"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\aef\\tier_2\\m8_greyhound_squad_defiance",
+          "squad_key": "m8_greyhound_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\aef\\tier_2\\m15aa_halftrack_squad_defiance",
+          "squad_key": "m15aa_halftrack_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -29082,6 +29528,35 @@
       "manpower": 275,
       "munitions": 0,
       "fuel": 90
+    },
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\aef\\tier_3\\m10_gmc_squad_defiance",
+          "squad_key": "m10_gmc_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\aef\\tier_3\\m4a3_sherman_75mm_squad_defiance",
+          "squad_key": "m4a3_sherman_75mm_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\aef\\tier_3\\m4a3e8_sherman_76mm_squad_defiance",
+          "squad_key": "m4a3e8_sherman_76mm_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\aef\\tier_3\\m8_scott_squad_defiance",
+          "squad_key": "m8_scott_squad_defiance"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\aef\\doctrine\\mechanized\\vehicles\\m36_jackson_squad_defiance",
+          "squad_key": "m36_jackson_squad_defiance"
+        }
+      ]
     },
     "extensions": [
       "entity_blueprint_ext",
@@ -30430,6 +30905,30 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\soviet\\tier_2\\maxim_hmg_squad_defiance",
+          "squad_key": "maxim_hmg_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\soviet\\tier_2\\pm41_82mm_mortar_squad_defiance",
+          "squad_key": "pm41_82mm_mortar_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\soviet\\tier_2\\zis3_76mm_squad_defiance",
+          "squad_key": "zis3_76mm_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\soviet\\commander\\reserve_infantry_tactics\\team_weapons\\120mm_hm38_squad_defiance",
+          "squad_key": "120mm_hm38_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
@@ -30623,6 +31122,45 @@
         ]
       }
     ],
+    "spawner": {
+      "spawn_items": [
+        {
+          "ui_position": 11,
+          "squad_ref": "sbps\\races\\west_german\\soldiers\\panzer_pioneer_squad\\panzer_pioneer_squad_defiance",
+          "squad_key": "panzer_pioneer_squad_defiance"
+        },
+        {
+          "ui_position": 12,
+          "squad_ref": "sbps\\races\\west_german\\soldiers\\panzerfusilier_squad\\panzerfusilier_squad_defiance",
+          "squad_key": "panzerfusilier_squad_defiance"
+        },
+        {
+          "ui_position": 13,
+          "squad_ref": "sbps\\races\\west_german\\team_weapons\\mg34_hmg_squad\\mg34_hmg_squad_defiance",
+          "squad_key": "mg34_hmg_squad_defiance"
+        },
+        {
+          "ui_position": 14,
+          "squad_ref": "sbps\\races\\west_german\\team_weapons\\at_gun_squad\\raketenwerfer_squad_defiance",
+          "squad_key": "raketenwerfer_squad_defiance"
+        },
+        {
+          "ui_position": 21,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\sws_halftrack_squad\\sws_halftrack_generic_squad_defiance",
+          "squad_key": "sws_halftrack_generic_squad_defiance"
+        },
+        {
+          "ui_position": 22,
+          "squad_ref": "sbps\\races\\west_german\\soldiers\\volksgrenadier_squad\\volksgrenadier_squad_defiance",
+          "squad_key": "volksgrenadier_squad_defiance"
+        },
+        {
+          "ui_position": 23,
+          "squad_ref": "sbps\\races\\west_german\\vehicles\\kubelwagen_squad\\kubelwagen_squad_defiance",
+          "squad_key": "kubelwagen_squad_defiance"
+        }
+      ]
+    },
     "extensions": [
       "entity_blueprint_ext",
       "sim_entity_ext",
