@@ -231,11 +231,6 @@ else
     protected override async Task OnInitializedAsync()
     {
         await Data.LoadAsync();
-        if (Faction is not null)
-        {
-            var first = TechStructures(Faction).FirstOrDefault(t => t.Units.Count > 0);
-            if (first is not null) _open.Add($"tier-{Faction}-{first.Label}-units");
-        }
     }
 
     private void Toggle(string key)
@@ -309,7 +304,7 @@ else
             var lines = Format.JsonText(b, "description").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
             var units = new List<UnitRow>();
-            foreach (var key in Format.JsonStrList(b, "units"))
+            foreach (var key in SpawnedUnits(Format.JsonText(b, "building")))
                 units.Add(UnitRowFor(key));
 
             var upgrades = new List<(string Key, string Title)>();
@@ -327,6 +322,26 @@ else
                 lines, Format.JsonText(b, "note"), Format.JsonNum(b, "hitpoint"), time, manpower, munitions, fuel, units, upgrades, Format.ImageSrc(b)));
         }
         return rows;
+    }
+
+    /// <summary>
+    /// Squad keys a tech building produces, straight from the exporter: the building's ebp
+    /// spawner_ext/spawn_items in file order, which is the in-game menu order (ui_position is
+    /// sparse and must not be sorted). manual.json no longer authors a units list; the building
+    /// key is the only link between the authored tier block and the exported data. A tier without
+    /// a building (note-only) or a building without a spawner yields an empty list.
+    /// </summary>
+    private List<string> SpawnedUnits(string building)
+    {
+        var keys = new List<string>();
+        if (string.IsNullOrEmpty(building) || !Data.Entities.TryGetValue(building, out JsonElement ent))
+            return keys;
+        if (!ent.TryGetProperty("spawner", out JsonElement spawner) || !spawner.TryGetProperty("spawn_items", out JsonElement items))
+            return keys;
+        foreach (var item in items.EnumerateArray())
+            if (Format.JsonText(item, "squad_key") is { Length: > 0 } squadKey)
+                keys.Add(squadKey);
+        return keys;
     }
 
     /// <summary>

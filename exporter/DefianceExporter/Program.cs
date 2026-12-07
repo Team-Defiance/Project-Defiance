@@ -511,6 +511,21 @@ internal static class Program
             o["hardpoints"] = hps;
         }
 
+        if (e.Spawns.Count > 0)
+        {
+            var items = new JsonArray(e.Spawns.Select(x =>
+            {
+                var g = new JsonObject();
+                Put(g, "ui_position", Num(x.UiPosition));
+                Put(g, "entity_ref", Str(x.EntityRef));
+                Put(g, "entity_key", Str(x.EntityKey));
+                Put(g, "squad_ref", Str(x.SquadRef));
+                Put(g, "squad_key", Str(x.SquadKey));
+                return (JsonNode)g;
+            }).ToArray());
+            o["spawner"] = new JsonObject { ["spawn_items"] = items };
+        }
+
         var exts = new JsonArray(e.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
         o["extensions"] = exts;
         if (e.TeamWeaponUserExtension) o["team_weapon_user_ext"] = JsonValue.Create(true);

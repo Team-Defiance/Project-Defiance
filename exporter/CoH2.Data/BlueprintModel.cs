@@ -224,6 +224,7 @@ public sealed record EntityRecord
     public required double? MedicPop { get; init; }          // population_ext/medic_pop
     public required EntityCost? Cost { get; init; }          // cost_ext/time_cost (null when the extension is absent)
     public required IReadOnlyList<Hardpoint> Hardpoints { get; init; } // combat_ext/hardpoints
+    public required IReadOnlyList<SpawnItem> Spawns { get; init; }     // spawner_ext/spawn_items, file order (empty without the extension)
     public required IReadOnlyList<string> Extensions { get; init; }    // extension names, in file order
     public required bool HasCombatExtension { get; init; }
     public required bool TeamWeaponUserExtension { get; init; }  // team_weapon_user_ext present, no inline fields
@@ -235,6 +236,13 @@ public sealed record ConstructionGroup(string? Menu, IReadOnlyList<ConstructionI
 
 /// <summary>One <c>construction_item</c>: an ebps reference plus its UI position.</summary>
 public sealed record ConstructionItem(string? EbpRef, string? EbpKey, double? UiPosition);
+
+/// <summary>
+/// One <c>spawner_ext/spawn_items/spawn_item</c>: menu position plus the squad it spawns.
+/// Every spawn item in the tree fills the <c>squad</c> slot; the <c>entity</c> slot is empty
+/// padding (vehicle crews come from squad_capture_ext instead).
+/// </summary>
+public sealed record SpawnItem(double? UiPosition, string? EntityRef, string? EntityKey, string? SquadRef, string? SquadKey);
 
 /// <summary>One <c>instances/sbps/**.xml</c> blueprint.</summary>
 public sealed record SquadRecord

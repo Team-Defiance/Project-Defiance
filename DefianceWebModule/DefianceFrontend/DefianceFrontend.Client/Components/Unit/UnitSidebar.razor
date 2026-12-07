@@ -116,6 +116,16 @@
     [Parameter] public SquadEntry Squad { get; set; } = default!;
     [Parameter] public JsonElement Manual { get; set; }
 
+    /// 17-pounder exception ONLY: the two brit 17_pounder gun ebps are damage-impossible 1 HP
+    /// team_weapon shells beside their 900 HP pit; CoH3 Stats ignores them, so the pit's HP is
+    /// what displays. No other entity in the mod works like this — the skip is keyed to these
+    /// exact entity keys, so any other 1 HP entity still renders its bar normally.
+    private static readonly HashSet<string> HpIgnoredEntities = new(StringComparer.Ordinal)
+    {
+        "normal_brit_17_pounder_gun_defiance",
+        "special_brit_17_pounder_gun_defiance",
+    };
+
     /// Total HP = sum over every loadout entity. Entities with team_weapon_ext (the gun itself;
     /// crews carry team_weapon_user_ext) get their own bar, since gun and crew die individually.
     /// Entities whose ebp applies a multiplication received_damage_modifier (modifier_apply_ext)
@@ -127,6 +137,7 @@
         foreach (var (typeRef, num) in s.Loadout)
         {
             if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
+            if (HpIgnoredEntities.Contains(typeRef.Split('\\').Last())) continue;
             var en = EntityFor(typeRef);
             if (en is null) continue;
             double? hp = null;
