@@ -41,7 +41,7 @@
             if (camo is not null && camo.Value < 0) camo = null; // -1 sentinel: no camo detection
             target = Format.JsonNum(st, "target_size");
         }
-        return new List<(string, string)>
+        var rows = new List<(string, string)>
         {
             ("Sight Range", Format.Num(sight)),
             ("Camouflage Detection Radius", Format.Num(camo)),
@@ -51,8 +51,37 @@
             ("Max Range (Auto Fire)", AutoFireMaxRange(s)),
             ("Capture Multiplier", Format.Num(Format.JsonNum(s.Raw, "capture_rate_multiplier"))),
             ("Decapture Multiplier", Format.Num(Format.JsonNum(s.Raw, "revert_rate_multiplier"))),
-            ("Target Size", Format.Num(target)),
         };
+        rows.AddRange(TeamSizeRows(s, target));
+        return rows;
+    }
+
+    /// Team weapon squads report target size per role: the gun entity (team_weapon_ext) and the
+    /// crew entities beside it (crew carry team_weapon_user_ext, not team_weapon_ext). When the
+    /// squad has a gun, both roles get their own row; plain squads keep the single row from the
+    /// primary entity. Each role reads the largest target_size among its loadout entities.
+    private List<(string, string)> TeamSizeRows(SquadEntry s, double? primaryTarget)
+    {
+        double? weapon = null, crew = null;
+        foreach (var (typeRef, num) in s.Loadout)
+        {
+            if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
+            if (!Data.Entities.TryGetValue(typeRef.Split('\\').Last(), out JsonElement en)) continue;
+            if (!en.TryGetProperty("stats", out JsonElement st) || st.ValueKind != JsonValueKind.Object) continue;
+            double? t = Format.JsonNum(st, "target_size");
+            if (t is null) continue;
+            if (en.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True)
+                weapon = weapon is null ? t : Math.Max(weapon.Value, t.Value);
+            else
+                crew = crew is null ? t : Math.Max(crew.Value, t.Value);
+        }
+        if (weapon is not null)
+            return new List<(string, string)>
+            {
+                ("Target Size (Weapon Entity)", Format.Num(weapon)),
+                ("Target Size (Crew)", Format.Num(crew)),
+            };
+        return new List<(string, string)> { ("Target Size", Format.Num(primaryTarget)) };
     }
 
     private string AutoFireMaxRange(SquadEntry s)
