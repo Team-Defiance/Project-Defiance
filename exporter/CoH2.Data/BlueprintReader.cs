@@ -186,6 +186,7 @@ public sealed class BlueprintReader
             MedicPop = Number(population, rel, "population_ext", "medic_pop"),
             Cost = cost,
             Hardpoints = HardpointRows(combat, rel),
+            Spawns = SpawnItemRows(Extension(root, "spawner_ext", rel), rel),
             Extensions = ExtensionNames(root),
             HasCombatExtension = combat is not null,
             TeamWeaponUserExtension = Extension(root, "team_weapon_user_ext", rel) is not null,
@@ -724,6 +725,31 @@ public sealed class BlueprintReader
             rows.Add(new ConstructionGroup(menu, items));
         }
         if (rows.Count == 0) Report(rel, "squad_engineer_ext/construction_groups", MissingReason.EmptyString);
+        return rows;
+    }
+
+    /// Items an entity spawns from <c>spawner_ext/spawn_items</c>, in file order. Only tech
+    /// buildings and transports carry spawner_ext; entities without it (or with an empty list —
+    /// vehicle crews come from squad_capture_ext) export no spawns and are not reported as
+    /// missing. Every filled item names a squad and leaves <c>entity</c> empty — that empty
+    /// slot is padding, not a missing value — so both slots read without reporting; refs that
+    /// point outside instances/ surface as anomalies through the index, not here.
+    private IReadOnlyList<SpawnItem> SpawnItemRows(XElement? spawner, string rel)
+    {
+        var list = Field(spawner, "spawn_items");
+        if (list is null) return Array.Empty<SpawnItem>();
+        var rows = new List<SpawnItem>();
+        foreach (var item in list.Elements().Where(e => e.Name.LocalName == "group"))
+        {
+            var entityRef = RefRaw(item, "entity");
+            var squadRef = RefRaw(item, "squad");
+            rows.Add(new SpawnItem(
+                Number(item, rel, $"spawner_ext/spawn_items[{rows.Count}]", "ui_position"),
+                string.IsNullOrEmpty(entityRef) ? null : entityRef,
+                string.IsNullOrEmpty(entityRef) ? null : KeyOf(entityRef!),
+                string.IsNullOrEmpty(squadRef) ? null : squadRef,
+                string.IsNullOrEmpty(squadRef) ? null : KeyOf(squadRef!)));
+        }
         return rows;
     }
 
