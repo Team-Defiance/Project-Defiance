@@ -188,8 +188,8 @@ public sealed class DataStore
     }
 
     /// <summary>
-    /// Adapts exporter output to the engine shape: cover rows become a lookup table, a scalar
-    /// cooldown becomes a duration object, unloaded range sentinels get filled by the engine.
+    /// Adapts exporter output to the engine shape: cover rows become a lookup table, and
+    /// unloaded range sentinels get filled by the engine.
     /// </summary>
     private static WeaponEntry AdaptWeapon(JsonElement raw, JsonElement? manual)
     {
@@ -334,11 +334,14 @@ public sealed class DataStore
     private static CooldownVal ReadCooldown(JsonElement raw)
     {
         if (!raw.TryGetProperty("cooldown", out JsonElement v) || v.ValueKind != JsonValueKind.Object) return new CooldownVal();
-        // Exporter emits a bare {min,max}; the engine expects a duration object.
+        TripleVal durationMultiplier = ReadTriple(v, "duration_multiplier");
+        durationMultiplier.Near ??= 1;
+        durationMultiplier.Mid ??= 1;
+        durationMultiplier.Far ??= 1;
         return new CooldownVal
         {
-            Duration = new MinMaxVal { Min = Num(v, "min"), Max = Num(v, "max") },
-            DurationMultiplier = new TripleVal { Near = 1, Mid = 1, Far = 1 },
+            Duration = ReadMinMax(v, "duration"),
+            DurationMultiplier = durationMultiplier,
         };
     }
 

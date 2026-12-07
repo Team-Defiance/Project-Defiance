@@ -150,7 +150,7 @@ public sealed class DpsEngine
         if (range > r.Max || range < r.Min) return 0;
         double dn = r.Distance.Near!.Value, dm = r.Distance.Mid!.Value, df = r.Distance.Far!.Value;
         if (range <= dn) return mn;
-        if (range == dm && m.Mid != -1) return mmid;
+        if (range == dm) return mmid;
         if (range >= df) return mf;
         if (mn == mmid && mmid == mf) return mn;
         if (range > dm) return mmid - (mmid - mf) * (range - dm) / (df - dm);
