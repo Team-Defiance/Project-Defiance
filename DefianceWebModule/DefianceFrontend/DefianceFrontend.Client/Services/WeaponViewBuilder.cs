@@ -31,6 +31,10 @@ public sealed class WeaponView
     public string Aim = "—", Burst = "—", Between = "—", Reload = "—", Magazine = "—", Moving = "—";
     public List<(string Key, string Row)> Cover = [];
     public bool ShowViz, FireConeData, TraverseData, TrapData;
+    /// <summary>Weapon fires a real projectile (weapon_bag/projectile), so the scatter wedge
+    /// is a genuine footprint — render the diagram even when the DPS engine scores it as a
+    /// hit-chance roll (small arms), which does not change the DPS math.</summary>
+    public bool ShowScatter;
     public double MinR, MaxR, Dist, ConeFrom, ConeTo, TraverseFrom, TraverseTo, AngleDeg, ScatterRatio, ScatterMax, ScatterOffset, AoeM;
     public double FowAngleMult = 1, FowDistMult = 1;
     public string VizLabel = "";
@@ -70,6 +74,7 @@ public sealed class WeaponViewBuilder
         try
         {
             v.IsBallistic = _engine.IsBallistic(d);
+            v.ShowScatter = d.HasProjectile;
             var dist = d.Range.Distance;
             double near = dist.Near ?? d.Range.Min;
             double mid = dist.Mid ?? (d.Range.Min + d.Range.Max) / 2;
@@ -158,7 +163,7 @@ public sealed class WeaponViewBuilder
                 && Format.JsonNum(ai, "radius") is double aoe && aoe > 0)
                 v.AoeM = aoe;
 
-            if (v.FireConeData || v.TraverseData || v.TrapData)
+            if (v.ShowScatter || v.FireConeData || v.TraverseData || v.TrapData)
             {
                 v.ShowViz = true;
                 var parts = new List<string>();

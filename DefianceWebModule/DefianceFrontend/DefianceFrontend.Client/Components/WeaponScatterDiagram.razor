@@ -18,7 +18,7 @@
         }
         <line class="chart-axis" x1="@Px(Gx)" y1="@Px(DynamicGy)" x2="@TargetX()" y2="@Px(DynamicGy)"></line>
         
-        @if (IsBallistic && Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
+        @if (ShowScatter && Trap && Ys > 0 && XmaxM > 0 && TargetDistance > 0)
         {
             <polygon class="scatter-trap" points="@TrapPoints()"></polygon>
         }
@@ -32,7 +32,7 @@
         <text class="chart-text" x="@TargetX()" y="@DistY()" text-anchor="middle">d = @Num(TargetDistance) m</text>
     </svg>
     
-    @if (IsBallistic)
+    @if (ShowScatter)
     {
         <div class="d-flex align-items-center gap-2 mt-2">
             <input type="range" class="form-range" min="@Px(MinRange)" max="@Px(MaxRange)" step="1" value="@Px(TargetDistance)" @oninput="OnInput" aria-label="Target distance" />
@@ -76,6 +76,9 @@
     private const double W = 640, Gx = 8, Rad = Math.PI / 180;
 
     [Parameter] public bool IsBallistic { get; set; }
+    /// <summary>Weapon fires a projectile (weapon_bag/projectile). Gates the scatter trapezoid,
+    /// slider and depth label; IsBallistic still gates the AoE circle and FoW toggle.</summary>
+    [Parameter] public bool ShowScatter { get; set; }
     [Parameter] public double MinRange { get; set; }
     [Parameter] public double MaxRange { get; set; }
     [Parameter] public double TargetDistance { get; set; }
