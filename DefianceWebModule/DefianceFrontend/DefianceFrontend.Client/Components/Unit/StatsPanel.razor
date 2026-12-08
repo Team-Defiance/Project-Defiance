@@ -87,7 +87,7 @@
     private string AutoFireMaxRange(SquadEntry s)
     {
         double? best = null;
-        foreach (var (weaponKey, resolves, _) in s.Weapons)
+        foreach (var (weaponKey, resolves) in s.Weapons)
         {
             if (!resolves || weaponKey is null) continue;
             if (Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? e) && e.AutoFire

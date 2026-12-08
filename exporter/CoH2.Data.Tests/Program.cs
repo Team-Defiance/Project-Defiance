@@ -265,6 +265,25 @@ static class Program
         Check(rifleman.UpgradeWeaponRefs.Count == 0, "entity with an empty standard_upgrades list exports no upgrade weapons",
             $"rifleman soldier upgrade weapons: [{string.Join(", ", rifleman.UpgradeWeaponRefs)}]");
 
+        // ---------- squad action lists -> slot_item_add (flat, nested requirement_action, vet rank) ----------
+        var brandenburger = reader.ReadSquad(Path.Combine(instances, @"sbps\races\german\doctrine\overwatch\brandenburger\brandenburger.xml")).Record;
+        Check(brandenburger.ActionSlotItemRefs.Contains("brandenburger_zb26_item")
+            && brandenburger.ActionSlotItemRefs.Contains("k43_sniper_rifle_grenadier_item"),
+            "squad_action_apply_ext actions slot_item_add keys parsed",
+            $"Brandenburger action slot items: [{string.Join(", ", brandenburger.ActionSlotItemRefs)}], expected brandenburger_zb26_item + k43_sniper_rifle_grenadier_item");
+        var marksman = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\tier_1\designated_marksman_squad_defiance.xml")).Record;
+        Check(marksman.ActionSlotItemRefs.Contains("john_bazooka_item_defiance"),
+            "slot_item_add nested under action\\requirement_action action_table is parsed",
+            $"designated marksman action slot items: [{string.Join(", ", marksman.ActionSlotItemRefs)}], expected john_bazooka_item_defiance");
+        var sturm = reader.ReadSquad(Path.Combine(instances, @"sbps\races\west_german\soldiers\sturmoffizer\sturmoffizer_defiance.xml")).Record;
+        Check(sturm.ActionSlotItemRefs.Contains("ober_mg42_lmg_defiance"),
+            "slot_item_add inside a squad_veterancy_ext rank action list is parsed",
+            $"Sturm Offizier action slot items: [{string.Join(", ", sturm.ActionSlotItemRefs)}], expected ober_mg42_lmg_defiance");
+        var pgren = reader.ReadSquad(Path.Combine(instances, @"sbps\races\german\soldiers\panzergrenadiere\panzergrenadiere_defiance.xml")).Record;
+        Eq(1, pgren.ActionSlotItemRefs.Count, "duplicate slot_item_add actions grant one slot item key");
+        var panzerIV = reader.ReadSquad(Path.Combine(instances, @"sbps\races\west_german\vehicles\panzer_iv_squad\wg_panzer_iv_squad_defiance.xml")).Record;
+        Eq(0, panzerIV.ActionSlotItemRefs.Count, "squad with empty action lists grants no slot items");
+
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;
     }

@@ -299,6 +299,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<RequirementEntry> Requirements { get; init; } // squad_requirement_ext/requirement_table
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
     public required IReadOnlyList<string> Upgrades { get; init; }    // squad_upgrade_ext/upgrades keys, file order
+    public required IReadOnlyList<string> ActionSlotItemRefs { get; init; } // slot_item_add keys applied to the squad by its own action lists, file order, deduplicated
     public required IReadOnlyList<ConstructionGroup> ConstructionGroups { get; init; } // squad_engineer_ext/construction_groups
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields
     public required IReadOnlyList<string> Extensions { get; init; }  // extension names, in file order
