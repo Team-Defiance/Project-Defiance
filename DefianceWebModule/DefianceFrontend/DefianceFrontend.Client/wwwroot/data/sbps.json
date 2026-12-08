@@ -1163,6 +1163,10 @@
       "infantry",
       "stormtrooper"
     ],
+    "action_slot_items": [
+      "brandenburger_zb26_item",
+      "k43_sniper_rifle_grenadier_item"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -1188,8 +1192,18 @@
     },
     "weapons": [
       {
+        "key": "brandenburger_mg26t_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
+      {
         "key": "jaeger_k98_rifle",
         "resolves": true
+      },
+      {
+        "key": "k43_sniper_rifle",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -1648,6 +1662,9 @@
     "upgrades": [
       "captain_thompson_sub_machine_gun_upgrade_defiance"
     ],
+    "action_slot_items": [
+      "riflemen_m1919a6_lmg_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -1655,6 +1672,11 @@
       "shared_veterancy_type": "tp_commonwealth_infantry"
     },
     "weapons": [
+      {
+        "key": "m1919a6_lmg_generic_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
       {
         "key": "m1_carbine_cav_scout_defiance",
         "resolves": true
@@ -1764,6 +1786,9 @@
     "upgrades": [
       "captain_thompson_sub_machine_gun_upgrade_defiance"
     ],
+    "action_slot_items": [
+      "riflemen_m1919a6_lmg_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -1771,6 +1796,11 @@
       "shared_veterancy_type": "tp_commonwealth_infantry"
     },
     "weapons": [
+      {
+        "key": "m1919a6_lmg_generic_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
       {
         "key": "m1_carbine_cav_scout_defiance",
         "resolves": true
@@ -2237,6 +2267,9 @@
       "british_unit",
       "heavy_vehicle_icon"
     ],
+    "action_slot_items": [
+      "brit_croc_dummy_slot_item"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.25,
@@ -2352,6 +2385,9 @@
     "upgrade_refs": [
       "upgrade\\british\\research\\tier_2\\heavy_armour_authorisation_defiance"
     ],
+    "action_slot_items": [
+      "vickers_k_churchill_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.25,
@@ -2382,6 +2418,11 @@
       {
         "key": "churchill_crew_grenades_defiance",
         "resolves": true
+      },
+      {
+        "key": "churchill_vickers_k_pintle_defiance",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -3040,6 +3081,9 @@
     "upgrade_refs": [
       "upgrade\\aef\\research\\tier_1\\recon_support_authorization_defiance"
     ],
+    "action_slot_items": [
+      "john_bazooka_item_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -3459,6 +3503,9 @@
           "ebps\\races\\german\\buildings\\base_building\\bereich_festung_mp"
         ]
       }
+    ],
+    "action_slot_items": [
+      "sniper_rifle_item_mp"
     ],
     "weapons": [
       {
@@ -3891,6 +3938,9 @@
       "as_46_guards_upgrade",
       "dpm_guards"
     ],
+    "action_slot_items": [
+      "svs39_guards_item"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -3901,6 +3951,11 @@
       {
         "key": "mosin_guards_defiance",
         "resolves": true
+      },
+      {
+        "key": "svs_39_guards_defiance",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -6357,6 +6412,9 @@
       "infantry",
       "british_unit"
     ],
+    "action_slot_items": [
+      "boys_sniper_rifle_item_mp"
+    ],
     "weapons": [
       {
         "key": "boys_at_rifle_sniper_defiance",
@@ -7701,6 +7759,9 @@
       "heavy_vehicle",
       "aef_unit"
     ],
+    "action_slot_items": [
+      "m2hb_turret_mounted_sherman_mp"
+    ],
     "weapons": [
       {
         "key": "105mm_sherman_barrage_defiance",
@@ -7822,6 +7883,9 @@
     "upgrade_refs": [
       "upgrade\\aef\\research\\aef_tech_up\\tier_3_battalion_unlock_defiance"
     ],
+    "action_slot_items": [
+      "m2hb_turret_mounted_sherman_mp"
+    ],
     "weapons": [
       {
         "key": "075mm_m3_sherman_ap_defiance",
@@ -7933,6 +7997,9 @@
     ],
     "upgrade_refs": [
       "upgrade\\aef\\research\\aef_tech_up\\tier_3_battalion_unlock_defiance"
+    ],
+    "action_slot_items": [
+      "m2hb_turret_mounted_sherman_mp"
     ],
     "weapons": [
       {
@@ -8159,6 +8226,9 @@
     ],
     "upgrade_refs": [
       "upgrade\\aef\\research\\tier_3\\heavy_support_authorization_defiance"
+    ],
+    "action_slot_items": [
+      "m2hb_turret_mounted_sherman_mp"
     ],
     "weapons": [
       {
@@ -8691,6 +8761,9 @@
     "upgrade_refs": [
       "upgrade\\aef\\research\\tier_2\\mobile_combat_group_authorization_defiance"
     ],
+    "action_slot_items": [
+      "m2hb_turret_mounted_m8_mp"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.25,
@@ -9049,6 +9122,9 @@
       "pgren_panzerschreck_defiance",
       "ambush_camouflage_infantry_defiance"
     ],
+    "action_slot_items": [
+      "stg_45_pgren_item"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -9081,6 +9157,11 @@
       {
         "key": "g43_rifle_fusilier",
         "resolves": true
+      },
+      {
+        "key": "panzergrenadier_stg45_defiance",
+        "resolves": true,
+        "upgrade": true
       },
       {
         "key": "panzergrenadiere_k98_rifle",
@@ -9410,6 +9491,9 @@
     "squad_type": [
       "infantry",
       "sniper_german"
+    ],
+    "action_slot_items": [
+      "stg_sniper_rifle_item_mp"
     ],
     "weapons": [
       {
@@ -11719,6 +11803,9 @@
       "pgren_panzerschreck_defiance",
       "ambush_camouflage_infantry_defiance"
     ],
+    "action_slot_items": [
+      "stg_45_pgren_item"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -11751,6 +11838,11 @@
       {
         "key": "g43_rifle_fusilier",
         "resolves": true
+      },
+      {
+        "key": "panzergrenadier_stg45_defiance",
+        "resolves": true,
+        "upgrade": true
       },
       {
         "key": "panzergrenadiere_k98_rifle",
@@ -11843,6 +11935,10 @@
     "upgrades": [
       "pjaeger_panzerschreck_defiance"
     ],
+    "action_slot_items": [
+      "sturmpistole_defiance",
+      "panzerbuchse_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -11850,6 +11946,16 @@
       "shared_veterancy_type": "tp_commonwealth_infantry"
     },
     "weapons": [
+      {
+        "key": "pzb_39_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
+      {
+        "key": "sturmpistole_panzerjaeger",
+        "resolves": true,
+        "upgrade": true
+      },
       {
         "key": "volksgrenadier_k98_rifle",
         "resolves": true
@@ -12218,6 +12324,9 @@
       "partisans_smg_package",
       "partisans_panzerschreck_package"
     ],
+    "action_slot_items": [
+      "vsl_stg44_item"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -12242,6 +12351,11 @@
       "shared_veterancy_type": "tp_commonwealth_infantry"
     },
     "weapons": [
+      {
+        "key": "grenadiere_stg44_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
       {
         "key": "k98_partisans_defiance",
         "resolves": true
@@ -13175,6 +13289,9 @@
       "rear_echelon_bazooka_upgrade_defiance",
       "re_flamethrower_defiance"
     ],
+    "action_slot_items": [
+      "m17_rifle_grenade_slot_item_defiance"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -13232,6 +13349,11 @@
       {
         "key": "m1_carbine_rear_echelon_defiance",
         "resolves": true
+      },
+      {
+        "key": "rear_echelon_rifle_grenades_defiance",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -13469,6 +13591,9 @@
       "rifleman_dual_bazooka_upgrade_defiance",
       "riflemen_m1919a6_lmg_defiance"
     ],
+    "action_slot_items": [
+      "rifleman_bazooka_item_defiance"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic_infantry",
@@ -13506,6 +13631,11 @@
       {
         "key": "m1_garand_riflemen_defiance",
         "resolves": true
+      },
+      {
+        "key": "m9_bazooka_generic_defiance",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -14814,6 +14944,9 @@
     "upgrade_refs": [
       "upgrade\\british\\research\\tier_2\\heavy_armour_authorisation_defiance"
     ],
+    "action_slot_items": [
+      "brit_firefly_tulip_slot_item"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.25,
@@ -15570,6 +15703,9 @@
       "ppsh_41_stormgroup",
       "dpm_stormgroup"
     ],
+    "action_slot_items": [
+      "as_46_stormgroup_item"
+    ],
     "construction_groups": [
       {
         "construction_menu": "construction_menu\\basic",
@@ -15594,6 +15730,11 @@
       "shared_veterancy_type": "tp_commonwealth_infantry"
     },
     "weapons": [
+      {
+        "key": "as_46_stormgroup_defiance",
+        "resolves": true,
+        "upgrade": true
+      },
       {
         "key": "svs_39_stormgroup_defiance",
         "resolves": true
@@ -16527,6 +16668,9 @@
         ]
       }
     ],
+    "action_slot_items": [
+      "ober_mg42_lmg_defiance"
+    ],
     "shared_veterancy": {
       "multiplier_pct_self": 1,
       "multiplier_pct_share": 0.5,
@@ -16537,6 +16681,11 @@
       {
         "key": "ober_k98_rifle",
         "resolves": true
+      },
+      {
+        "key": "ober_lmg42",
+        "resolves": true,
+        "upgrade": true
       }
     ],
     "veterancy": {
@@ -18106,6 +18255,9 @@
       "vehicle",
       "aef_unit"
     ],
+    "action_slot_items": [
+      "m2hb_pintle_mounted__wc51_defiance"
+    ],
     "weapons": [
       {
         "key": "wc51_m2hb_defiance",
@@ -19157,6 +19309,9 @@
     ],
     "upgrades": [
       "ea_tank_commander"
+    ],
+    "action_slot_items": [
+      "wg_panzer_iv_armored_skirts"
     ],
     "weapons": [
       {

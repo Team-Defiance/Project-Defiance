@@ -136,6 +136,8 @@ internal static class Program
         var entityByKey = new Dictionary<string, EntityRecord>(StringComparer.Ordinal);
         foreach (var e in entities) entityByKey[e.Key] = e;
         var weaponByKey = new HashSet<string>(weapons.Select(w => w.Key), StringComparer.Ordinal);
+        var slotItemByKey = new Dictionary<string, SlotItemRecord>(StringComparer.Ordinal);
+        foreach (var si in slotItems) slotItemByKey[si.Key] = si;
         foreach (var s in squads)
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -173,6 +175,35 @@ internal static class Program
                             $"upgrade weapon key '{upgradeWeaponKey}' (upgrade of entity '{entityKey}') is not exported"));
                     list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
                 }
+            }
+            // Slot items the squad applies to itself (squad_action_apply_ext plus veterancy rank
+            // actions — e.g. the Brandenburger's ZB26, the Sturm Offizier's vet-level MG42). The
+            // requirements behind those actions are not modelled, so the weapon is listed like an
+            // upgrade weapon; one the loadout or an entity upgrade already carries is not listed
+            // twice.
+            foreach (var slotItemKey in s.ActionSlotItemRefs)
+            {
+                if (!slotItemByKey.TryGetValue(slotItemKey, out var granted))
+                {
+                    anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/slot_item_add",
+                        $"slot item key '{slotItemKey}' (slot_item_add of squad '{s.Key}') is not exported"));
+                    continue;
+                }
+                if (granted.WeaponKey is null)
+                {
+                    // A slot item that carries no weapon (armour skirts, a grenade, a unit lock-out)
+                    // grants nothing to shoot with; it is game data, not a dangling join.
+                    anomalies.Add(new Anomaly("MISSING", "sbps", s.File, "actions/slot_item_add",
+                        $"slot item '{slotItemKey}' (slot_item_add of squad '{s.Key}') grants no weapon"));
+                    continue;
+                }
+                var grantedWeaponKey = granted.WeaponKey!;
+                if (!seen.Add(grantedWeaponKey)) continue; // deduplicate
+                var resolves = weaponByKey.Contains(grantedWeaponKey);
+                if (!resolves)
+                    anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/slot_item_add",
+                        $"weapon key '{grantedWeaponKey}' (slot item '{slotItemKey}' of squad '{s.Key}') is not exported"));
+                list.Add(new WeaponJoin(grantedWeaponKey, resolves, true));
             }
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
@@ -655,6 +686,11 @@ internal static class Program
 
         if (s.Upgrades.Count > 0)
             o["upgrades"] = new JsonArray(s.Upgrades.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
+        // Debug: slot items this squad grants itself through its own action lists; the weapons
+        // derived from them are already in "weapons".
+        if (s.ActionSlotItemRefs.Count > 0)
+            o["action_slot_items"] = new JsonArray(s.ActionSlotItemRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
 
         if (s.ConstructionGroups.Count > 0)
         {
