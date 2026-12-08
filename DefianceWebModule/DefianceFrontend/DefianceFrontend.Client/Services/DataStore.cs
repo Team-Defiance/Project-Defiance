@@ -49,7 +49,13 @@ public sealed class SquadEntry
     /// exported loadout, never authored in manual.json.
     /// </summary>
     public bool CanReinforce => Loadout.Sum(l => l.Num) > 1;
-    public IReadOnlyList<(string? Key, bool Resolves)> Weapons { get; init; } = [];
+    /// <summary>
+    /// The squad's weapons: loadout hardpoint weapons first, then the weapons its entities'
+    /// upgrade_ext grants (add_weapon / change_weapon / slot_item_add), flagged Upgrade.
+    /// </summary>
+    public IReadOnlyList<(string? Key, bool Resolves, bool Upgrade)> Weapons { get; init; } = [];
+    /// <summary>Upgrade keys from squad_upgrade_ext/upgrades, in file order.</summary>
+    public IReadOnlyList<string> UpgradeKeys { get; init; } = [];
     public JsonElement Raw { get; init; }
 }
 
@@ -85,6 +91,10 @@ public sealed class DataStore
     public IReadOnlyDictionary<string, JsonElement> Entities { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Index { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Manual { get; private set; } = new Dictionary<string, JsonElement>();
+    /// <summary>upgrade.json objects keyed by upgrade; the slot_item block holds the granted item key.</summary>
+    public IReadOnlyDictionary<string, JsonElement> Upgrades { get; private set; } = new Dictionary<string, JsonElement>();
+    /// <summary>slot_items.json objects keyed by slot item; the weapon block holds the granted weapon key.</summary>
+    public IReadOnlyDictionary<string, JsonElement> SlotItems { get; private set; } = new Dictionary<string, JsonElement>();
 
     public bool Ready { get; private set; }
 
@@ -100,6 +110,8 @@ public sealed class DataStore
         var weapons = await FetchArrayAsync("data/weapon.json");
         var squads = await FetchArrayAsync("data/sbps.json");
         var entities = await FetchArrayAsync("data/ebps.json");
+        var upgrades = await FetchArrayAsync("data/upgrades.json");
+        var slotItems = await FetchArrayAsync("data/slot_items.json");
         var index = await FetchObjectAsync("data/index.json");
         var manual = await FetchObjectAsync("data/manual.json");
 
@@ -142,6 +154,7 @@ public sealed class DataStore
                 SquadTypes = StrList(raw, "squad_type"),
                 Loadout = loadout,
                 Weapons = WeaponRefs(raw),
+                UpgradeKeys = StrList(raw, "upgrades"),
                 Raw = raw,
             };
         }
@@ -149,6 +162,8 @@ public sealed class DataStore
         Weapons = weaponMap;
         Squads = squadMap;
         Entities = ToObjectMap(entities);
+        Upgrades = ToObjectMap(upgrades);
+        SlotItems = ToObjectMap(slotItems);
         Index = index;
         Manual = manual;
         Ready = true;
@@ -479,12 +494,12 @@ public sealed class DataStore
         return path.EndsWith(".xml", StringComparison.Ordinal) ? path[..^4] : path;
     }
 
-    private static IReadOnlyList<(string? Key, bool Resolves)> WeaponRefs(JsonElement raw)
+    private static IReadOnlyList<(string? Key, bool Resolves, bool Upgrade)> WeaponRefs(JsonElement raw)
     {
-        var list = new List<(string?, bool)>();
+        var list = new List<(string?, bool, bool)>();
         if (!raw.TryGetProperty("weapons", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
         foreach (var row in v.EnumerateArray())
-            list.Add((Str(row, "key"), row.TryGetProperty("resolves", out JsonElement r) && r.ValueKind == JsonValueKind.True));
+            list.Add((Str(row, "key"), Bool(row, "resolves"), Bool(row, "upgrade")));
         return list;
     }
 

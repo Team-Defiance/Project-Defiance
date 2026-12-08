@@ -19,6 +19,8 @@ public sealed class WeaponView
 {
     public double MaxXmaxM = 0;
     public bool IsBallistic { get; set; }
+    /// <summary>True when the weapon comes from a squad upgrade (slot_item_add), not the loadout hardpoints.</summary>
+    public bool IsUpgrade { get; set; } = false;
     public string Description = "";
     public bool HasDot;
     public bool DotUnknown;

@@ -4,17 +4,17 @@ _A fan-made game modification for **Company of Heroes 2**, designed to deliver a
 
 ---
 
-## 🎯 Introduction
+## Introduction
 Defiance (formerly Project Defiance) is a total overhaul of the Company of Heroes 2 ruleset. It keeps the core gameplay recognizable for veterans while refining mechanics and introducing new options that make every match feel fresh. The transition from vanilla CoH2 to Defiance is smooth, so you can dive in without relearning the entire game, but engaging enough to keep you hooked.
 
 ---
 
-## 📖 Overview
+## Overview
 Defiance reworks balance, abilities, and gameplay flow while staying true to the vanilla feel. Weapon damage, cover interactions, and explosive effects have been streamlined to reduce arbitrary randomness and improve consistency across all factions. The result is a mod where every match is decided by strategy and skill rather than broken mechanics or lopsided matchups.
 
 ---
 
-## 📥 Installation
+## Installation
 
 There are three ways to install CoH2: Defiance:
 
@@ -37,7 +37,7 @@ There are three ways to install CoH2: Defiance:
 
 ---
 
-## 🚀 Features
+## Features
 - **Standalone Doctrine System**  
   Replaces the vanilla commander system. All doctrines are available from the start, each bringing unique units, upgrades, and abilities. Launches with 4 doctrines per faction, with additional free doctrines planned post-release.
 
@@ -55,13 +55,13 @@ There are three ways to install CoH2: Defiance:
 
 ---
 
-## ❓ FAQ
+## FAQ
 Looking for details on design choices, units, or mechanics?  
 See the full [FAQ](docs/FAQ.md).
 
 ---
 
-## 🛠️ Contributing
+## Contributing
 We welcome contributions!  
 - Fork this repo and submit a pull request.  
 - Follow our content guidelines in `CONTRIBUTING.md` (coming soon).  
@@ -69,7 +69,7 @@ We welcome contributions!
 
 ---
 
-## 📜 Licensing
+## Licensing
 - **Code**: [GNU GPL v3](LICENSE-CODE)  
 - **Assets (art, writing, lore, etc.)**: [CC BY-NC-ND 4.0](LICENSE-ASSETS)  
 
@@ -79,7 +79,7 @@ This means:
 
 ---
 
-## 🌐 Community & Support
+## Community & Support
 - [Discord](https://discord.gg/2M7s68Cu8U)  
 - [Wiki](#) (in progress)  
 - [Issues & Feedback](../../issues)  
