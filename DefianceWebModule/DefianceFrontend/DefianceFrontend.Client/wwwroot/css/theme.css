@@ -418,20 +418,22 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
   margin: 0.2rem 0;
 }
 
-/* Hitpoints bar */
+/* Hitpoints bar: one continuous pool; segment widths are proportional to their HP
+   values via inline flex-grow, so bars are mathematically proportional, not equal-width. */
 .hp-bar {
   display: flex;
-  gap: 4px;
+  border-radius: 3px;
+  overflow: hidden;
 }
 .hp-bar .bar {
-  flex: 1;
+  flex-grow: 1;
+  flex-basis: 0;
   background-color: var(--chart);
   color: #121212;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   text-align: center;
   padding: 2px 0;
-  border-radius: 3px;
 }
 .hp-row {
   display: flex;
@@ -443,6 +445,16 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 .hp-row .hp-tag { width: 6rem; flex: none; }
 .hp-row .hp-bar { flex: 1; }
 .hp-row .hp-total { width: 4rem; flex: none; text-align: right; font-weight: 700; }
+
+/* Segments for extra entity HP (add_to_squad_loadout_action additions and the max
+   upgrade/veterancy EHP bonus): orange, square-edged on the left and divider-lined, so they
+   read as a shield appended to the squad's continuous base HP pool. */
+.hp-bar .bar.bar-extra {
+  background-color: #ff9800;
+  border-left: 1px solid rgba(0, 0, 0, 0.45);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
 
 /* Cost row: one line of chips; the value carries its dot colour and explains itself on hover. */
 .cost-tip {

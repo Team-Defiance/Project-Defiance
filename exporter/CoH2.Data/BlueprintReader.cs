@@ -159,6 +159,7 @@ public sealed class BlueprintReader
         var upgradeExt = Extension(root, "upgrade_ext", rel);
         var detectCamo = Field(Extension(root, "sight_ext", rel), "detect_camouflage");
         var cost = CostOf(Extension(root, "cost_ext", rel), rel);
+        var modifierExt = Extension(root, "modifier_apply_ext", rel);
 
         var record = new EntityRecord
         {
@@ -171,7 +172,8 @@ public sealed class BlueprintReader
             Hitpoints = Number(health, rel, "health_ext", "hitpoints"),
             Armor = Number(health, rel, "health_ext", "armor"),
             RearArmor = Number(health, rel, "health_ext", "rear_armor"),
-            DamageReceivedMultiplier = DamageReceivedMultiplierOf(Extension(root, "modifier_apply_ext", rel)),
+            DamageReceivedMultiplier = DamageReceivedMultiplierOf(modifierExt),
+            HealthModifiers = ExtractHealthModifiers(modifierExt),
             CamoDetectionRadius = Number(detectCamo, rel, "sight_ext/detect_camouflage", "tp_global"),
             TargetSize = Number(health, rel, "health_ext", "target_size"),
             PreciseSize = Number(blueprint, rel, "entity_blueprint_ext", "precise_size"),
@@ -232,6 +234,17 @@ public sealed class BlueprintReader
         var actionSlotItems = new List<string>(ExtractSlotItemsFromActions(Extension(root, "squad_action_apply_ext", rel)));
         foreach (var slotItemKey in ExtractSlotItemsFromActions(vetExt))
             if (!actionSlotItems.Contains(slotItemKey)) actionSlotItems.Add(slotItemKey);
+        // Entities the squad adds to itself with action\add_to_squad_loadout_action (a medic, a
+        // squad leader, ...), from squad_action_apply_ext and the rank action lists of
+        // squad_veterancy_ext (the commissar's vet-level rifleman). Their hardpoint weapons join
+        // the squad's weapon list in the exporter.
+        var actionLoadoutUnits = new List<DynamicLoadout>(ExtractLoadoutUnitsFromActions(Extension(root, "squad_action_apply_ext", rel)));
+        foreach (var added in ExtractLoadoutUnitsFromActions(vetExt))
+        {
+            var at = actionLoadoutUnits.FindIndex(x => x.EntityKey == added.EntityKey);
+            if (at < 0) actionLoadoutUnits.Add(added);
+            else actionLoadoutUnits[at] = actionLoadoutUnits[at] with { Count = actionLoadoutUnits[at].Count + added.Count };
+        }
 
         var record = new SquadRecord
         {
@@ -261,6 +274,7 @@ public sealed class BlueprintReader
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
             Upgrades = upgrades,
             ActionSlotItemRefs = actionSlotItems,
+            ActionLoadoutRefs = actionLoadoutUnits,
             ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
             Extensions = ExtensionNames(root),
@@ -319,11 +333,17 @@ public sealed class BlueprintReader
         else if (actionNodes.Count == 0)
             Report(rel, "upgrade_bag/actions", MissingReason.EmptyString);
         var slotAdds = actionNodes.Where(e => e.Attribute("value")?.Value == "action\\slot_item_add").ToList();
-        if (slotAdds.Count > 1)
-            Report(rel, "upgrade_bag/actions", MissingReason.AmbiguousExtension, $"{slotAdds.Count} slot_item_add actions; the first is exported");
-        var slotAdd = slotAdds.Count > 0 ? slotAdds[0] : null;
-        var action = slotAdd ?? (actionNodes.Count > 0 ? actionNodes[0] : null);
-        var slotItemRef = slotAdd is null ? null : Reference(slotAdd, rel, "upgrade_bag/actions/slot_item_add", "slot_item");
+        var action = (slotAdds.Count > 0 ? slotAdds[0] : null) ?? (actionNodes.Count > 0 ? actionNodes[0] : null);
+        var slotItemRefs = new List<string>();
+        var slotItemKeys = new List<string>();
+        var seenKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var slotAdd in slotAdds)
+        {
+            var slotItemRef = Reference(slotAdd, rel, "upgrade_bag/actions/slot_item_add", "slot_item");
+            if (string.IsNullOrEmpty(slotItemRef)) continue; // Reference already reported the empty ref
+            slotItemRefs.Add(slotItemRef!);
+            if (seenKeys.Add(KeyOf(slotItemRef!))) slotItemKeys.Add(KeyOf(slotItemRef!));
+        }
 
         var record = new UpgradeRecord
         {
@@ -332,8 +352,9 @@ public sealed class BlueprintReader
             ScreenNameId = LocstringId(info, rel, "upgrade_bag/ui_info", "screen_name"),
             Cost = cost,
             ActionType = action is null ? null : ExtensionName(action),
-            SlotItemRef = slotItemRef,
-            SlotItemKey = string.IsNullOrEmpty(slotItemRef) ? null : KeyOf(slotItemRef!),
+            SlotItemRefs = slotItemRefs,
+            SlotItemKeys = slotItemKeys,
+            HealthModifiers = ExtractHealthModifiers(actions),
         };
 
         return new ReadResult<UpgradeRecord>(record, TakeMissing(from));
@@ -465,6 +486,34 @@ public sealed class BlueprintReader
     }
 
     /// <summary>
+    /// Entities from <c>action\add_to_squad_loadout_action</c> entries in a squad's action
+    /// extension, as <c>(entity key, count)</c> in file order. <c>Descendants()</c> covers the flat
+    /// <c>&lt;list name="actions"&gt;</c> shape and the <c>action\requirement_action →
+    /// &lt;list name="action_table"&gt;</c> nesting; requirements are not parsed. Several actions
+    /// adding the same entity sum their counts (the captain squad adds three guards from three
+    /// actions); a <c>count</c> tag missing from the XML adds one, and a count of 0 adds nothing.
+    /// </summary>
+    private static IReadOnlyList<DynamicLoadout> ExtractLoadoutUnitsFromActions(XElement? actionApplyExt)
+    {
+        if (actionApplyExt is null) return Array.Empty<DynamicLoadout>();
+        var order = new List<string>();
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var action in actionApplyExt.Descendants().Where(e => e.Name.LocalName == "template_reference"
+            && e.Attribute("value")?.Value == "action\\add_to_squad_loadout_action"))
+        {
+            var unitTypeRef = RefRaw(action, "unit_type");
+            if (string.IsNullOrEmpty(unitTypeRef)) continue; // padding action with no unit
+            var key = KeyOf(unitTypeRef!);
+            var raw = Field(action, "count")?.Attribute("value")?.Value;
+            var count = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 1;
+            if (count <= 0) continue;
+            if (!counts.TryAdd(key, count)) counts[key] += count;
+            else order.Add(key);
+        }
+        return order.Select(k => new DynamicLoadout(k, counts[k])).ToList();
+    }
+
+    /// <summary>
     /// Ranks from <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>, in file order
     /// (level = position 1..5). Only the first <c>race_data</c> entry is used; a second entry with a
     /// different rank list is reported as AmbiguousExtension rather than merged.
@@ -501,7 +550,8 @@ public sealed class BlueprintReader
         var result = new List<VeterancyRank>(rows.Count);
         for (int j = 0; j < rows.Count; j++)
             result.Add(new VeterancyRank(j + 1, Number(rows[j], rel,
-                $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info/veterancy_rank[{j}]", "experience_value")));
+                $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info/veterancy_rank[{j}]", "experience_value"),
+                ExtractHealthModifiers(Field(rows[j], "squad_actions"))));
         return result;
     }
 
@@ -664,6 +714,38 @@ public sealed class BlueprintReader
     /// data. An element that is absent still yields null.
     private static string? RefRaw(XElement? parent, string name) =>
         Field(parent, name)?.Attribute("value")?.Value;
+
+    /// <summary>
+    /// Entity-health modifiers written inline under <paramref name="container"/>: every
+    /// <c>modifiers\health_maximum_modifier</c> or <c>modifiers\received_damage_modifier</c>
+    /// descendant, whether written directly in <c>modifier_apply_ext/modifiers</c> or inside an
+    /// <c>action\apply_modifiers_action</c> (upgrade actions and veterancy rank squad_actions nest
+    /// them, often a second level deeper inside <c>action\change_target_action</c>). Each carries its
+    /// <c>float value</c> and <c>enum usage_type</c>; a modifier with no parsable value is skipped.
+    /// Nothing is reported: containers without health modifiers are normal data.
+    /// </summary>
+    private static IReadOnlyList<HealthModifier> ExtractHealthModifiers(XElement? container)
+    {
+        if (container is null) return Array.Empty<HealthModifier>();
+        var mods = new List<HealthModifier>();
+        foreach (var modifier in container.Descendants().Where(e => e.Name.LocalName == "template_reference"))
+        {
+            var kind = modifier.Attribute("value")?.Value switch
+            {
+                "modifiers\\health_maximum_modifier" => "health_maximum",
+                "modifiers\\received_damage_modifier" => "received_damage",
+                _ => null,
+            };
+            if (kind is null) continue;
+            var raw = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "float" && e.Attribute("name")?.Value == "value")?.Attribute("value")?.Value;
+            if (raw is null || !double.TryParse(raw, CultureInfo.InvariantCulture, out var value)) continue;
+            var usage = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "enum" && e.Attribute("name")?.Value == "usage_type")?.Attribute("value")?.Value;
+            mods.Add(new HealthModifier(kind, value, usage));
+        }
+        return mods;
+    }
 
     /// <summary>
     /// Effective-HP multiplier from <c>modifier_apply_ext/modifiers</c>: the product of the <c>value</c>

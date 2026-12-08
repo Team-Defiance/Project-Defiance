@@ -213,7 +213,8 @@
     /// upgrade_ext grants and the slot_item_add weapons its own action lists grant (e.g. the
     /// Panzer IV K's KwK 40 and pintle MG42, the Brandenburger's ZB26, the Sturm Offizier's
     /// veterancy MG42). Then the weapons granted by the squad's own squad_upgrade_ext upgrades:
-    /// upgrade key → upgrades.json slot_item block → slot_items.json weapon block.
+    /// upgrade key → upgrades.json slot_items block → slot_items.json weapon block, every slot
+    /// item (the partisans' smg_package adds PPSh-41, MP-40 and Sten together).
     /// Keys are deduplicated — two upgrade tiers granting the same weapon (e.g. the rifleman
     /// M1918 1st and 2nd upgrades both point at m1918_generic_item_defiance) render once, and
     /// a weapon already carried by the loadout is not listed again. Upgrade chains whose slot
@@ -229,16 +230,19 @@
         foreach (var upgradeKey in squad.UpgradeKeys)
         {
             if (!Data.Upgrades.TryGetValue(upgradeKey, out JsonElement upgrade)
-                || !upgrade.TryGetProperty("slot_item", out JsonElement slotRef) || slotRef.ValueKind != JsonValueKind.Object)
+                || !upgrade.TryGetProperty("slot_items", out JsonElement slotRefs) || slotRefs.ValueKind != JsonValueKind.Array)
                 continue;
-            var slotKey = Format.JsonStr(slotRef, "key");
-            if (string.IsNullOrEmpty(slotKey) || !Data.SlotItems.TryGetValue(slotKey!, out JsonElement slotItem)
-                || !slotItem.TryGetProperty("weapon", out JsonElement weaponRef) || weaponRef.ValueKind != JsonValueKind.Object)
-                continue;
-            var weaponKey = Format.JsonStr(weaponRef, "key");
-            if (string.IsNullOrEmpty(weaponKey) || !seen.Add(weaponKey!) || !DataStore.IsVisible(weaponKey!))
-                continue;
-            items.Add(weaponKey!);
+            foreach (var slotRef in slotRefs.EnumerateArray())
+            {
+                var slotKey = Format.JsonStr(slotRef, "key");
+                if (string.IsNullOrEmpty(slotKey) || !Data.SlotItems.TryGetValue(slotKey!, out JsonElement slotItem)
+                    || !slotItem.TryGetProperty("weapon", out JsonElement weaponRef) || weaponRef.ValueKind != JsonValueKind.Object)
+                    continue;
+                var weaponKey = Format.JsonStr(weaponRef, "key");
+                if (string.IsNullOrEmpty(weaponKey) || !seen.Add(weaponKey!) || !DataStore.IsVisible(weaponKey!))
+                    continue;
+                items.Add(weaponKey!);
+            }
         }
         return items;
     }

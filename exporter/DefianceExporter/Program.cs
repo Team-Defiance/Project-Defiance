@@ -136,6 +136,8 @@ internal static class Program
         var entityByKey = new Dictionary<string, EntityRecord>(StringComparer.Ordinal);
         foreach (var e in entities) entityByKey[e.Key] = e;
         var weaponByKey = new HashSet<string>(weapons.Select(w => w.Key), StringComparer.Ordinal);
+        var upgradeByKey = new Dictionary<string, UpgradeRecord>(StringComparer.Ordinal);
+        foreach (var u in upgrades) upgradeByKey[u.Key] = u;
         var slotItemByKey = new Dictionary<string, SlotItemRecord>(StringComparer.Ordinal);
         foreach (var si in slotItems) slotItemByKey[si.Key] = si;
         foreach (var s in squads)
@@ -176,6 +178,33 @@ internal static class Program
                     list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
                 }
             }
+            // Entities the squad adds to itself with action\add_to_squad_loadout_action (the captain's
+            // guards, the grenadier squad leader, weapon-crew medics, ...). Their hardpoint weapons
+            // join the squad's weapon list through the same `seen` set, so an entity already in
+            // squad_loadout_ext (or a weapon both entities carry) is not listed twice. Their own
+            // upgrade_ext grants are not pulled here: those upgrades are squad-level and already
+            // covered by the squad's upgrade chain.
+            foreach (var added in s.ActionLoadoutRefs)
+            {
+                var entityKey = added.EntityKey;
+                if (!entityByKey.TryGetValue(entityKey, out var entity2))
+                {
+                    anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/add_to_squad_loadout_action",
+                        $"unit_type key '{entityKey}' (add_to_squad_loadout_action of squad '{s.Key}') is not an exported ebps/races entity"));
+                    continue;
+                }
+                foreach (var hardpoint in entity2.Hardpoints)
+                    foreach (var weapon in hardpoint.Weapons)
+                    {
+                        if (weapon.Key is null) continue; // the reader already reported the empty ref
+                        if (!seen.Add(weapon.Key)) continue;
+                        var resolves = weaponByKey.Contains(weapon.Key);
+                        if (!resolves)
+                            anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/add_to_squad_loadout_action",
+                            $"weapon key '{weapon.Key}' (hardpoint of added entity '{entityKey}') is not exported"));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, true));
+                    }
+            }
             // Slot items the squad applies to itself (squad_action_apply_ext plus veterancy rank
             // actions — e.g. the Brandenburger's ZB26, the Sturm Offizier's vet-level MG42). The
             // requirements behind those actions are not modelled, so the weapon is listed like an
@@ -208,15 +237,20 @@ internal static class Program
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
 
-        // Join each upgrade to its slot item and each slot item to its weapon, like squad loadouts.
+        // Join each upgrade to every slot item its slot_item_add actions grant, and each slot
+        // item to its weapon, like squad loadouts. An upgrade granting several weapons at once
+        // (the partisans' smg_package adds PPSh-41, MP-40 and Sten) lists all of them.
         var slotItemKeys = new HashSet<string>(slotItems.Select(s => s.Key), StringComparer.Ordinal);
         foreach (var u in upgrades)
         {
-            var resolves = u.SlotItemKey is not null && slotItemKeys.Contains(u.SlotItemKey!);
-            _slotItemResolvedByUpgrade[u.Key] = resolves;
-            if (u.SlotItemKey is not null && !resolves)
-                anomalies.Add(new Anomaly("UNRESOLVED", "upgrade", u.File, "upgrade_bag/actions/slot_item_add",
-                    $"slot item key '{u.SlotItemKey}' is not exported"));
+            foreach (var slotItemKey in u.SlotItemKeys)
+            {
+                var resolves = slotItemKeys.Contains(slotItemKey);
+                _slotItemResolvedByUpgrade[slotItemKey] = resolves;
+                if (!resolves)
+                    anomalies.Add(new Anomaly("UNRESOLVED", "upgrade", u.File, "upgrade_bag/actions/slot_item_add",
+                        $"slot item key '{slotItemKey}' is not exported"));
+            }
         }
         foreach (var si in slotItems)
         {
@@ -239,7 +273,7 @@ internal static class Program
         WriteJson(Path.Combine(outDir, "ebps.json"),
             new JsonArray(entities.OrderBy(e => e.Key, StringComparer.Ordinal).Select(EntityJson).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "sbps.json"),
-            new JsonArray(squads.OrderBy(s => s.Key, StringComparer.Ordinal).Select(SquadJson).Cast<JsonNode>().ToArray()));
+            new JsonArray(squads.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => SquadJson(s, entityByKey, upgradeByKey)).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "upgrades.json"),
             new JsonArray(upgrades.OrderBy(u => u.Key, StringComparer.Ordinal).Select(UpgradeJson).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "slot_items.json"),
@@ -629,7 +663,7 @@ internal static class Program
         return o;
     }
 
-    private static JsonObject SquadJson(SquadRecord s)
+    private static JsonObject SquadJson(SquadRecord s, Dictionary<string, EntityRecord> entityByKey, Dictionary<string, UpgradeRecord> upgradeByKey)
     {
         var o = new JsonObject { ["key"] = s.Key, ["file"] = s.File };
         Put(o, "faction", Str(s.Faction));
@@ -691,6 +725,53 @@ internal static class Program
         // derived from them are already in "weapons".
         if (s.ActionSlotItemRefs.Count > 0)
             o["action_slot_items"] = new JsonArray(s.ActionSlotItemRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
+        // Entities this squad adds to itself through add_to_squad_loadout_action, with the total
+        // count per entity; their weapons are already in "weapons", and the frontend renders
+        // their HP bars separately.
+        if (s.ActionLoadoutRefs.Count > 0)
+            o["dynamic_loadout"] = new JsonArray(s.ActionLoadoutRefs.Select(d =>
+            {
+                var dyn = new JsonObject();
+                dyn["key"] = JsonValue.Create(d.EntityKey);
+                dyn["count"] = JsonValue.Create(d.Count);
+                return (JsonNode)dyn;
+            }).ToArray());
+
+        // EHP potential: base_hp is the raw hitpoints of every entity in the squad (loadout +
+        // self-added), max_bonus_ehp the extra effective HP the strongest modifiers can add on
+        // top — the entity's own modifier_apply_ext values always apply, while entity upgrades
+        // and veterancy rank actions each contribute only their best modifier (highest
+        // health_maximum, lowest received_damage), since a squad holds one upgrade set and one
+        // rank at a time. The two 17-pounder gun entities the frontend excludes from its HP bars
+        // are excluded here too, so the exported totals match the rendered bars. Squads whose
+        // entities export no hitpoints carry neither field. has_damage_modifier records whether a
+        // received_damage_modifier applies anywhere (defaults, upgrades, veterancy), so the
+        // frontend labels the pool as EHP only then and plain HP otherwise.
+        double baseHp = 0, bonusEhp = 0;
+        bool hasDamage = false;
+        var vetMods = s.VeterancyRanks.SelectMany(r => r.HealthModifiers).ToList();
+        foreach (var (entityKey, num) in SquadEntityCounts(s))
+        {
+            if (HpIgnoredEntities.Contains(entityKey)) continue;
+            if (!entityByKey.TryGetValue(entityKey, out var entity)) continue; // unresolved loadout: already reported in the join
+            var hp = entity.Hitpoints;
+            if (hp is null || hp.Value <= 0) continue;
+            baseHp += num * hp.Value;
+            var upgradeMods = entity.UpgradeRefs
+                .SelectMany(u => upgradeByKey.TryGetValue(u, out var up) ? up.HealthModifiers : Array.Empty<HealthModifier>());
+            var upBest = BestHealthMods(upgradeMods);
+            var vetBest = BestHealthMods(vetMods);
+            bonusEhp += num * MaxBonusEhp(hp.Value, entity.HealthModifiers, upBest, vetBest);
+            hasDamage |= entity.HealthModifiers.Any(m => m.Kind == "received_damage")
+                || upBest.Damage is not null || vetBest.Damage is not null;
+        }
+        if (baseHp > 0)
+        {
+            Put(o, "base_hp", Num(Math.Round(baseHp, 1)));
+            Put(o, "max_bonus_ehp", Num(Math.Round(bonusEhp, 1)));
+            if (hasDamage) o["has_damage_modifier"] = JsonValue.Create(true);
+        }
 
         if (s.ConstructionGroups.Count > 0)
         {
@@ -757,6 +838,71 @@ internal static class Program
         return o;
     }
 
+    /// Entities whose HP the frontend bars exclude (the 17-pounder gun entities render no bar);
+    /// the exported base_hp/max_bonus_ehp skip them so totals match the bars.
+    private static readonly HashSet<string> HpIgnoredEntities = new(StringComparer.Ordinal)
+    {
+        "normal_brit_17_pounder_gun_defiance",
+        "special_brit_17_pounder_gun_defiance",
+    };
+
+    /// Loadout entries and self-added entities as (entity key, count); loadout num defaults to 1.
+    private static IEnumerable<(string EntityKey, double Num)> SquadEntityCounts(SquadRecord s)
+    {
+        foreach (var entry in s.Loadout)
+            if (entry.Key is not null)
+                yield return (entry.Key, entry.Num ?? 1.0);
+        foreach (var d in s.ActionLoadoutRefs)
+            yield return (d.EntityKey, d.Count);
+    }
+
+    /// The strongest health modifiers a squad can hold at once from one modifier pool: the highest
+    /// health_maximum value and the lowest received_damage value (lower means less incoming damage).
+    private static (HealthModifier? Health, HealthModifier? Damage) BestHealthMods(IEnumerable<HealthModifier> pool)
+    {
+        HealthModifier? health = null, damage = null;
+        foreach (var m in pool)
+        {
+            if (m.Kind == "health_maximum")
+            {
+                if (health is null || m.Value > health.Value) health = m;
+            }
+            else if (damage is null || m.Value < damage.Value) damage = m;
+        }
+        return (health, damage);
+    }
+
+    /// Extra effective HP above the entity's frontend effective total (hitpoints ÷ its own
+    /// received_damage multiplier) at maximum modifiers. Health_maximum is applied before
+    /// received_damage: additions raise the HP ceiling, multiplications scale it;
+    /// received_damage multiplications scale incoming damage (effective HP = maxHp ÷ multiplier),
+    /// additions scale it by 1 + value. The entity's own received_damage multiplier is excluded
+    /// from the bonus — the frontend already divides the base HP by it, so counting it in the
+    /// bonus too (base/damage − base) would double it (the IS-2 bug: 990/0.9=1100 shown as 1210).
+    /// Returns 0 when the best configuration is not an upgrade.
+    private static double MaxBonusEhp(double baseHp, IReadOnlyList<HealthModifier> defaults,
+        (HealthModifier? Health, HealthModifier? Damage) upgrade, (HealthModifier? Health, HealthModifier? Damage) veterancy)
+    {
+        var healthMods = defaults.Where(m => m.Kind == "health_maximum").ToList();
+        if (upgrade.Health is not null) healthMods.Add(upgrade.Health);
+        if (veterancy.Health is not null) healthMods.Add(veterancy.Health);
+
+        double defaultDamageMultiplier = 1.0, damageMultiplier = 1.0;
+        foreach (var m in defaults.Where(m => m.Kind == "received_damage"))
+            defaultDamageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
+        damageMultiplier = defaultDamageMultiplier;
+        foreach (var m in new[] { upgrade.Damage, veterancy.Damage })
+            if (m is not null)
+                damageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
+
+        double maxHp = baseHp;
+        foreach (var m in healthMods)
+            maxHp = m.UsageType == "multiplication" ? maxHp * m.Value : maxHp + m.Value;
+        if (damageMultiplier <= 0 || defaultDamageMultiplier <= 0) return 0;
+        var bonus = maxHp / damageMultiplier - baseHp / defaultDamageMultiplier;
+        return bonus > 0 ? bonus : 0;
+    }
+
     private static JsonObject UpgradeJson(UpgradeRecord u)
     {
         var o = new JsonObject { ["key"] = u.Key, ["file"] = u.File };
@@ -771,9 +917,19 @@ internal static class Program
             if (c.Count > 0) o["cost"] = c;
         }
         Put(o, "action_type", Str(u.ActionType));
-        if (u.SlotItemKey is not null)
-            o["slot_item"] = RefJson(u.SlotItemRef, u.SlotItemKey,
-                _slotItemResolvedByUpgrade.TryGetValue(u.Key, out var resolves) && resolves);
+        if (u.SlotItemRefs.Count > 0)
+        {
+            var items = new JsonArray();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var slotItemRef in u.SlotItemRefs)
+            {
+                var slotItemKey = Basename(slotItemRef);
+                if (!seen.Add(slotItemKey)) continue;
+                items.Add(RefJson(slotItemRef, slotItemKey,
+                    _slotItemResolvedByUpgrade.TryGetValue(slotItemKey, out var resolves) && resolves));
+            }
+            o["slot_items"] = items;
+        }
         return o;
     }
 

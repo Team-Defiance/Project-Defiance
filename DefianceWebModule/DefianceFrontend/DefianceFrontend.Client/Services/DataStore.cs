@@ -43,6 +43,36 @@ public sealed class SquadEntry
     public IReadOnlyList<string> SquadTypes { get; init; } = [];
     public IReadOnlyList<(string? TypeRef, double Num)> Loadout { get; init; } = [];
     /// <summary>
+    /// Entities the squad adds to itself through <c>action\add_to_squad_loadout_action</c>
+    /// (commander abilities, veteran ranks): entity key plus the summed count from sbps
+    /// <c>dynamic_loadout</c>. They are extra members on top of the base loadout, so the HP
+    /// sidebar renders them as orange segments appended to the matching base row; their weapons
+    /// are already in <see cref="Weapons"/>.
+    /// </summary>
+    public IReadOnlyList<(string EntityKey, int Count)> DynamicLoadout { get; init; } = [];
+    /// <summary>
+    /// Raw hitpoints of every entity in the squad (loadout + self-added), from sbps
+    /// <c>base_hp</c>. Null when the squad exports none.
+    /// </summary>
+    public double? BaseHp { get; init; }
+    /// <summary>
+    /// Extra effective HP the strongest health modifiers can add on top of the squad's effective
+    /// total: the entity's own health_maximum modifiers plus the best upgrade and best
+    /// veterancy-rank health_maximum / received_damage modifiers, from sbps <c>max_bonus_ehp</c>.
+    /// The entity's own received_damage multiplier is <b>not</b> part of the bonus — the sidebar
+    /// already divides base HP by it in its effective total, and re-adding it doubled the pool
+    /// (the IS-2 showed 1210 instead of 1100). The HP sidebar renders the bonus as one orange
+    /// bonus segment; its tooltip notes it assumes max upgrades and vet.
+    /// </summary>
+    public double? MaxBonusEhp { get; init; }
+    /// <summary>
+    /// Whether a <c>received_damage_modifier</c> applies anywhere in the squad — entity default
+    /// modifiers, entity upgrades or veterancy-rank actions — from sbps <c>has_damage_modifier</c>.
+    /// The HP sidebar labels the pool as EHP only when this is true; otherwise plain HP, even
+    /// when a health_maximum bonus segment is shown.
+    /// </summary>
+    public bool HasDamageModifier { get; init; }
+    /// <summary>
     /// Whether the squad can be reinforced. Multi-entity squads (infantry) can be topped up
     /// until the loadout is full; a squad whose loadout holds a single entity — a vehicle, gun
     /// or plane — is wiped when that entity is lost and must be rebuilt. Derived from the
@@ -94,7 +124,7 @@ public sealed class DataStore
     public IReadOnlyDictionary<string, JsonElement> Entities { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Index { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Manual { get; private set; } = new Dictionary<string, JsonElement>();
-    /// <summary>upgrade.json objects keyed by upgrade; the slot_item block holds the granted item key.</summary>
+    /// <summary>upgrade.json objects keyed by upgrade; the slot_items array holds every granted item key.</summary>
     public IReadOnlyDictionary<string, JsonElement> Upgrades { get; private set; } = new Dictionary<string, JsonElement>();
     /// <summary>slot_items.json objects keyed by slot item; the weapon block holds the granted weapon key.</summary>
     public IReadOnlyDictionary<string, JsonElement> SlotItems { get; private set; } = new Dictionary<string, JsonElement>();
@@ -156,6 +186,10 @@ public sealed class DataStore
                 NumSlots = Num(raw, "num_slots"),
                 SquadTypes = StrList(raw, "squad_type"),
                 Loadout = loadout,
+                DynamicLoadout = DynamicLoadoutList(raw),
+                BaseHp = Num(raw, "base_hp"),
+                MaxBonusEhp = Num(raw, "max_bonus_ehp"),
+                HasDamageModifier = Bool(raw, "has_damage_modifier"),
                 Weapons = WeaponRefs(raw),
                 UpgradeKeys = StrList(raw, "upgrades"),
                 Raw = raw,
@@ -453,6 +487,20 @@ public sealed class DataStore
         if (!raw.TryGetProperty("loadout", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
         foreach (var row in v.EnumerateArray())
             list.Add((Str(row, "type_ref"), Num(row, "num") ?? 0));
+        return list;
+    }
+
+    /// <summary>sbps dynamic_loadout: entity keys added by add_to_squad_loadout_action actions.</summary>
+    private static IReadOnlyList<(string EntityKey, int Count)> DynamicLoadoutList(JsonElement raw)
+    {
+        var list = new List<(string, int)>();
+        if (!raw.TryGetProperty("dynamic_loadout", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
+        foreach (var row in v.EnumerateArray())
+        {
+            var key = Str(row, "key");
+            if (string.IsNullOrEmpty(key)) continue;
+            list.Add((key!, (int)(Num(row, "count") ?? 1)));
+        }
         return list;
     }
 

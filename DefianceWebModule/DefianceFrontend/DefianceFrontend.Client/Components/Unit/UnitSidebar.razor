@@ -53,26 +53,26 @@
         // Plain health bar: squad has no team_weapon_ext entity to separate.
         var g = hpGroups[0];
         <div class="hp-bar">
-            @foreach (var hp in g.Bars)
+            @foreach (var (hp, extra, tip) in g.Bars)
             {
-                <span class="bar">@Format.Num(hp)</span>
+                <span class="bar @(extra ? "bar-extra" : "")" style="flex-grow:@(hp.ToString(System.Globalization.CultureInfo.InvariantCulture));" title="@tip">@Format.Num(hp)</span>
             }
         </div>
-        <div class="mt-2 text-end fw-bold mono">@HpTotalLabel(g.Total, g.Effective)</div>
+        <div class="mt-2 text-end fw-bold mono">@HpTotalLabel(g.Effective, Squad.HasDamageModifier)</div>
     }
     else
     {
-        @foreach (var (label, bars, total, effective) in hpGroups)
+        @foreach (var (label, bars, effective) in hpGroups)
         {
             <div class="hp-row">
                 <div class="hp-tag label">@label</div>
                 <div class="hp-bar">
-                    @foreach (var hp in bars)
+                    @foreach (var (hp, extra, tip) in bars)
                     {
-                        <span class="bar">@Format.Num(hp)</span>
+                        <span class="bar @(extra ? "bar-extra" : "")" style="flex-grow:@(hp.ToString(System.Globalization.CultureInfo.InvariantCulture));" title="@tip">@Format.Num(hp)</span>
                     }
                 </div>
-                <div class="hp-total mono">@HpTotalLabel(total, effective)</div>
+                <div class="hp-total mono">@HpTotalLabel(effective, Squad.HasDamageModifier)</div>
             </div>
         }
     }
@@ -130,41 +130,78 @@
     /// crews carry team_weapon_user_ext) get their own bar, since gun and crew die individually.
     /// Entities whose ebp applies a multiplication received_damage_modifier (modifier_apply_ext)
     /// also get an effective total: incoming damage is scaled by that value, so EHP = HP ÷ it.
-    private List<(string Label, List<double> Bars, double Total, double Effective)> HpGroups(SquadEntry s)
+    /// Entities added by add_to_squad_loadout_action (sbps dynamic_loadout) are members on top of
+    /// the base loadout — e.g. the captain squad's three guard actions — they join the same row as their base kind with
+    /// orange segments (Extra) in that row, counted in the row's total. The exporter's
+    /// max_bonus_ehp (best health_maximum / received_damage modifiers from entity defaults,
+    /// upgrades and veterancy ranks) renders as one more orange segment on the personnel row, and
+    /// replaces that row's effective total with total + bonus; squads with no bonus render no bar.
+    private static readonly string BonusTip = "Includes max upgrades and veterancy";
+
+    private List<(string Label, List<(double Hp, bool Extra, string? Tip)> Bars, double Effective)> HpGroups(SquadEntry s)
     {
-        var personnel = new List<double>(); double personnelTotal = 0; double personnelEff = 0;
-        var team = new List<double>(); double teamTotal = 0; double teamEff = 0;
+        var personnel = new List<(double, bool, string?)>(); double personnelEff = 0;
+        var team = new List<(double, bool, string?)>(); double teamEff = 0;
         foreach (var (typeRef, num) in s.Loadout)
         {
-            if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
-            if (HpIgnoredEntities.Contains(typeRef.Split('\\').Last())) continue;
-            var en = EntityFor(typeRef);
-            if (en is null) continue;
-            double? hp = null;
-            double? dmgMult = null;
-            if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
-            {
-                hp = Format.JsonNum(st, "hitpoints");
-                dmgMult = Format.JsonNum(st, "damage_received_multiplier");
-            }
-            if (hp is null || hp.Value <= 0) continue;
-            double effective = dmgMult is > 0 && dmgMult.Value != 1 ? hp.Value / dmgMult.Value : hp.Value;
-            bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+            var row = HpRow(typeRef, num);
+            if (row is null) continue;
+            var (hp, effective, teamWeapon) = row.Value;
             var bars = teamWeapon ? team : personnel;
-            for (var i = 0; i < (int)num; i++) bars.Add(hp.Value);
-            if (teamWeapon) { teamTotal += hp.Value * num; teamEff += effective * num; }
-            else { personnelTotal += hp.Value * num; personnelEff += effective * num; }
+            for (var i = 0; i < (int)num; i++) bars.Add((hp, false, null));
+            if (teamWeapon) teamEff += effective * num; else personnelEff += effective * num;
         }
-        var groups = new List<(string, List<double>, double, double)>();
-        if (personnel.Count > 0) groups.Add(("Personnel", personnel, personnelTotal, personnelEff));
-        if (team.Count > 0) groups.Add(("Team weapon", team, teamTotal, teamEff));
+        foreach (var (entityKey, count) in s.DynamicLoadout)
+        {
+            var row = HpRow(entityKey, count);
+            if (row is null) continue;
+            var (hp, effective, teamWeapon) = row.Value;
+            var bars = teamWeapon ? team : personnel;
+            for (var i = 0; i < count; i++) bars.Add((hp, true, null));
+            if (teamWeapon) teamEff += effective * count; else personnelEff += effective * count;
+        }
+        var groups = new List<(string, List<(double, bool, string?)>, double)>();
+        if (personnel.Count > 0) groups.Add(("Personnel", personnel, personnelEff));
+        if (team.Count > 0) groups.Add(("Team weapon", team, teamEff));
+        if (s.MaxBonusEhp is > 0 && groups.Count > 0)
+        {
+            var bonus = s.MaxBonusEhp.Value;
+            var idx = groups.FindIndex(g => g.Item1 == "Personnel");
+            if (idx < 0) idx = 0;
+            var g = groups[idx];
+            g.Item2.Add((bonus, true, BonusTip));
+            groups[idx] = (g.Item1, g.Item2, g.Item3 + bonus);
+        }
         return groups;
     }
 
-    /// Total label: HP, or effective HP when a received_damage_modifier applies (HP ÷ multiplier),
-    /// with the base HP in parentheses next to it.
-    private static string HpTotalLabel(double total, double effective) =>
-        effective != total ? $"{Format.Num(effective)} EHP" : $"{Format.Num(total)} HP";
+    /// One entity's HP row: hitpoints, effective HP (scaled when its ebp default carries a
+    /// received_damage_modifier) and whether it is a team_weapon entity. Null for refs that
+    /// resolve to no entity or HP ≤ 0.
+    private (double Hp, double Effective, bool TeamWeapon)? HpRow(string? entityRef, double count)
+    {
+        if (string.IsNullOrEmpty(entityRef) || count <= 0) return null;
+        if (HpIgnoredEntities.Contains(entityRef.Split('\\').Last())) return null;
+        var en = EntityFor(entityRef);
+        if (en is null) return null;
+        double? hp = null;
+        double? dmgMult = null;
+        if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+        {
+            hp = Format.JsonNum(st, "hitpoints");
+            dmgMult = Format.JsonNum(st, "damage_received_multiplier");
+        }
+        if (hp is null || hp.Value <= 0) return null;
+        double effective = dmgMult is > 0 && dmgMult.Value != 1 ? hp.Value / dmgMult.Value : hp.Value;
+        bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+        return (hp.Value, effective, teamWeapon);
+    }
+
+    /// Total label: plain HP unless the squad carries a received_damage_modifier anywhere
+    /// (entity defaults, upgrades or veterancy — sbps has_damage_modifier); only then the pool
+    /// is labelled EHP, since effective HP = HP ÷ multiplier plus any upgrade/veterancy bonus.
+    private static string HpTotalLabel(double effective, bool hasDamageModifier) =>
+        hasDamageModifier ? $"{Format.Num(effective)} EHP" : $"{Format.Num(effective)} HP";
 
     private JsonElement? EntityFor(string? typeRef)
     {
