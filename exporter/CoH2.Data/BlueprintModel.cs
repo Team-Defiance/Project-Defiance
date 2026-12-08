@@ -264,7 +264,8 @@ public sealed record SlotItemRecord
 /// <summary>
 /// One <c>instances/upgrade/**.xml</c> blueprint: cost, UI name and the action the upgrade performs.
 /// <c>ActionType</c> is the first action's extension name ("slot_item_add" for weapon-granting
-/// upgrades); <c>SlotItemRef</c>/<c>SlotItemKey</c> are only set for <c>action\slot_item_add</c>.
+/// upgrades); <c>SlotItemRefs</c>/<c>SlotItemKeys</c> carry every <c>action\slot_item_add</c>
+/// action in file order — an upgrade like the partisans' smg_package grants three weapons at once.
 /// </summary>
 public sealed record UpgradeRecord
 {
@@ -273,9 +274,13 @@ public sealed record UpgradeRecord
     public required string? ScreenNameId { get; init; }  // upgrade_bag/ui_info/screen_name locstring id
     public required EntityCost? Cost { get; init; }      // upgrade_bag/time_cost (null when absent)
     public required string? ActionType { get; init; }    // first action template_reference, e.g. "slot_item_add"
-    public required string? SlotItemRef { get; init; }   // slot_item_add action's slot_item instance_reference
-    public required string? SlotItemKey { get; init; }
+    public required IReadOnlyList<string> SlotItemRefs { get; init; } // every slot_item_add slot_item instance_reference, file order
+    public required IReadOnlyList<string> SlotItemKeys { get; init; } // basenames of those refs, file order, deduplicated
 }
+
+/// <summary>An entity the squad adds to itself with <c>action\add_to_squad_loadout_action</c>:
+/// entity key plus the total count added (several actions adding the same unit sum their counts).</summary>
+public sealed record DynamicLoadout(string EntityKey, int Count);
 
 /// <summary>One <c>instances/sbps/**.xml</c> blueprint.</summary>
 public sealed record SquadRecord
@@ -300,6 +305,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
     public required IReadOnlyList<string> Upgrades { get; init; }    // squad_upgrade_ext/upgrades keys, file order
     public required IReadOnlyList<string> ActionSlotItemRefs { get; init; } // slot_item_add keys applied to the squad by its own action lists, file order, deduplicated
+    public required IReadOnlyList<DynamicLoadout> ActionLoadoutRefs { get; init; } // add_to_squad_loadout_action entities from squad_action_apply_ext + squad_veterancy_ext rank actions, file order, same entity summed
     public required IReadOnlyList<ConstructionGroup> ConstructionGroups { get; init; } // squad_engineer_ext/construction_groups
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields
     public required IReadOnlyList<string> Extensions { get; init; }  // extension names, in file order

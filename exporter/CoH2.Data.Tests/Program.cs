@@ -239,8 +239,23 @@ static class Program
         Eq("slot_item_add", up.ActionType, "upgrade action type = slot_item_add tail");
         Eq(20.0, up.Cost!.TimeSeconds, "upgrade_bag/time_cost/time_seconds");
         Eq(45.0, up.Cost.Munition, "upgrade_bag/time_cost/cost/munition");
-        Eq(@"slot_item\aef\small_arms\m1918_generic_item_defiance", up.SlotItemRef, "slot_item ref kept raw");
-        Eq("m1918_generic_item_defiance", up.SlotItemKey, "upgrade slot_item key");
+        Eq(@"slot_item\aef\small_arms\m1918_generic_item_defiance", up.SlotItemRefs[0], "slot_item ref kept raw");
+        Eq("m1918_generic_item_defiance", up.SlotItemKeys[0], "upgrade slot_item key");
+        Eq(1, up.SlotItemKeys.Count, "single slot_item_add upgrade exports one slot item key");
+        // An upgrade that grants several weapons at once keeps every slot_item_add action.
+        var smg = reader.ReadUpgrade(Path.Combine(instances, @"upgrade\soviet\items\partisans_smg_package.xml")).Record;
+        Check(smg.SlotItemKeys.Contains("ppsh41_partisan_item")
+            && smg.SlotItemKeys.Contains("mp40_partisan_item")
+            && smg.SlotItemKeys.Contains("sten_partisan_item"),
+            "multi slot_item_add upgrade exports all three slot items",
+            $"partisans smg_package slot items: [{string.Join(", ", smg.SlotItemKeys)}], expected ppsh41 + mp40 + sten partisan items");
+        Eq(3, smg.SlotItemKeys.Count, "partisans smg_package grants exactly three slot items");
+        foreach (var slotKey in smg.SlotItemKeys)
+        {
+            var partisanItem = reader.ReadSlotItem(Path.Combine(instances, @"slot_item\soviet\small_arms\", slotKey + ".xml")).Record;
+            Check(!string.IsNullOrEmpty(partisanItem.WeaponKey), $"{slotKey} grants a weapon",
+                $"slot item {slotKey} weapon key: {partisanItem.WeaponKey ?? "-"}");
+        }
         var item = reader.ReadSlotItem(Path.Combine(instances, @"slot_item\aef\small_arms\m1918_generic_item_defiance.xml")).Record;
         Eq("m1918_generic_item_defiance", item.Key, "slot item key");
         Eq("Icons_weapons_weapon_bar", item.Icon, "slot_item_bag/ui_info/icon_name");
@@ -283,6 +298,26 @@ static class Program
         Eq(1, pgren.ActionSlotItemRefs.Count, "duplicate slot_item_add actions grant one slot item key");
         var panzerIV = reader.ReadSquad(Path.Combine(instances, @"sbps\races\west_german\vehicles\panzer_iv_squad\wg_panzer_iv_squad_defiance.xml")).Record;
         Eq(0, panzerIV.ActionSlotItemRefs.Count, "squad with empty action lists grants no slot items");
+
+        // ---------- squad action lists -> add_to_squad_loadout_action (flat, nested, vet rank, counts) ----------
+        var grenadiere = reader.ReadSquad(Path.Combine(instances, @"sbps\races\german\soldiers\grenadiere\grenadiere_defiance.xml")).Record;
+        Check(grenadiere.ActionLoadoutRefs.Any(d => d.EntityKey == "grenadier_squadlead_defiance" && d.Count == 1),
+            "add_to_squad_loadout_action nested under action\\requirement_action action_table is parsed",
+            $"grenadiere dynamic loadout: [{string.Join(", ", grenadiere.ActionLoadoutRefs)}], expected grenadier_squadlead_defiance x1");
+        var captain = reader.ReadSquad(Path.Combine(instances, @"sbps\races\aef\tier_0\captain_squad_defiance.xml")).Record;
+        Eq(1, captain.ActionLoadoutRefs.Count, "three add_to_squad_loadout_action actions adding the same guard yield one entry");
+        Check(captain.ActionLoadoutRefs.Any(d => d.EntityKey == "captain_riflemen_guard" && d.Count == 3),
+            "three guard actions sum to count 3",
+            $"captain dynamic loadout: [{string.Join(", ", captain.ActionLoadoutRefs)}], expected captain_riflemen_guard x3");
+        var commissar = reader.ReadSquad(Path.Combine(instances, @"sbps\races\soviet\commander\reserve_infantry_tactics\infantry\commissar_commander_squad_defiance.xml")).Record;
+        Check(commissar.ActionLoadoutRefs.Any(d => d.EntityKey == "commissar_rifleman_defiance" && d.Count == 1),
+            "add_to_squad_loadout_action inside a squad_veterancy_ext rank action list is parsed",
+            $"commissar dynamic loadout: [{string.Join(", ", commissar.ActionLoadoutRefs)}], expected commissar_rifleman_defiance x1");
+        var partisan = reader.ReadSquad(Path.Combine(instances, @"sbps\races\soviet\commander\terror_tactics\infantry\partisan_squad_defiance.xml")).Record;
+        Check(partisan.ActionLoadoutRefs.Any(d => d.EntityKey == "partisans_mosin_defiance" && d.Count == 2),
+            "flat add_to_squad_loadout_action in squad_action_apply_ext is parsed, count tag honored (partisans add 2 Mosin riflemen)",
+            $"partisan dynamic loadout: [{string.Join(", ", partisan.ActionLoadoutRefs)}], expected partisans_mosin_defiance x2");
+        Eq(0, panzerIV.ActionLoadoutRefs.Count, "squad with empty action lists adds no units");
 
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;

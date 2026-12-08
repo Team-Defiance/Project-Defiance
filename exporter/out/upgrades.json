@@ -21,11 +21,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\flame_weapon\\halftrack_flamethrower_voice_item_mp",
-      "key": "halftrack_flamethrower_voice_item_mp",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\flame_weapon\\halftrack_flamethrower_voice_item_mp",
+        "key": "halftrack_flamethrower_voice_item_mp",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "251_radio_lockout",
@@ -73,11 +75,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ai_profile_airborne_company",
@@ -300,11 +304,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\as_46_airguards_ui",
-      "key": "as_46_airguards_ui",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\as_46_airguards_ui",
+        "key": "as_46_airguards_ui",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "as_46_guards_upgrade",
@@ -317,11 +323,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\as_46_guards_item",
-      "key": "as_46_guards_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\as_46_guards_item",
+        "key": "as_46_guards_item",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\german\\small_arms\\grenadiere_stg44_item",
+        "key": "grenadiere_stg44_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "assault_engineer_flamethrower_defiance",
@@ -334,11 +347,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
-      "key": "no2_flamethrower_sapper",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
+        "key": "no2_flamethrower_sapper",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "assault_engineer_thompson_smg_upgrade_defiance",
@@ -351,11 +366,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
-      "key": "sbs_thompson_defiance_no_slot",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
+        "key": "sbs_thompson_defiance_no_slot",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "assault_guards_piat_upgrade_defiance",
@@ -368,11 +385,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\piat_at_weapon_defiance",
-      "key": "piat_at_weapon_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\piat_at_weapon_defiance",
+        "key": "piat_at_weapon_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "assault_guards_thompson_upgrade_defiance",
@@ -385,11 +404,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
-      "key": "sbs_thompson_defiance_no_slot",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
+        "key": "sbs_thompson_defiance_no_slot",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "base_artillery_active",
@@ -553,11 +574,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
-      "key": "riflemen_m1919a6_lmg_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
+        "key": "riflemen_m1919a6_lmg_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "captain_thompson_sub_machine_gun_upgrade_defiance",
@@ -570,11 +593,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
-      "key": "sbs_thompson_defiance_no_slot",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
+        "key": "sbs_thompson_defiance_no_slot",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "cav_scouts_sniper_upgrade",
@@ -587,11 +612,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1c_cav_scouts_garand",
-      "key": "m1c_cav_scouts_garand",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1c_cav_scouts_garand",
+        "key": "m1c_cav_scouts_garand",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "churchill_vickers_k_upgrade_defiance",
@@ -604,11 +631,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\vickers_k_churchill_defiance",
-      "key": "vickers_k_churchill_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\vickers_k_churchill_defiance",
+        "key": "vickers_k_churchill_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "combat_halftracks_global_okw",
@@ -676,11 +705,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\dpm_guards_item",
-      "key": "dpm_guards_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\dpm_guards_item",
+        "key": "dpm_guards_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "dpm_stormgroup",
@@ -693,11 +724,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\dpm_stormgroup_item",
-      "key": "dpm_stormgroup_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\dpm_stormgroup_item",
+        "key": "dpm_stormgroup_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ea_tank_commander",
@@ -710,11 +743,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "elite_armor_defiance",
@@ -738,11 +773,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\flamethrowers\\roks3_penal_item",
-      "key": "roks3_penal_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\flamethrowers\\roks3_penal_item",
+        "key": "roks3_penal_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "engineer_minesweeper_mp",
@@ -755,11 +792,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "explosive_ordnance_defiance",
@@ -865,11 +904,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\brit_firefly_tulip_slot_item",
-      "key": "brit_firefly_tulip_slot_item",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\brit_firefly_tulip_slot_item",
+        "key": "brit_firefly_tulip_slot_item",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "firestorm_doctrine_defiance",
@@ -915,11 +956,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
-      "key": "panzerschreck_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
+        "key": "panzerschreck_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "gebirgs_mg42_lmg_defiance",
@@ -932,11 +975,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\ober_mg42_lmg_defiance",
-      "key": "ober_mg42_lmg_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\ober_mg42_lmg_defiance",
+        "key": "ober_mg42_lmg_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "gebirgs_stg44_defiance",
@@ -949,11 +994,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\gebirgs_mp44_item_defiance",
-      "key": "gebirgs_mp44_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\gebirgs_mp44_item_defiance",
+        "key": "gebirgs_mp44_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "german_equipment_dummy_defiance",
@@ -977,11 +1024,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\k43_sniper_rifle_grenadier_item",
-      "key": "k43_sniper_rifle_grenadier_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\k43_sniper_rifle_grenadier_item",
+        "key": "k43_sniper_rifle_grenadier_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "grenadier_lmg34",
@@ -994,11 +1043,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\grenadier_lmg34",
-      "key": "grenadier_lmg34",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\grenadier_lmg34",
+        "key": "grenadier_lmg34",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "grenadier_stg44_passive_defiance",
@@ -1022,11 +1073,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\grenadiere_stg44_item",
-      "key": "grenadiere_stg44_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\grenadiere_stg44_item",
+        "key": "grenadiere_stg44_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "grenadiere_stg44_upgrade",
@@ -1039,11 +1092,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\grenadiere_stg44_item",
-      "key": "grenadiere_stg44_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\grenadiere_stg44_item",
+        "key": "grenadiere_stg44_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "gunnery_refit_defiance",
@@ -1183,11 +1238,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\dshk38_pintle_is2_defiance",
-      "key": "dshk38_pintle_is2_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\dshk38_pintle_is2_defiance",
+        "key": "dshk38_pintle_is2_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "isu152_pintle_defiance",
@@ -1200,11 +1257,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\dshk38_pintle_isu_152_defiance",
-      "key": "dshk38_pintle_isu_152_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\dshk38_pintle_isu_152_defiance",
+        "key": "dshk38_pintle_isu_152_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "jaeger_k43_sniper_upgrade",
@@ -1217,11 +1276,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\k43_sniper_rifle_grenadier_item",
-      "key": "k43_sniper_rifle_grenadier_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\k43_sniper_rifle_grenadier_item",
+        "key": "k43_sniper_rifle_grenadier_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "jagdpanzer_doctrine_defiance_outdated",
@@ -1245,11 +1306,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\mg42_pintle_king_tiger_defiance",
-      "key": "mg42_pintle_king_tiger_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\mg42_pintle_king_tiger_defiance",
+        "key": "mg42_pintle_king_tiger_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "kp31_stormtrooper",
@@ -1262,11 +1325,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\kp31_stormtrooper_item",
-      "key": "kp31_stormtrooper_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\kp31_stormtrooper_item",
+        "key": "kp31_stormtrooper_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "kv57_upgrade_defiance",
@@ -1291,11 +1356,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\flamethrowers\\kv-8_ato-41_flamethrower_item_mp",
-      "key": "kv-8_ato-41_flamethrower_item_mp",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\flamethrowers\\kv-8_ato-41_flamethrower_item_mp",
+        "key": "kv-8_ato-41_flamethrower_item_mp",
+        "resolves": false
+      },
+      {
+        "ref": "slot_item\\soviet\\flame_weapon\\kv8_voice_item",
+        "key": "kv8_voice_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "lend_lease_support_defiance",
@@ -1363,11 +1435,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\kwk_20mm_222_armored_car_mp",
-      "key": "kwk_20mm_222_armored_car_mp",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\kwk_20mm_222_armored_car_mp",
+        "key": "kwk_20mm_222_armored_car_mp",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "m20_side_skirts_defiance",
@@ -1404,11 +1478,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\aef_wrench_icon_slot_item",
-      "key": "aef_wrench_icon_slot_item",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\aef_wrench_icon_slot_item",
+        "key": "aef_wrench_icon_slot_item",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "m3_resupply_truck_defiance",
@@ -1488,11 +1564,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\dummy_slot_item_quad",
-      "key": "dummy_slot_item_quad",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\dummy_slot_item_quad",
+        "key": "dummy_slot_item_quad",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "m8_top_gunner_defiance",
@@ -1505,11 +1583,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\pintle_m2hb_m8_item_defiance",
-      "key": "pintle_m2hb_m8_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\pintle_m2hb_m8_item_defiance",
+        "key": "pintle_m2hb_m8_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "mark_target",
@@ -1533,11 +1613,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\svs39_strelki_item",
-      "key": "svs39_strelki_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\svs39_strelki_item",
+        "key": "svs39_strelki_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "mechanized_doctrine_defiance",
@@ -1653,11 +1735,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
-      "key": "m1918_elite_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
+        "key": "m1918_elite_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "officer_vickers_k_upgrade_defiance",
@@ -1670,11 +1754,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\vickers_k_light_machine_gun_defiance",
-      "key": "vickers_k_light_machine_gun_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\vickers_k_light_machine_gun_defiance",
+        "key": "vickers_k_light_machine_gun_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ostruppen_lmg34",
@@ -1687,11 +1773,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\osttruppen_lmg34_item",
-      "key": "osttruppen_lmg34_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\osttruppen_lmg34_item",
+        "key": "osttruppen_lmg34_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ostruppen_panzerbuchse_rifles_defiance",
@@ -1704,11 +1792,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerbuechse_osttruppen_defiance",
-      "key": "panzerbuechse_osttruppen_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerbuechse_osttruppen_defiance",
+        "key": "panzerbuechse_osttruppen_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "overwatch_doctrine_defiance",
@@ -1743,11 +1833,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\mg42_pintle_p4_defiance",
-      "key": "mg42_pintle_p4_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\mg42_pintle_p4_defiance",
+        "key": "mg42_pintle_p4_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "p4_skirts_defiance",
@@ -1760,11 +1852,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "p4_skirts_shared_wg_defiance",
@@ -1777,11 +1871,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "p4_wg_kwk_40_upgrade",
@@ -1851,11 +1947,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\mg46_turret_ap_panther",
-      "key": "mg46_turret_ap_panther",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\mg46_turret_ap_panther",
+        "key": "mg46_turret_ap_panther",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panther_composite_defiance",
@@ -1868,11 +1966,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "panzer_commander_passive_defiance",
@@ -1896,11 +1996,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzer_pioneer_minesweeper_defiance",
@@ -1913,11 +2015,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzer_pioneer_stg44_defiance",
@@ -1930,11 +2034,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\panzer_pioneer_mp44_item_defiance",
-      "key": "panzer_pioneer_mp44_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\panzer_pioneer_mp44_item_defiance",
+        "key": "panzer_pioneer_mp44_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzerfusilier_g43_defiance",
@@ -1947,11 +2053,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\g43_fusilier_item_defiance",
-      "key": "g43_fusilier_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\g43_fusilier_item_defiance",
+        "key": "g43_fusilier_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzerfusilier_mp40_defiance",
@@ -1964,11 +2072,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\mp40_fusilier_item_defiance",
-      "key": "mp40_fusilier_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\mp40_fusilier_item_defiance",
+        "key": "mp40_fusilier_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzergrenadier_vet_squad_lead",
@@ -1993,11 +2103,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\flame_weapon\\pioneer_flamethrower_defiance",
-      "key": "pioneer_flamethrower_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\flame_weapon\\pioneer_flamethrower_defiance",
+        "key": "pioneer_flamethrower_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "panzerpioniere_breakthrough_package_defiance",
@@ -2022,11 +2134,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
-      "key": "m1918_elite_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
+        "key": "m1918_elite_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "paratrooper_m1919a6_lmg_defiance",
@@ -2039,11 +2153,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\paratrooper_m1919a6_item_defiance",
-      "key": "paratrooper_m1919a6_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\paratrooper_m1919a6_item_defiance",
+        "key": "paratrooper_m1919a6_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "partisans_panzerschreck_package",
@@ -2056,11 +2172,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_volks_defiance",
-      "key": "panzerschreck_volks_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_volks_defiance",
+        "key": "panzerschreck_volks_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "partisans_smg_package",
@@ -2073,11 +2191,23 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\ppsh41_partisan_item",
-      "key": "ppsh41_partisan_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\ppsh41_partisan_item",
+        "key": "ppsh41_partisan_item",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\soviet\\small_arms\\mp40_partisan_item",
+        "key": "mp40_partisan_item",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\soviet\\small_arms\\sten_partisan_item",
+        "key": "sten_partisan_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pathfinder_bazooka_upgrade_defiance",
@@ -2090,11 +2220,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\ballistic_weapon\\ranger_bazooka_item_defiance",
-      "key": "ranger_bazooka_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\ballistic_weapon\\ranger_bazooka_item_defiance",
+        "key": "ranger_bazooka_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pathfinder_thompson_sub_machine_gun_upgrade_defiance",
@@ -2107,11 +2239,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\pathfinder_thompson_defiance",
-      "key": "pathfinder_thompson_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\pathfinder_thompson_defiance",
+        "key": "pathfinder_thompson_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "penal_at_package",
@@ -2124,11 +2258,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_penals_defiance",
-      "key": "ptrs_41_penals_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_penals_defiance",
+        "key": "ptrs_41_penals_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "penal_svs",
@@ -2141,11 +2277,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\svs39_strelki_item",
-      "key": "svs39_strelki_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\svs39_strelki_item",
+        "key": "svs39_strelki_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pgren_g43_upgrade",
@@ -2158,11 +2296,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\g43_dummy_item",
-      "key": "g43_dummy_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\g43_dummy_item",
+        "key": "g43_dummy_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pgren_infra_stg",
@@ -2175,11 +2315,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\stg_45_ir_pgren_item",
-      "key": "stg_45_ir_pgren_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\stg_45_ir_pgren_item",
+        "key": "stg_45_ir_pgren_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pgren_panzerschreck_defiance",
@@ -2192,11 +2334,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
-      "key": "panzerschreck_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
+        "key": "panzerschreck_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pioneer_breakthrough_package_defiance",
@@ -2220,11 +2364,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\flame_weapon\\pioneer_flamethrower_defiance",
-      "key": "pioneer_flamethrower_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\flame_weapon\\pioneer_flamethrower_defiance",
+        "key": "pioneer_flamethrower_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pioneer_minesweeper_defiance",
@@ -2237,11 +2383,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pioneer_stg44_sws_unlock_defiance",
@@ -2265,11 +2413,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
-      "key": "panzerschreck_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_defiance",
+        "key": "panzerschreck_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "pkrieger_minesweeper_defiance",
@@ -2282,11 +2432,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "platoon_aec_research",
@@ -2321,11 +2473,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\ppsh41_sapper_item",
-      "key": "ppsh41_sapper_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\ppsh41_sapper_item",
+        "key": "ppsh41_sapper_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ppsh_41_stormgroup",
@@ -2338,11 +2492,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\ppsh41_stormgroup_item",
-      "key": "ppsh41_stormgroup_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\ppsh41_stormgroup_item",
+        "key": "ppsh41_stormgroup_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ppsh_41_strelki",
@@ -2355,11 +2511,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\ppsh41_strelki_item",
-      "key": "ppsh41_strelki_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\ppsh41_strelki_item",
+        "key": "ppsh41_strelki_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "radio_intercept",
@@ -2408,11 +2566,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
-      "key": "m1918_elite_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1918_elite_item_defiance",
+        "key": "m1918_elite_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "ranger_triple_bazooka_upgrade_defiance",
@@ -2425,11 +2585,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\ballistic_weapon\\ranger_bazooka_item_defiance",
-      "key": "ranger_bazooka_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\ballistic_weapon\\ranger_bazooka_item_defiance",
+        "key": "ranger_bazooka_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "re_flamethrower_defiance",
@@ -2442,11 +2604,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
-      "key": "no2_flamethrower_sapper",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
+        "key": "no2_flamethrower_sapper",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "re_minesweeper_upgrade_defiance",
@@ -2459,11 +2623,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rear_echelon_1919a6_lmg_upgrade",
@@ -2476,11 +2642,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
-      "key": "riflemen_m1919a6_lmg_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
+        "key": "riflemen_m1919a6_lmg_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rear_echelon_bazooka_upgrade_defiance",
@@ -2493,11 +2661,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\ballistic_weapon\\rifleman_bazooka_item_defiance",
-      "key": "rifleman_bazooka_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\ballistic_weapon\\rifleman_bazooka_item_defiance",
+        "key": "rifleman_bazooka_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rear_echelon_breakthrough_package_defiance",
@@ -2522,11 +2692,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\grenades\\m17_rifle_grenade_slot_item_defiance",
-      "key": "m17_rifle_grenade_slot_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\grenades\\m17_rifle_grenade_slot_item_defiance",
+        "key": "m17_rifle_grenade_slot_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rear_echelon_smg_upgrade",
@@ -2539,11 +2711,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\greasegun_re_item",
-      "key": "greasegun_re_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\greasegun_re_item",
+        "key": "greasegun_re_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "recon_support_authorization_defiance",
@@ -2590,11 +2764,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\ballistic_weapon\\rifleman_bazooka_item_defiance",
-      "key": "rifleman_bazooka_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\ballistic_weapon\\rifleman_bazooka_item_defiance",
+        "key": "rifleman_bazooka_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rifleman_m1918_1st_upgrade_defiance",
@@ -2607,11 +2783,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1918_generic_item_defiance",
-      "key": "m1918_generic_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1918_generic_item_defiance",
+        "key": "m1918_generic_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rifleman_m1918_2nd_upgrade_defiance",
@@ -2624,11 +2802,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m1918_generic_item_defiance",
-      "key": "m1918_generic_item_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m1918_generic_item_defiance",
+        "key": "m1918_generic_item_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "riflemen_defensive_buildings",
@@ -2652,11 +2832,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
-      "key": "riflemen_m1919a6_lmg_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\riflemen_m1919a6_lmg_defiance",
+        "key": "riflemen_m1919a6_lmg_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "rocket_trap_fired",
@@ -2704,11 +2886,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\engineer_carbine_dummy",
-      "key": "engineer_carbine_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\engineer_carbine_dummy",
+        "key": "engineer_carbine_dummy",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\dummy_slot_item_2_defiance",
+        "key": "dummy_slot_item_2_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sapper_flamethrower",
@@ -2721,11 +2910,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
-      "key": "no2_flamethrower_sapper",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\flame_weapon\\no2_flamethrower_sapper",
+        "key": "no2_flamethrower_sapper",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sapper_hazard_package_defiance",
@@ -2738,11 +2929,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\global\\minesweeper_defiance",
-      "key": "minesweeper_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\global\\minesweeper_defiance",
+        "key": "minesweeper_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sapper_piat_ai",
@@ -2755,11 +2948,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\piat_at_weapon_defiance",
-      "key": "piat_at_weapon_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\piat_at_weapon_defiance",
+        "key": "piat_at_weapon_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sappers_breakthrough_package_defiance",
@@ -2796,11 +2991,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance",
-      "key": "sbs_thompson_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance",
+        "key": "sbs_thompson_defiance",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_thompson_defiance_no_slot",
+        "key": "sbs_thompson_defiance_no_slot",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sbs_vickers_k_upgrade_defiance",
@@ -2813,11 +3015,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\sbs_vickers_k_light_machine_gun_defiance",
-      "key": "sbs_vickers_k_light_machine_gun_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\sbs_vickers_k_light_machine_gun_defiance",
+        "key": "sbs_vickers_k_light_machine_gun_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "scoped_mosin_airguards",
@@ -2830,11 +3034,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\small_arms\\scoped_mosin_airguards_item",
-      "key": "scoped_mosin_airguards_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\small_arms\\scoped_mosin_airguards_item",
+        "key": "scoped_mosin_airguards_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "scout_package_saperi",
@@ -2847,11 +3053,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sdkfz_222_20mm_gun_defiance",
@@ -2864,11 +3072,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\kwk_20mm_222_armored_car_mp",
-      "key": "kwk_20mm_222_armored_car_mp",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\kwk_20mm_222_armored_car_mp",
+        "key": "kwk_20mm_222_armored_car_mp",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "section_boys_at_rifle_upgrade_defiance",
@@ -2881,11 +3091,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\boys_anti_tank_rifle_defiance",
-      "key": "boys_anti_tank_rifle_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\boys_anti_tank_rifle_defiance",
+        "key": "boys_anti_tank_rifle_defiance",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\british\\ballistic_weapon\\infantry_at_weapon\\boys_anti_tank_rifle_noslot_defiance",
+        "key": "boys_anti_tank_rifle_noslot_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "section_stens",
@@ -2898,11 +3115,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\dummy_slot_item_2_defiance",
-      "key": "dummy_slot_item_2_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\dummy_slot_item_2_defiance",
+        "key": "dummy_slot_item_2_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sherman_dozer_blade_105_defiance",
@@ -2939,11 +3158,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m2hb_pintle_sherman_defiance",
-      "key": "m2hb_pintle_sherman_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m2hb_pintle_sherman_defiance",
+        "key": "m2hb_pintle_sherman_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "shock_army_defiance",
@@ -2967,11 +3188,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\grenades\\rmn_50_sapper_item",
-      "key": "rmn_50_sapper_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\grenades\\rmn_50_sapper_item",
+        "key": "rmn_50_sapper_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "sniper_ptrs_pu",
@@ -2984,11 +3207,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_pu_sniper",
-      "key": "ptrs_41_pu_sniper",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_pu_sniper",
+        "key": "ptrs_41_pu_sniper",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "soviet_m5_m17_meat_chopper_package_defiance",
@@ -3001,11 +3226,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\dummy_slot_item_quad",
-      "key": "dummy_slot_item_quad",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\dummy_slot_item_quad",
+        "key": "dummy_slot_item_quad",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "spawner_01",
@@ -3128,11 +3355,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\stormtrooper_mg42",
-      "key": "stormtrooper_mg42",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\stormtrooper_mg42",
+        "key": "stormtrooper_mg42",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "strategic_reserves_doctrine_defiance",
@@ -3156,11 +3385,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_penals_defiance",
-      "key": "ptrs_41_penals_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\soviet\\anti_tank_weapon\\ptrs_41_penals_defiance",
+        "key": "ptrs_41_penals_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "stug_composite_defiance",
@@ -3173,11 +3404,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "stug_top_gunner_defiance",
@@ -3190,11 +3423,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\mg42_turret_mounted_stugiii",
-      "key": "mg42_turret_mounted_stugiii",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\mg42_turret_mounted_stugiii",
+        "key": "mg42_turret_mounted_stugiii",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "stupa_composite_defiance",
@@ -3207,11 +3442,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "stupa_pintle_defiance",
@@ -3224,11 +3461,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\mg42_stupa_pintle_item",
-      "key": "mg42_stupa_pintle_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\mg42_stupa_pintle_item",
+        "key": "mg42_stupa_pintle_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "supercache_fuel",
@@ -3333,11 +3572,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "t34_add_on_armor",
@@ -3350,11 +3591,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
-      "key": "wg_panzer_iv_armored_skirts",
-      "resolves": false
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\wg_panzer_iv_armored_skirts",
+        "key": "wg_panzer_iv_armored_skirts",
+        "resolves": false
+      }
+    ]
   },
   {
     "key": "t3_gun_unlock_defiance",
@@ -3603,11 +3846,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\small_arms\\mg42_pintle_tiger_defiance",
-      "key": "mg42_pintle_tiger_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\small_arms\\mg42_pintle_tiger_defiance",
+        "key": "mg42_pintle_tiger_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "timed_ammo_active",
@@ -3653,11 +3898,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\british\\small_arms\\tommy_bren_defiance",
-      "key": "tommy_bren_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\british\\small_arms\\tommy_bren_defiance",
+        "key": "tommy_bren_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "two_structures_unlocked",
@@ -3681,11 +3928,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\german\\tank_commander_icon_dummy",
-      "key": "tank_commander_icon_dummy",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\german\\tank_commander_icon_dummy",
+        "key": "tank_commander_icon_dummy",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "unit_readiness_training_defiance",
@@ -3867,11 +4116,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\volks_lmg34_item",
-      "key": "volks_lmg34_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\volks_lmg34_item",
+        "key": "volks_lmg34_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "volks_panzerschreck_defiance",
@@ -3884,11 +4135,18 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_volks_defiance",
-      "key": "panzerschreck_volks_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\ballistic_weapon\\infantry_at_weapon\\panzerschreck_volks_defiance",
+        "key": "panzerschreck_volks_defiance",
+        "resolves": true
+      },
+      {
+        "ref": "slot_item\\german\\ballistic_weapon\\infantry_at_weapon\\panzerbuchse_defiance",
+        "key": "panzerbuchse_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "volks_stg44_defiance",
@@ -3901,11 +4159,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\west_german\\small_arms\\volksgrenadiere_stg44_item",
-      "key": "volksgrenadiere_stg44_item",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\west_german\\small_arms\\volksgrenadiere_stg44_item",
+        "key": "volksgrenadiere_stg44_item",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "warning_flares",
@@ -3941,11 +4201,13 @@
       "fuel": 0
     },
     "action_type": "slot_item_add",
-    "slot_item": {
-      "ref": "slot_item\\aef\\small_arms\\m2hb_pintle_mounted__wc51_defiance",
-      "key": "m2hb_pintle_mounted__wc51_defiance",
-      "resolves": true
-    }
+    "slot_items": [
+      {
+        "ref": "slot_item\\aef\\small_arms\\m2hb_pintle_mounted__wc51_defiance",
+        "key": "m2hb_pintle_mounted__wc51_defiance",
+        "resolves": true
+      }
+    ]
   },
   {
     "key": "weapon_rack_upgrade_defiance",

@@ -444,6 +444,12 @@ footer .list-unstyled a { display: inline-block; padding: 0.25rem 0; }
 .hp-row .hp-bar { flex: 1; }
 .hp-row .hp-total { width: 4rem; flex: none; text-align: right; font-weight: 700; }
 
+/* Segments for entities added by add_to_squad_loadout_action: orange, so they read as extra
+   members appended to the squad's base HP bar rather than its original units. */
+.hp-bar .bar.bar-extra {
+  background-color: #ff9800;
+}
+
 /* Cost row: one line of chips; the value carries its dot colour and explains itself on hover. */
 .cost-tip {
   cursor: help;

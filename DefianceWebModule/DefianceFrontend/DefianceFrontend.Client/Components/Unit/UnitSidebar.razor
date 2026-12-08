@@ -53,9 +53,9 @@
         // Plain health bar: squad has no team_weapon_ext entity to separate.
         var g = hpGroups[0];
         <div class="hp-bar">
-            @foreach (var hp in g.Bars)
+            @foreach (var (hp, extra) in g.Bars)
             {
-                <span class="bar">@Format.Num(hp)</span>
+                <span class="bar @(extra ? "bar-extra" : "")">@Format.Num(hp)</span>
             }
         </div>
         <div class="mt-2 text-end fw-bold mono">@HpTotalLabel(g.Total, g.Effective)</div>
@@ -67,9 +67,9 @@
             <div class="hp-row">
                 <div class="hp-tag label">@label</div>
                 <div class="hp-bar">
-                    @foreach (var hp in bars)
+                    @foreach (var (hp, extra) in bars)
                     {
-                        <span class="bar">@Format.Num(hp)</span>
+                        <span class="bar @(extra ? "bar-extra" : "")">@Format.Num(hp)</span>
                     }
                 </div>
                 <div class="hp-total mono">@HpTotalLabel(total, effective)</div>
@@ -130,35 +130,58 @@
     /// crews carry team_weapon_user_ext) get their own bar, since gun and crew die individually.
     /// Entities whose ebp applies a multiplication received_damage_modifier (modifier_apply_ext)
     /// also get an effective total: incoming damage is scaled by that value, so EHP = HP ÷ it.
-    private List<(string Label, List<double> Bars, double Total, double Effective)> HpGroups(SquadEntry s)
+    /// Entities added by add_to_squad_loadout_action (sbps dynamic_loadout) are members on top of
+    /// the base loadout — e.g. the captain squad's three guard actions — they join the same row as their base kind with
+    /// orange segments (Extra) in that row, counted in the row's total.
+    private List<(string Label, List<(double Hp, bool Extra)> Bars, double Total, double Effective)> HpGroups(SquadEntry s)
     {
-        var personnel = new List<double>(); double personnelTotal = 0; double personnelEff = 0;
-        var team = new List<double>(); double teamTotal = 0; double teamEff = 0;
+        var personnel = new List<(double, bool)>(); double personnelTotal = 0; double personnelEff = 0;
+        var team = new List<(double, bool)>(); double teamTotal = 0; double teamEff = 0;
         foreach (var (typeRef, num) in s.Loadout)
         {
-            if (string.IsNullOrEmpty(typeRef) || num <= 0) continue;
-            if (HpIgnoredEntities.Contains(typeRef.Split('\\').Last())) continue;
-            var en = EntityFor(typeRef);
-            if (en is null) continue;
-            double? hp = null;
-            double? dmgMult = null;
-            if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
-            {
-                hp = Format.JsonNum(st, "hitpoints");
-                dmgMult = Format.JsonNum(st, "damage_received_multiplier");
-            }
-            if (hp is null || hp.Value <= 0) continue;
-            double effective = dmgMult is > 0 && dmgMult.Value != 1 ? hp.Value / dmgMult.Value : hp.Value;
-            bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+            var row = HpRow(typeRef, num);
+            if (row is null) continue;
+            var (hp, effective, teamWeapon) = row.Value;
             var bars = teamWeapon ? team : personnel;
-            for (var i = 0; i < (int)num; i++) bars.Add(hp.Value);
-            if (teamWeapon) { teamTotal += hp.Value * num; teamEff += effective * num; }
-            else { personnelTotal += hp.Value * num; personnelEff += effective * num; }
+            for (var i = 0; i < (int)num; i++) bars.Add((hp, false));
+            if (teamWeapon) { teamTotal += hp * num; teamEff += effective * num; }
+            else { personnelTotal += hp * num; personnelEff += effective * num; }
         }
-        var groups = new List<(string, List<double>, double, double)>();
+        foreach (var (entityKey, count) in s.DynamicLoadout)
+        {
+            var row = HpRow(entityKey, count);
+            if (row is null) continue;
+            var (hp, effective, teamWeapon) = row.Value;
+            var bars = teamWeapon ? team : personnel;
+            for (var i = 0; i < count; i++) bars.Add((hp, true));
+            if (teamWeapon) { teamTotal += hp * count; teamEff += effective * count; }
+            else { personnelTotal += hp * count; personnelEff += effective * count; }
+        }
+        var groups = new List<(string, List<(double, bool)>, double, double)>();
         if (personnel.Count > 0) groups.Add(("Personnel", personnel, personnelTotal, personnelEff));
         if (team.Count > 0) groups.Add(("Team weapon", team, teamTotal, teamEff));
         return groups;
+    }
+
+    /// One entity's HP row: hitpoints, effective HP (when a received_damage_modifier applies) and
+    /// whether it is a team_weapon entity. Null for refs that resolve to no entity or HP ≤ 0.
+    private (double Hp, double Effective, bool TeamWeapon)? HpRow(string? entityRef, double count)
+    {
+        if (string.IsNullOrEmpty(entityRef) || count <= 0) return null;
+        if (HpIgnoredEntities.Contains(entityRef.Split('\\').Last())) return null;
+        var en = EntityFor(entityRef);
+        if (en is null) return null;
+        double? hp = null;
+        double? dmgMult = null;
+        if (en.Value.TryGetProperty("stats", out JsonElement st) && st.ValueKind == JsonValueKind.Object)
+        {
+            hp = Format.JsonNum(st, "hitpoints");
+            dmgMult = Format.JsonNum(st, "damage_received_multiplier");
+        }
+        if (hp is null || hp.Value <= 0) return null;
+        double effective = dmgMult is > 0 && dmgMult.Value != 1 ? hp.Value / dmgMult.Value : hp.Value;
+        bool teamWeapon = en.Value.TryGetProperty("team_weapon_ext", out JsonElement tw) && tw.ValueKind == JsonValueKind.True;
+        return (hp.Value, effective, teamWeapon);
     }
 
     /// Total label: HP, or effective HP when a received_damage_modifier applies (HP ÷ multiplier),

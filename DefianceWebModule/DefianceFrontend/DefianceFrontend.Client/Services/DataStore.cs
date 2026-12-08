@@ -43,6 +43,14 @@ public sealed class SquadEntry
     public IReadOnlyList<string> SquadTypes { get; init; } = [];
     public IReadOnlyList<(string? TypeRef, double Num)> Loadout { get; init; } = [];
     /// <summary>
+    /// Entities the squad adds to itself through <c>action\add_to_squad_loadout_action</c>
+    /// (commander abilities, veteran ranks): entity key plus the summed count from sbps
+    /// <c>dynamic_loadout</c>. They are extra members on top of the base loadout, so the HP
+    /// sidebar renders them as orange segments appended to the matching base row; their weapons
+    /// are already in <see cref="Weapons"/>.
+    /// </summary>
+    public IReadOnlyList<(string EntityKey, int Count)> DynamicLoadout { get; init; } = [];
+    /// <summary>
     /// Whether the squad can be reinforced. Multi-entity squads (infantry) can be topped up
     /// until the loadout is full; a squad whose loadout holds a single entity — a vehicle, gun
     /// or plane — is wiped when that entity is lost and must be rebuilt. Derived from the
@@ -94,7 +102,7 @@ public sealed class DataStore
     public IReadOnlyDictionary<string, JsonElement> Entities { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Index { get; private set; } = new Dictionary<string, JsonElement>();
     public IReadOnlyDictionary<string, JsonElement> Manual { get; private set; } = new Dictionary<string, JsonElement>();
-    /// <summary>upgrade.json objects keyed by upgrade; the slot_item block holds the granted item key.</summary>
+    /// <summary>upgrade.json objects keyed by upgrade; the slot_items array holds every granted item key.</summary>
     public IReadOnlyDictionary<string, JsonElement> Upgrades { get; private set; } = new Dictionary<string, JsonElement>();
     /// <summary>slot_items.json objects keyed by slot item; the weapon block holds the granted weapon key.</summary>
     public IReadOnlyDictionary<string, JsonElement> SlotItems { get; private set; } = new Dictionary<string, JsonElement>();
@@ -156,6 +164,7 @@ public sealed class DataStore
                 NumSlots = Num(raw, "num_slots"),
                 SquadTypes = StrList(raw, "squad_type"),
                 Loadout = loadout,
+                DynamicLoadout = DynamicLoadoutList(raw),
                 Weapons = WeaponRefs(raw),
                 UpgradeKeys = StrList(raw, "upgrades"),
                 Raw = raw,
@@ -453,6 +462,20 @@ public sealed class DataStore
         if (!raw.TryGetProperty("loadout", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
         foreach (var row in v.EnumerateArray())
             list.Add((Str(row, "type_ref"), Num(row, "num") ?? 0));
+        return list;
+    }
+
+    /// <summary>sbps dynamic_loadout: entity keys added by add_to_squad_loadout_action actions.</summary>
+    private static IReadOnlyList<(string EntityKey, int Count)> DynamicLoadoutList(JsonElement raw)
+    {
+        var list = new List<(string, int)>();
+        if (!raw.TryGetProperty("dynamic_loadout", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
+        foreach (var row in v.EnumerateArray())
+        {
+            var key = Str(row, "key");
+            if (string.IsNullOrEmpty(key)) continue;
+            list.Add((key!, (int)(Num(row, "count") ?? 1)));
+        }
         return list;
     }
 

@@ -176,6 +176,33 @@ internal static class Program
                     list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
                 }
             }
+            // Entities the squad adds to itself with action\add_to_squad_loadout_action (the captain's
+            // guards, the grenadier squad leader, weapon-crew medics, ...). Their hardpoint weapons
+            // join the squad's weapon list through the same `seen` set, so an entity already in
+            // squad_loadout_ext (or a weapon both entities carry) is not listed twice. Their own
+            // upgrade_ext grants are not pulled here: those upgrades are squad-level and already
+            // covered by the squad's upgrade chain.
+            foreach (var added in s.ActionLoadoutRefs)
+            {
+                var entityKey = added.EntityKey;
+                if (!entityByKey.TryGetValue(entityKey, out var entity2))
+                {
+                    anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/add_to_squad_loadout_action",
+                        $"unit_type key '{entityKey}' (add_to_squad_loadout_action of squad '{s.Key}') is not an exported ebps/races entity"));
+                    continue;
+                }
+                foreach (var hardpoint in entity2.Hardpoints)
+                    foreach (var weapon in hardpoint.Weapons)
+                    {
+                        if (weapon.Key is null) continue; // the reader already reported the empty ref
+                        if (!seen.Add(weapon.Key)) continue;
+                        var resolves = weaponByKey.Contains(weapon.Key);
+                        if (!resolves)
+                            anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/add_to_squad_loadout_action",
+                            $"weapon key '{weapon.Key}' (hardpoint of added entity '{entityKey}') is not exported"));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, true));
+                    }
+            }
             // Slot items the squad applies to itself (squad_action_apply_ext plus veterancy rank
             // actions — e.g. the Brandenburger's ZB26, the Sturm Offizier's vet-level MG42). The
             // requirements behind those actions are not modelled, so the weapon is listed like an
@@ -208,15 +235,20 @@ internal static class Program
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
 
-        // Join each upgrade to its slot item and each slot item to its weapon, like squad loadouts.
+        // Join each upgrade to every slot item its slot_item_add actions grant, and each slot
+        // item to its weapon, like squad loadouts. An upgrade granting several weapons at once
+        // (the partisans' smg_package adds PPSh-41, MP-40 and Sten) lists all of them.
         var slotItemKeys = new HashSet<string>(slotItems.Select(s => s.Key), StringComparer.Ordinal);
         foreach (var u in upgrades)
         {
-            var resolves = u.SlotItemKey is not null && slotItemKeys.Contains(u.SlotItemKey!);
-            _slotItemResolvedByUpgrade[u.Key] = resolves;
-            if (u.SlotItemKey is not null && !resolves)
-                anomalies.Add(new Anomaly("UNRESOLVED", "upgrade", u.File, "upgrade_bag/actions/slot_item_add",
-                    $"slot item key '{u.SlotItemKey}' is not exported"));
+            foreach (var slotItemKey in u.SlotItemKeys)
+            {
+                var resolves = slotItemKeys.Contains(slotItemKey);
+                _slotItemResolvedByUpgrade[slotItemKey] = resolves;
+                if (!resolves)
+                    anomalies.Add(new Anomaly("UNRESOLVED", "upgrade", u.File, "upgrade_bag/actions/slot_item_add",
+                        $"slot item key '{slotItemKey}' is not exported"));
+            }
         }
         foreach (var si in slotItems)
         {
@@ -692,6 +724,18 @@ internal static class Program
         if (s.ActionSlotItemRefs.Count > 0)
             o["action_slot_items"] = new JsonArray(s.ActionSlotItemRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
 
+        // Entities this squad adds to itself through add_to_squad_loadout_action, with the total
+        // count per entity; their weapons are already in "weapons", and the frontend renders
+        // their HP bars separately.
+        if (s.ActionLoadoutRefs.Count > 0)
+            o["dynamic_loadout"] = new JsonArray(s.ActionLoadoutRefs.Select(d =>
+            {
+                var dyn = new JsonObject();
+                dyn["key"] = JsonValue.Create(d.EntityKey);
+                dyn["count"] = JsonValue.Create(d.Count);
+                return (JsonNode)dyn;
+            }).ToArray());
+
         if (s.ConstructionGroups.Count > 0)
         {
             var cg = new JsonArray(s.ConstructionGroups.Select(g =>
@@ -771,9 +815,19 @@ internal static class Program
             if (c.Count > 0) o["cost"] = c;
         }
         Put(o, "action_type", Str(u.ActionType));
-        if (u.SlotItemKey is not null)
-            o["slot_item"] = RefJson(u.SlotItemRef, u.SlotItemKey,
-                _slotItemResolvedByUpgrade.TryGetValue(u.Key, out var resolves) && resolves);
+        if (u.SlotItemRefs.Count > 0)
+        {
+            var items = new JsonArray();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var slotItemRef in u.SlotItemRefs)
+            {
+                var slotItemKey = Basename(slotItemRef);
+                if (!seen.Add(slotItemKey)) continue;
+                items.Add(RefJson(slotItemRef, slotItemKey,
+                    _slotItemResolvedByUpgrade.TryGetValue(slotItemKey, out var resolves) && resolves));
+            }
+            o["slot_items"] = items;
+        }
         return o;
     }
 

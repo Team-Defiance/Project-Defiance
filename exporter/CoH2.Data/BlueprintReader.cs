@@ -232,6 +232,17 @@ public sealed class BlueprintReader
         var actionSlotItems = new List<string>(ExtractSlotItemsFromActions(Extension(root, "squad_action_apply_ext", rel)));
         foreach (var slotItemKey in ExtractSlotItemsFromActions(vetExt))
             if (!actionSlotItems.Contains(slotItemKey)) actionSlotItems.Add(slotItemKey);
+        // Entities the squad adds to itself with action\add_to_squad_loadout_action (a medic, a
+        // squad leader, ...), from squad_action_apply_ext and the rank action lists of
+        // squad_veterancy_ext (the commissar's vet-level rifleman). Their hardpoint weapons join
+        // the squad's weapon list in the exporter.
+        var actionLoadoutUnits = new List<DynamicLoadout>(ExtractLoadoutUnitsFromActions(Extension(root, "squad_action_apply_ext", rel)));
+        foreach (var added in ExtractLoadoutUnitsFromActions(vetExt))
+        {
+            var at = actionLoadoutUnits.FindIndex(x => x.EntityKey == added.EntityKey);
+            if (at < 0) actionLoadoutUnits.Add(added);
+            else actionLoadoutUnits[at] = actionLoadoutUnits[at] with { Count = actionLoadoutUnits[at].Count + added.Count };
+        }
 
         var record = new SquadRecord
         {
@@ -261,6 +272,7 @@ public sealed class BlueprintReader
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
             Upgrades = upgrades,
             ActionSlotItemRefs = actionSlotItems,
+            ActionLoadoutRefs = actionLoadoutUnits,
             ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
             Extensions = ExtensionNames(root),
@@ -319,11 +331,17 @@ public sealed class BlueprintReader
         else if (actionNodes.Count == 0)
             Report(rel, "upgrade_bag/actions", MissingReason.EmptyString);
         var slotAdds = actionNodes.Where(e => e.Attribute("value")?.Value == "action\\slot_item_add").ToList();
-        if (slotAdds.Count > 1)
-            Report(rel, "upgrade_bag/actions", MissingReason.AmbiguousExtension, $"{slotAdds.Count} slot_item_add actions; the first is exported");
-        var slotAdd = slotAdds.Count > 0 ? slotAdds[0] : null;
-        var action = slotAdd ?? (actionNodes.Count > 0 ? actionNodes[0] : null);
-        var slotItemRef = slotAdd is null ? null : Reference(slotAdd, rel, "upgrade_bag/actions/slot_item_add", "slot_item");
+        var action = (slotAdds.Count > 0 ? slotAdds[0] : null) ?? (actionNodes.Count > 0 ? actionNodes[0] : null);
+        var slotItemRefs = new List<string>();
+        var slotItemKeys = new List<string>();
+        var seenKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var slotAdd in slotAdds)
+        {
+            var slotItemRef = Reference(slotAdd, rel, "upgrade_bag/actions/slot_item_add", "slot_item");
+            if (string.IsNullOrEmpty(slotItemRef)) continue; // Reference already reported the empty ref
+            slotItemRefs.Add(slotItemRef!);
+            if (seenKeys.Add(KeyOf(slotItemRef!))) slotItemKeys.Add(KeyOf(slotItemRef!));
+        }
 
         var record = new UpgradeRecord
         {
@@ -332,8 +350,8 @@ public sealed class BlueprintReader
             ScreenNameId = LocstringId(info, rel, "upgrade_bag/ui_info", "screen_name"),
             Cost = cost,
             ActionType = action is null ? null : ExtensionName(action),
-            SlotItemRef = slotItemRef,
-            SlotItemKey = string.IsNullOrEmpty(slotItemRef) ? null : KeyOf(slotItemRef!),
+            SlotItemRefs = slotItemRefs,
+            SlotItemKeys = slotItemKeys,
         };
 
         return new ReadResult<UpgradeRecord>(record, TakeMissing(from));
@@ -462,6 +480,34 @@ public sealed class BlueprintReader
             if (!keys.Contains(key)) keys.Add(key);
         }
         return keys;
+    }
+
+    /// <summary>
+    /// Entities from <c>action\add_to_squad_loadout_action</c> entries in a squad's action
+    /// extension, as <c>(entity key, count)</c> in file order. <c>Descendants()</c> covers the flat
+    /// <c>&lt;list name="actions"&gt;</c> shape and the <c>action\requirement_action →
+    /// &lt;list name="action_table"&gt;</c> nesting; requirements are not parsed. Several actions
+    /// adding the same entity sum their counts (the captain squad adds three guards from three
+    /// actions); a <c>count</c> tag missing from the XML adds one, and a count of 0 adds nothing.
+    /// </summary>
+    private static IReadOnlyList<DynamicLoadout> ExtractLoadoutUnitsFromActions(XElement? actionApplyExt)
+    {
+        if (actionApplyExt is null) return Array.Empty<DynamicLoadout>();
+        var order = new List<string>();
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var action in actionApplyExt.Descendants().Where(e => e.Name.LocalName == "template_reference"
+            && e.Attribute("value")?.Value == "action\\add_to_squad_loadout_action"))
+        {
+            var unitTypeRef = RefRaw(action, "unit_type");
+            if (string.IsNullOrEmpty(unitTypeRef)) continue; // padding action with no unit
+            var key = KeyOf(unitTypeRef!);
+            var raw = Field(action, "count")?.Attribute("value")?.Value;
+            var count = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var c) ? c : 1;
+            if (count <= 0) continue;
+            if (!counts.TryAdd(key, count)) counts[key] += count;
+            else order.Add(key);
+        }
+        return order.Select(k => new DynamicLoadout(k, counts[k])).ToList();
     }
 
     /// <summary>
