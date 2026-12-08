@@ -226,6 +226,12 @@ public sealed class BlueprintReader
             ? Array.Empty<ConstructionGroup>()
             : ConstructionGroupRows(Field(engineer, "construction_groups"), rel);
         var upgrades = UpgradeKeys(Field(Extension(root, "squad_upgrade_ext", rel), "upgrades"));
+        // Weapons granted straight to the squad by action\slot_item_add: the squad_action_apply_ext
+        // lists, plus the rank action lists of squad_veterancy_ext (a vet-level MG42 is granted
+        // this way). Requirements are not parsed — see ExtractSlotItemsFromActions.
+        var actionSlotItems = new List<string>(ExtractSlotItemsFromActions(Extension(root, "squad_action_apply_ext", rel)));
+        foreach (var slotItemKey in ExtractSlotItemsFromActions(vetExt))
+            if (!actionSlotItems.Contains(slotItemKey)) actionSlotItems.Add(slotItemKey);
 
         var record = new SquadRecord
         {
@@ -254,6 +260,7 @@ public sealed class BlueprintReader
             Requirements = requirements,
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
             Upgrades = upgrades,
+            ActionSlotItemRefs = actionSlotItems,
             ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
             Extensions = ExtensionNames(root),
@@ -430,6 +437,31 @@ public sealed class BlueprintReader
         var root = TryLoadReference(slotItemRef);
         var bag = root is null ? null : Field(root, "slot_item_bag");
         return bag is null ? null : RefRaw(Field(bag, "weapon"), "weapon");
+    }
+
+    /// <summary>
+    /// Keys of <c>action\slot_item_add</c> actions inside a squad extension's action lists, in file
+    /// order, deduplicated. Searching <c>Descendants()</c> covers every nesting shape: the action
+    /// sitting directly in <c>&lt;list name="actions"&gt;</c>, one nested under
+    /// <c>action\requirement_action → &lt;list name="action_table"&gt;</c>, and a veterancy rank's
+    /// <c>squad_actions</c> list. Requirements (vet level, "not in combat") are deliberately not
+    /// parsed — the website lists the granted weapon without claiming the condition holds. Nothing
+    /// is reported here: an empty list is padding, and a slot item that is not exported is reported
+    /// by the exporter's squad join instead.
+    /// </summary>
+    private static IReadOnlyList<string> ExtractSlotItemsFromActions(XElement? actionApplyExt)
+    {
+        if (actionApplyExt is null) return Array.Empty<string>();
+        var keys = new List<string>();
+        foreach (var action in actionApplyExt.Descendants().Where(e => e.Name.LocalName == "template_reference"
+            && e.Attribute("value")?.Value == "action\\slot_item_add"))
+        {
+            var slotItemRef = RefRaw(action, "slot_item");
+            if (string.IsNullOrEmpty(slotItemRef)) continue; // padding action slot with no item
+            var key = KeyOf(slotItemRef!);
+            if (!keys.Contains(key)) keys.Add(key);
+        }
+        return keys;
     }
 
     /// <summary>
