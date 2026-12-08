@@ -61,12 +61,21 @@ public sealed record Hardpoint(int Slot, double? ParentHardpoint, IReadOnlyList<
 public sealed record LoadoutEntry(string? Ref, string? Key, double? Num);
 
 /// <summary>
-/// One rank inside <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>:
-/// position 1..5 and the <c>experience_value</c> XP threshold. Rank effects live inside
-/// the squad's actions and are not modelled here; the website fills a hand-authored
-/// description string instead.
+/// One entity-health <c>modifiers\health_maximum_modifier</c> or <c>modifiers\received_damage_modifier</c>
+/// written inline under <c>modifier_apply_ext/modifiers</c>, <c>upgrade_bag/actions</c> or a
+/// veterancy rank's <c>squad_actions</c>: kind ("health_maximum" or "received_damage"), the inline
+/// <c>value</c> and the <c>usage_type</c> enum ("addition", "multiplication", ...). Other modifier
+/// kinds (armor, reload, speed) are not health data and are not extracted.
 /// </summary>
-public sealed record VeterancyRank(int Level, double? Xp);
+public sealed record HealthModifier(string Kind, double Value, string? UsageType);
+
+/// <summary>
+/// One rank inside <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>:
+/// position 1..5, the <c>experience_value</c> XP threshold, and the entity-health modifiers its
+/// <c>squad_actions</c> apply (health_maximum / received_damage). Other rank effects stay
+/// unmodelled; the website fills a hand-authored description string for them.
+/// </summary>
+public sealed record VeterancyRank(int Level, double? Xp, IReadOnlyList<HealthModifier> HealthModifiers);
 
 /// <summary>
 /// One <c>squad_requirement_ext/requirement_table</c> row: the outer requirement template, the nested
@@ -209,6 +218,7 @@ public sealed record EntityRecord
     public required double? Armor { get; init; }             // health_ext/armor
     public required double? RearArmor { get; init; }         // health_ext/rear_armor
     public required double? DamageReceivedMultiplier { get; init; } // modifier_apply_ext/modifiers: product of multiplication received_damage_modifier values; effective HP = hitpoints ÷ it
+    public required IReadOnlyList<HealthModifier> HealthModifiers { get; init; } // modifier_apply_ext/modifiers health_maximum + received_damage values, file order
     public required double? CamoDetectionRadius { get; init; } // sight_ext/detect_camouflage/tp_global
     public required double? TargetSize { get; init; }        // health_ext/target_size
     public required double? PreciseSize { get; init; }       // entity_blueprint_ext/precise_size (-1 kept)
@@ -276,6 +286,7 @@ public sealed record UpgradeRecord
     public required string? ActionType { get; init; }    // first action template_reference, e.g. "slot_item_add"
     public required IReadOnlyList<string> SlotItemRefs { get; init; } // every slot_item_add slot_item instance_reference, file order
     public required IReadOnlyList<string> SlotItemKeys { get; init; } // basenames of those refs, file order, deduplicated
+    public required IReadOnlyList<HealthModifier> HealthModifiers { get; init; } // health_maximum + received_damage modifiers in upgrade_bag/actions (incl. nested requirement_action tables), file order
 }
 
 /// <summary>An entity the squad adds to itself with <c>action\add_to_squad_loadout_action</c>:

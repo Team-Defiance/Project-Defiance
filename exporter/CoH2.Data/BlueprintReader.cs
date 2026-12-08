@@ -159,6 +159,7 @@ public sealed class BlueprintReader
         var upgradeExt = Extension(root, "upgrade_ext", rel);
         var detectCamo = Field(Extension(root, "sight_ext", rel), "detect_camouflage");
         var cost = CostOf(Extension(root, "cost_ext", rel), rel);
+        var modifierExt = Extension(root, "modifier_apply_ext", rel);
 
         var record = new EntityRecord
         {
@@ -171,7 +172,8 @@ public sealed class BlueprintReader
             Hitpoints = Number(health, rel, "health_ext", "hitpoints"),
             Armor = Number(health, rel, "health_ext", "armor"),
             RearArmor = Number(health, rel, "health_ext", "rear_armor"),
-            DamageReceivedMultiplier = DamageReceivedMultiplierOf(Extension(root, "modifier_apply_ext", rel)),
+            DamageReceivedMultiplier = DamageReceivedMultiplierOf(modifierExt),
+            HealthModifiers = ExtractHealthModifiers(modifierExt),
             CamoDetectionRadius = Number(detectCamo, rel, "sight_ext/detect_camouflage", "tp_global"),
             TargetSize = Number(health, rel, "health_ext", "target_size"),
             PreciseSize = Number(blueprint, rel, "entity_blueprint_ext", "precise_size"),
@@ -352,6 +354,7 @@ public sealed class BlueprintReader
             ActionType = action is null ? null : ExtensionName(action),
             SlotItemRefs = slotItemRefs,
             SlotItemKeys = slotItemKeys,
+            HealthModifiers = ExtractHealthModifiers(actions),
         };
 
         return new ReadResult<UpgradeRecord>(record, TakeMissing(from));
@@ -547,7 +550,8 @@ public sealed class BlueprintReader
         var result = new List<VeterancyRank>(rows.Count);
         for (int j = 0; j < rows.Count; j++)
             result.Add(new VeterancyRank(j + 1, Number(rows[j], rel,
-                $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info/veterancy_rank[{j}]", "experience_value")));
+                $"squad_veterancy_ext/race_list/race_data[{raceIndex}]/info/veterancy_rank_info/veterancy_rank[{j}]", "experience_value"),
+                ExtractHealthModifiers(Field(rows[j], "squad_actions"))));
         return result;
     }
 
@@ -710,6 +714,38 @@ public sealed class BlueprintReader
     /// data. An element that is absent still yields null.
     private static string? RefRaw(XElement? parent, string name) =>
         Field(parent, name)?.Attribute("value")?.Value;
+
+    /// <summary>
+    /// Entity-health modifiers written inline under <paramref name="container"/>: every
+    /// <c>modifiers\health_maximum_modifier</c> or <c>modifiers\received_damage_modifier</c>
+    /// descendant, whether written directly in <c>modifier_apply_ext/modifiers</c> or inside an
+    /// <c>action\apply_modifiers_action</c> (upgrade actions and veterancy rank squad_actions nest
+    /// them, often a second level deeper inside <c>action\change_target_action</c>). Each carries its
+    /// <c>float value</c> and <c>enum usage_type</c>; a modifier with no parsable value is skipped.
+    /// Nothing is reported: containers without health modifiers are normal data.
+    /// </summary>
+    private static IReadOnlyList<HealthModifier> ExtractHealthModifiers(XElement? container)
+    {
+        if (container is null) return Array.Empty<HealthModifier>();
+        var mods = new List<HealthModifier>();
+        foreach (var modifier in container.Descendants().Where(e => e.Name.LocalName == "template_reference"))
+        {
+            var kind = modifier.Attribute("value")?.Value switch
+            {
+                "modifiers\\health_maximum_modifier" => "health_maximum",
+                "modifiers\\received_damage_modifier" => "received_damage",
+                _ => null,
+            };
+            if (kind is null) continue;
+            var raw = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "float" && e.Attribute("name")?.Value == "value")?.Attribute("value")?.Value;
+            if (raw is null || !double.TryParse(raw, CultureInfo.InvariantCulture, out var value)) continue;
+            var usage = modifier.Elements().FirstOrDefault(
+                e => e.Name.LocalName == "enum" && e.Attribute("name")?.Value == "usage_type")?.Attribute("value")?.Value;
+            mods.Add(new HealthModifier(kind, value, usage));
+        }
+        return mods;
+    }
 
     /// <summary>
     /// Effective-HP multiplier from <c>modifier_apply_ext/modifiers</c>: the product of the <c>value</c>

@@ -155,6 +155,13 @@ static class Program
         Eq(0.9, reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\stalin_tank\is2.xml")).Record.DamageReceivedMultiplier,
             "modifier_apply_ext received_damage_modifier multiplication value (IS-2 EHP = 990 ÷ 0.9)");
         Eq<double?>(null, e.DamageReceivedMultiplier, "entity without modifier_apply_ext exports null");
+        var is2 = reader.ReadEntity(Path.Combine(instances, @"ebps\races\soviet\vehicles\stalin_tank\is2.xml")).Record;
+        Check(is2.HealthModifiers.Any(m => m.Kind == "received_damage" && m.Value == 0.9 && m.UsageType == "multiplication"),
+            "modifier_apply_ext received_damage_modifier extracted as a health modifier (IS-2)",
+            $"IS-2 health modifiers: [{string.Join(", ", is2.HealthModifiers)}], expected received_damage 0.9 multiplication");
+        var flak = reader.ReadEntity(Path.Combine(instances, @"ebps\races\west_german\vehicles\halftracks\sdkfz_251_flak_defiance.xml")).Record;
+        Eq(0, flak.HealthModifiers.Count, "modifiers gated in upgrade_requirement_ext are research-conditional, not defaults: not extracted");
+        Eq(0, e.HealthModifiers.Count, "entity without modifier_apply_ext exports no health modifiers");
         Eq(0, e.Spawns.Count, "entity without spawner_ext exports no spawns");
         var platoon = reader.ReadEntity(Path.Combine(instances, @"ebps\races\aef\buildings\base_building\usf_tier1_platoon_defiance.xml")).Record;
         Eq(4, platoon.Spawns.Count, "spawner_ext spawn_items count");
@@ -250,6 +257,12 @@ static class Program
             "multi slot_item_add upgrade exports all three slot items",
             $"partisans smg_package slot items: [{string.Join(", ", smg.SlotItemKeys)}], expected ppsh41 + mp40 + sten partisan items");
         Eq(3, smg.SlotItemKeys.Count, "partisans smg_package grants exactly three slot items");
+        var skirts = reader.ReadUpgrade(Path.Combine(instances, @"upgrade\aef\items\m20_side_skirts_defiance.xml")).Record;
+        Check(skirts.HealthModifiers.Any(m => m.Kind == "health_maximum" && m.Value == 35 && m.UsageType == "addition")
+            && skirts.HealthModifiers.Any(m => m.Kind == "received_damage" && m.Value == 0.875 && m.UsageType == "multiplication"),
+            "upgrade apply_modifiers_action health modifiers extracted (M20 side skirts: +35 HP, damage x0.875)",
+            $"m20_side_skirts health modifiers: [{string.Join(", ", skirts.HealthModifiers)}], expected health_maximum 35 addition + received_damage 0.875 multiplication");
+        Eq(2, skirts.HealthModifiers.Count, "only health modifiers extracted: the armor_modifier in the same action is skipped");
         foreach (var slotKey in smg.SlotItemKeys)
         {
             var partisanItem = reader.ReadSlotItem(Path.Combine(instances, @"slot_item\soviet\small_arms\", slotKey + ".xml")).Record;
@@ -318,6 +331,19 @@ static class Program
             "flat add_to_squad_loadout_action in squad_action_apply_ext is parsed, count tag honored (partisans add 2 Mosin riflemen)",
             $"partisan dynamic loadout: [{string.Join(", ", partisan.ActionLoadoutRefs)}], expected partisans_mosin_defiance x2");
         Eq(0, panzerIV.ActionLoadoutRefs.Count, "squad with empty action lists adds no units");
+
+        // ---------- veterancy rank squad_actions -> health modifiers ----------
+        var tiger = reader.ReadSquad(Path.Combine(instances, @"sbps\races\german\vehicles\tiger_squad\tiger_squad_defiance.xml")).Record;
+        var tigerHealth = tiger.VeterancyRanks.SelectMany(r => r.HealthModifiers).ToList();
+        Check(tigerHealth.Any(m => m.Kind == "health_maximum" && m.Value == 80 && m.UsageType == "addition"),
+            "health_maximum nested under a vet rank squad_actions change_target_action is parsed (Tiger rank: +80 HP)",
+            $"tiger rank health modifiers: [{string.Join(", ", tigerHealth)}], expected health_maximum 80 addition");
+        Check(tiger.VeterancyRanks.Count(r => r.HealthModifiers.Count > 0) >= 1,
+            "rank modifiers are stored per rank, not merged squad-wide",
+            $"tiger ranks with modifiers: {tiger.VeterancyRanks.Count(r => r.HealthModifiers.Count > 0)}, expected at least 1");
+        Eq(0, panzerIV.VeterancyRanks.SelectMany(r => r.HealthModifiers).Count(), "rank actions without health modifiers export none");
+        Eq(0, tigerHealth.Count(m => m.Kind == "received_damage"),
+            "tiger never carries a received_damage_modifier: its HP pool must stay labelled plain HP, never EHP");
 
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;

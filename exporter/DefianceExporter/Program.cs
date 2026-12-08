@@ -136,6 +136,8 @@ internal static class Program
         var entityByKey = new Dictionary<string, EntityRecord>(StringComparer.Ordinal);
         foreach (var e in entities) entityByKey[e.Key] = e;
         var weaponByKey = new HashSet<string>(weapons.Select(w => w.Key), StringComparer.Ordinal);
+        var upgradeByKey = new Dictionary<string, UpgradeRecord>(StringComparer.Ordinal);
+        foreach (var u in upgrades) upgradeByKey[u.Key] = u;
         var slotItemByKey = new Dictionary<string, SlotItemRecord>(StringComparer.Ordinal);
         foreach (var si in slotItems) slotItemByKey[si.Key] = si;
         foreach (var s in squads)
@@ -271,7 +273,7 @@ internal static class Program
         WriteJson(Path.Combine(outDir, "ebps.json"),
             new JsonArray(entities.OrderBy(e => e.Key, StringComparer.Ordinal).Select(EntityJson).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "sbps.json"),
-            new JsonArray(squads.OrderBy(s => s.Key, StringComparer.Ordinal).Select(SquadJson).Cast<JsonNode>().ToArray()));
+            new JsonArray(squads.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => SquadJson(s, entityByKey, upgradeByKey)).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "upgrades.json"),
             new JsonArray(upgrades.OrderBy(u => u.Key, StringComparer.Ordinal).Select(UpgradeJson).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "slot_items.json"),
@@ -661,7 +663,7 @@ internal static class Program
         return o;
     }
 
-    private static JsonObject SquadJson(SquadRecord s)
+    private static JsonObject SquadJson(SquadRecord s, Dictionary<string, EntityRecord> entityByKey, Dictionary<string, UpgradeRecord> upgradeByKey)
     {
         var o = new JsonObject { ["key"] = s.Key, ["file"] = s.File };
         Put(o, "faction", Str(s.Faction));
@@ -736,6 +738,41 @@ internal static class Program
                 return (JsonNode)dyn;
             }).ToArray());
 
+        // EHP potential: base_hp is the raw hitpoints of every entity in the squad (loadout +
+        // self-added), max_bonus_ehp the extra effective HP the strongest modifiers can add on
+        // top — the entity's own modifier_apply_ext values always apply, while entity upgrades
+        // and veterancy rank actions each contribute only their best modifier (highest
+        // health_maximum, lowest received_damage), since a squad holds one upgrade set and one
+        // rank at a time. The two 17-pounder gun entities the frontend excludes from its HP bars
+        // are excluded here too, so the exported totals match the rendered bars. Squads whose
+        // entities export no hitpoints carry neither field. has_damage_modifier records whether a
+        // received_damage_modifier applies anywhere (defaults, upgrades, veterancy), so the
+        // frontend labels the pool as EHP only then and plain HP otherwise.
+        double baseHp = 0, bonusEhp = 0;
+        bool hasDamage = false;
+        var vetMods = s.VeterancyRanks.SelectMany(r => r.HealthModifiers).ToList();
+        foreach (var (entityKey, num) in SquadEntityCounts(s))
+        {
+            if (HpIgnoredEntities.Contains(entityKey)) continue;
+            if (!entityByKey.TryGetValue(entityKey, out var entity)) continue; // unresolved loadout: already reported in the join
+            var hp = entity.Hitpoints;
+            if (hp is null || hp.Value <= 0) continue;
+            baseHp += num * hp.Value;
+            var upgradeMods = entity.UpgradeRefs
+                .SelectMany(u => upgradeByKey.TryGetValue(u, out var up) ? up.HealthModifiers : Array.Empty<HealthModifier>());
+            var upBest = BestHealthMods(upgradeMods);
+            var vetBest = BestHealthMods(vetMods);
+            bonusEhp += num * MaxBonusEhp(hp.Value, entity.HealthModifiers, upBest, vetBest);
+            hasDamage |= entity.HealthModifiers.Any(m => m.Kind == "received_damage")
+                || upBest.Damage is not null || vetBest.Damage is not null;
+        }
+        if (baseHp > 0)
+        {
+            Put(o, "base_hp", Num(Math.Round(baseHp, 1)));
+            Put(o, "max_bonus_ehp", Num(Math.Round(bonusEhp, 1)));
+            if (hasDamage) o["has_damage_modifier"] = JsonValue.Create(true);
+        }
+
         if (s.ConstructionGroups.Count > 0)
         {
             var cg = new JsonArray(s.ConstructionGroups.Select(g =>
@@ -799,6 +836,64 @@ internal static class Program
 
         o["extensions"] = new JsonArray(s.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
         return o;
+    }
+
+    /// Entities whose HP the frontend bars exclude (the 17-pounder gun entities render no bar);
+    /// the exported base_hp/max_bonus_ehp skip them so totals match the bars.
+    private static readonly HashSet<string> HpIgnoredEntities = new(StringComparer.Ordinal)
+    {
+        "normal_brit_17_pounder_gun_defiance",
+        "special_brit_17_pounder_gun_defiance",
+    };
+
+    /// Loadout entries and self-added entities as (entity key, count); loadout num defaults to 1.
+    private static IEnumerable<(string EntityKey, double Num)> SquadEntityCounts(SquadRecord s)
+    {
+        foreach (var entry in s.Loadout)
+            if (entry.Key is not null)
+                yield return (entry.Key, entry.Num ?? 1.0);
+        foreach (var d in s.ActionLoadoutRefs)
+            yield return (d.EntityKey, d.Count);
+    }
+
+    /// The strongest health modifiers a squad can hold at once from one modifier pool: the highest
+    /// health_maximum value and the lowest received_damage value (lower means less incoming damage).
+    private static (HealthModifier? Health, HealthModifier? Damage) BestHealthMods(IEnumerable<HealthModifier> pool)
+    {
+        HealthModifier? health = null, damage = null;
+        foreach (var m in pool)
+        {
+            if (m.Kind == "health_maximum")
+            {
+                if (health is null || m.Value > health.Value) health = m;
+            }
+            else if (damage is null || m.Value < damage.Value) damage = m;
+        }
+        return (health, damage);
+    }
+
+    /// Extra effective HP above <paramref name="baseHp"> at maximum modifiers. Health_maximum is
+    /// applied before received_damage: additions raise the HP ceiling, multiplications scale it;
+    /// received_damage multiplications scale incoming damage (effective HP = maxHp ÷ multiplier),
+    /// additions scale it by 1 + value. Returns 0 when the best configuration is not an upgrade.
+    private static double MaxBonusEhp(double baseHp, IReadOnlyList<HealthModifier> defaults,
+        (HealthModifier? Health, HealthModifier? Damage) upgrade, (HealthModifier? Health, HealthModifier? Damage) veterancy)
+    {
+        var healthMods = defaults.Where(m => m.Kind == "health_maximum").ToList();
+        var damageMods = defaults.Where(m => m.Kind == "received_damage").ToList();
+        if (upgrade.Health is not null) healthMods.Add(upgrade.Health);
+        if (veterancy.Health is not null) healthMods.Add(veterancy.Health);
+        if (upgrade.Damage is not null) damageMods.Add(upgrade.Damage);
+        if (veterancy.Damage is not null) damageMods.Add(veterancy.Damage);
+
+        double maxHp = baseHp, damageMultiplier = 1.0;
+        foreach (var m in healthMods)
+            maxHp = m.UsageType == "multiplication" ? maxHp * m.Value : maxHp + m.Value;
+        foreach (var m in damageMods)
+            damageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
+        if (damageMultiplier <= 0) return 0;
+        var bonus = maxHp / damageMultiplier - baseHp;
+        return bonus > 0 ? bonus : 0;
     }
 
     private static JsonObject UpgradeJson(UpgradeRecord u)

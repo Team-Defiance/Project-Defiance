@@ -51,6 +51,25 @@ public sealed class SquadEntry
     /// </summary>
     public IReadOnlyList<(string EntityKey, int Count)> DynamicLoadout { get; init; } = [];
     /// <summary>
+    /// Raw hitpoints of every entity in the squad (loadout + self-added), from sbps
+    /// <c>base_hp</c>. Null when the squad exports none.
+    /// </summary>
+    public double? BaseHp { get; init; }
+    /// <summary>
+    /// Extra effective HP the strongest health modifiers can add on top of <see cref="BaseHp"/>:
+    /// the entity's own modifier_apply_ext values plus the best upgrade and best veterancy-rank
+    /// health_maximum / received_damage modifiers, from sbps <c>max_bonus_ehp</c>. The HP sidebar
+    /// renders it as one orange bonus segment; its tooltip notes it assumes max upgrades and vet.
+    /// </summary>
+    public double? MaxBonusEhp { get; init; }
+    /// <summary>
+    /// Whether a <c>received_damage_modifier</c> applies anywhere in the squad — entity default
+    /// modifiers, entity upgrades or veterancy-rank actions — from sbps <c>has_damage_modifier</c>.
+    /// The HP sidebar labels the pool as EHP only when this is true; otherwise plain HP, even
+    /// when a health_maximum bonus segment is shown.
+    /// </summary>
+    public bool HasDamageModifier { get; init; }
+    /// <summary>
     /// Whether the squad can be reinforced. Multi-entity squads (infantry) can be topped up
     /// until the loadout is full; a squad whose loadout holds a single entity — a vehicle, gun
     /// or plane — is wiped when that entity is lost and must be rebuilt. Derived from the
@@ -165,6 +184,9 @@ public sealed class DataStore
                 SquadTypes = StrList(raw, "squad_type"),
                 Loadout = loadout,
                 DynamicLoadout = DynamicLoadoutList(raw),
+                BaseHp = Num(raw, "base_hp"),
+                MaxBonusEhp = Num(raw, "max_bonus_ehp"),
+                HasDamageModifier = Bool(raw, "has_damage_modifier"),
                 Weapons = WeaponRefs(raw),
                 UpgradeKeys = StrList(raw, "upgrades"),
                 Raw = raw,
