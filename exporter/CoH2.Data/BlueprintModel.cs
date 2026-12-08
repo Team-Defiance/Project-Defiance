@@ -244,6 +244,37 @@ public sealed record ConstructionItem(string? EbpRef, string? EbpKey, double? Ui
 /// </summary>
 public sealed record SpawnItem(double? UiPosition, string? EntityRef, string? EntityKey, string? SquadRef, string? SquadKey);
 
+/// <summary>
+/// One <c>instances/slot_item/**.xml</c> blueprint: UI info plus the weapon the item grants.
+/// The weapon key is exported whether or not the ref resolves; the exporter reports the join.
+/// </summary>
+public sealed record SlotItemRecord
+{
+    public required string Key { get; init; }
+    public required string File { get; init; }
+    public required string? ScreenNameId { get; init; }  // slot_item_bag/ui_info/screen_name locstring id
+    public required string? HelpTextId { get; init; }    // slot_item_bag/ui_info/help_text locstring id
+    public required string? Icon { get; init; }          // slot_item_bag/ui_info/icon_name
+    public required string? WeaponRef { get; init; }     // slot_item_bag/weapon/weapon instance_reference
+    public required string? WeaponKey { get; init; }
+}
+
+/// <summary>
+/// One <c>instances/upgrade/**.xml</c> blueprint: cost, UI name and the action the upgrade performs.
+/// <c>ActionType</c> is the first action's extension name ("slot_item_add" for weapon-granting
+/// upgrades); <c>SlotItemRef</c>/<c>SlotItemKey</c> are only set for <c>action\slot_item_add</c>.
+/// </summary>
+public sealed record UpgradeRecord
+{
+    public required string Key { get; init; }
+    public required string File { get; init; }
+    public required string? ScreenNameId { get; init; }  // upgrade_bag/ui_info/screen_name locstring id
+    public required EntityCost? Cost { get; init; }      // upgrade_bag/time_cost (null when absent)
+    public required string? ActionType { get; init; }    // first action template_reference, e.g. "slot_item_add"
+    public required string? SlotItemRef { get; init; }   // slot_item_add action's slot_item instance_reference
+    public required string? SlotItemKey { get; init; }
+}
+
 /// <summary>One <c>instances/sbps/**.xml</c> blueprint.</summary>
 public sealed record SquadRecord
 {
@@ -265,6 +296,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<VeterancyRank> VeterancyRanks { get; init; } // squad_veterancy_ext ranks, level = position 1..5
     public required IReadOnlyList<RequirementEntry> Requirements { get; init; } // squad_requirement_ext/requirement_table
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
+    public required IReadOnlyList<string> Upgrades { get; init; }    // squad_upgrade_ext/upgrades keys, file order
     public required IReadOnlyList<ConstructionGroup> ConstructionGroups { get; init; } // squad_engineer_ext/construction_groups
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields
     public required IReadOnlyList<string> Extensions { get; init; }  // extension names, in file order

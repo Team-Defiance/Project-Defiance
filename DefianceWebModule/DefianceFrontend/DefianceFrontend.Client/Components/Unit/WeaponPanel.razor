@@ -4,11 +4,11 @@
 @inject DataStore Data
 
 <div class="accordion">
-    @foreach (var (key, _) in Squad.Weapons.Where(w => w.Key is not null && DataStore.IsVisible(w.Key)))
+    @foreach (var (weaponKey, isUpgrade) in WeaponList(Squad))
     {
-        var weaponKey = key!;
         var found = Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? weapon);
         var v = found && weapon is not null ? _builder.Build(weapon, maxR => TargetFor(weaponKey, maxR)) : null;
+        if (v is not null) v.IsUpgrade = isUpgrade;
         var open = _openWeapon == weaponKey;
         Data.Manual.TryGetValue(weaponKey, out JsonElement manualWeapon);
         var weaponImage = Format.JsonStr(manualWeapon, "image");
@@ -19,7 +19,7 @@
                     {
                         <img src="@weaponImage" class="card-icon me-2" alt="@weaponKey">
                     }
-                    <span class="mono">@weaponKey</span>
+                    <span class="mono">@weaponKey</span> 
                     @if (found && weapon!.Incomplete)
                     {
                         <span class="badge chip badge-note ms-2">data incomplete</span>
@@ -206,6 +206,38 @@
     {
         foreach (var (key, entry) in Data.Weapons)
             _dist[key] = double.IsFinite(entry.Data.Range.Max) ? entry.Data.Range.Max : 0;
+    }
+
+    /// <summary>
+    /// The squad's default weapons (loadout hardpoints), then the weapons granted by its squad
+    /// upgrades: upgrade key → upgrades.json slot_item block → slot_items.json weapon block.
+    /// Keys are deduplicated — two upgrade tiers granting the same weapon (e.g. the rifleman
+    /// M1918 1st and 2nd upgrades both point at m1918_generic_item_defiance) render once, and
+    /// a weapon already carried by the loadout is not listed again. Upgrade chains whose slot
+    /// item or weapon is not exported are skipped silently; the anomaly log carries those refs.
+    /// </summary>
+    private List<(string Key, bool Upgrade)> WeaponList(SquadEntry squad)
+    {
+        var items = squad.Weapons
+            .Where(w => w.Key is not null && DataStore.IsVisible(w.Key!))
+            .Select(w => (Key: w.Key!, Upgrade: false))
+            .ToList();
+        var seen = new HashSet<string>(items.Select(i => i.Key), StringComparer.Ordinal);
+        foreach (var upgradeKey in squad.UpgradeKeys)
+        {
+            if (!Data.Upgrades.TryGetValue(upgradeKey, out JsonElement upgrade)
+                || !upgrade.TryGetProperty("slot_item", out JsonElement slotRef) || slotRef.ValueKind != JsonValueKind.Object)
+                continue;
+            var slotKey = Format.JsonStr(slotRef, "key");
+            if (string.IsNullOrEmpty(slotKey) || !Data.SlotItems.TryGetValue(slotKey!, out JsonElement slotItem)
+                || !slotItem.TryGetProperty("weapon", out JsonElement weaponRef) || weaponRef.ValueKind != JsonValueKind.Object)
+                continue;
+            var weaponKey = Format.JsonStr(weaponRef, "key");
+            if (string.IsNullOrEmpty(weaponKey) || !seen.Add(weaponKey!) || !DataStore.IsVisible(weaponKey!))
+                continue;
+            items.Add((weaponKey!, true));
+        }
+        return items;
     }
 
     private double TargetFor(string weaponKey, double fallback) =>

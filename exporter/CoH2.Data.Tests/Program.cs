@@ -182,9 +182,9 @@ static class Program
         Eq(3.0, s2.NumSlots, "second squad num_slots");
 
         // ---------- full-tree sweep: never throws, counts, unique keys ----------
-        var expected = new Dictionary<string, int> { ["weapon"] = 559, ["ebps"] = 692, ["sbps"] = 196 };
+        var expected = new Dictionary<string, int> { ["weapon"] = 559, ["ebps"] = 692, ["sbps"] = 196, ["upgrade"] = 296, ["slot_item"] = 162 };
         var keys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var root in new[] { "weapon", "ebps", "sbps" }) keys[root] = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var root in new[] { "weapon", "ebps", "sbps", "upgrade", "slot_item" }) keys[root] = new HashSet<string>(StringComparer.Ordinal);
         var duplicates = new List<string>();
         foreach (var path in BlueprintReader.EnumerateFiles(instances, "weapon"))
         {
@@ -200,6 +200,16 @@ static class Program
         {
             try { var r = reader.ReadSquad(path); if (!keys["sbps"].Add(r.Record.Key)) duplicates.Add("sbps/" + r.Record.Key); }
             catch (Exception ex) { _failures++; Console.WriteLine("FAIL sbps parse threw: " + path + " — " + ex.Message); }
+        }
+        foreach (var path in BlueprintReader.EnumerateFiles(instances, "upgrade"))
+        {
+            try { var r = reader.ReadUpgrade(path); if (!keys["upgrade"].Add(r.Record.Key)) duplicates.Add("upgrade/" + r.Record.Key); }
+            catch (Exception ex) { _failures++; Console.WriteLine("FAIL upgrade parse threw: " + path + " — " + ex.Message); }
+        }
+        foreach (var path in BlueprintReader.EnumerateFiles(instances, "slot_item"))
+        {
+            try { var r = reader.ReadSlotItem(path); if (!keys["slot_item"].Add(r.Record.Key)) duplicates.Add("slot_item/" + r.Record.Key); }
+            catch (Exception ex) { _failures++; Console.WriteLine("FAIL slot_item parse threw: " + path + " — " + ex.Message); }
         }
         foreach (var kv in expected) Eq(kv.Value, keys[kv.Key].Count, kv.Key + " file count");
         Eq(0, duplicates.Count, "keys unique per root");
@@ -218,6 +228,24 @@ static class Program
         var rifleman = reader.ReadEntity(Path.Combine(instances, @"ebps\races\aef\soldiers\rifleman_soldier\rifleman_defiance.xml")).Record;
         Check(rifleman.Hardpoints.Any(h => h.Weapons.Any(w => w.Key == "m1_garand_riflemen_defiance")), "entity_hardpoint_weapons",
             $"rifleman soldier hardpoint weapons: got [{string.Join(", ", rifleman.Hardpoints.SelectMany(h => h.Weapons.Select(w => w.Key ?? "-")))}], expected m1_garand_riflemen_defiance");
+
+        // ---------- upgrades: squad -> upgrade -> slot item -> weapon chain ----------
+        Check(rifle.Upgrades.Contains("rifleman_m1918_1st_upgrade_defiance"), "squad_upgrade_ext/upgrades keys parsed",
+            $"rifleman squad upgrades: [{string.Join(", ", rifle.Upgrades)}]");
+        Eq(0, s.Upgrades.Count, "squad_upgrade_ext with an empty upgrades list exports no upgrades");
+        var up = reader.ReadUpgrade(Path.Combine(instances, @"upgrade\aef\items\rifleman_m1918_1st_upgrade_defiance.xml")).Record;
+        Eq("rifleman_m1918_1st_upgrade_defiance", up.Key, "upgrade key");
+        Eq("upgrade/aef/items/rifleman_m1918_1st_upgrade_defiance.xml", up.File, "upgrade rel path");
+        Eq("slot_item_add", up.ActionType, "upgrade action type = slot_item_add tail");
+        Eq(20.0, up.Cost!.TimeSeconds, "upgrade_bag/time_cost/time_seconds");
+        Eq(45.0, up.Cost.Munition, "upgrade_bag/time_cost/cost/munition");
+        Eq(@"slot_item\aef\small_arms\m1918_generic_item_defiance", up.SlotItemRef, "slot_item ref kept raw");
+        Eq("m1918_generic_item_defiance", up.SlotItemKey, "upgrade slot_item key");
+        var item = reader.ReadSlotItem(Path.Combine(instances, @"slot_item\aef\small_arms\m1918_generic_item_defiance.xml")).Record;
+        Eq("m1918_generic_item_defiance", item.Key, "slot item key");
+        Eq("Icons_weapons_weapon_bar", item.Icon, "slot_item_bag/ui_info/icon_name");
+        Eq(@"weapon\aef\small_arms\machine_gun\light_machine_gun\m1918a2_bar_fastfire_defiance", item.WeaponRef, "slot item weapon ref kept raw");
+        Eq("m1918a2_bar_fastfire_defiance", item.WeaponKey, "slot item weapon key");
 
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;

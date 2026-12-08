@@ -32,12 +32,12 @@ public sealed class BlueprintReader
     /// Everything missing or ambiguous across all files read so far.
     public IReadOnlyList<MissingValue> Missing => _missing;
 
-    /// Files under instances/&lt;subfolder&gt; ("weapon", "ebps", "sbps"), in stable order.
+    /// Files under instances/&lt;subfolder&gt; ("weapon", "ebps", "sbps", "upgrade", "slot_item"), in stable order.
     public static IEnumerable<string> EnumerateFiles(string instancesRoot, string subfolder) =>
         Directory.EnumerateFiles(Path.Combine(instancesRoot, subfolder), "*.xml", SearchOption.AllDirectories)
             .OrderBy(p => p, StringComparer.Ordinal);
 
-    /// Last path segment, without ".xml". Unique across weapon / ebps / sbps in this tree.
+    /// Last path segment, without ".xml". Unique across weapon / ebps / sbps / upgrade / slot_item in this tree.
     public static string KeyOf(string pathOrReference)
     {
         var text = pathOrReference.Replace('\\', '/');
@@ -222,6 +222,7 @@ public sealed class BlueprintReader
         var constructionGroups = engineer is null
             ? Array.Empty<ConstructionGroup>()
             : ConstructionGroupRows(Field(engineer, "construction_groups"), rel);
+        var upgrades = UpgradeKeys(Field(Extension(root, "squad_upgrade_ext", rel), "upgrades"));
 
         var record = new SquadRecord
         {
@@ -249,6 +250,7 @@ public sealed class BlueprintReader
             VeterancyRanks = ranks,
             Requirements = requirements,
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
+            Upgrades = upgrades,
             ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
             Extensions = ExtensionNames(root),
@@ -256,6 +258,88 @@ public sealed class BlueprintReader
 
         return new ReadResult<SquadRecord>(record, TakeMissing(from));
     }
+
+    public ReadResult<SlotItemRecord> ReadSlotItem(string path)
+    {
+        var from = _missing.Count;
+        var root = Load(path, out var rel);
+        var bag = Field(root, "slot_item_bag");
+        if (bag is null)
+            throw new InvalidDataException($"{rel}: <instance template=\"slot_item\"> has no slot_item_bag group");
+        var info = Field(bag, "ui_info");
+        var weaponRef = Reference(Field(bag, "weapon"), rel, "slot_item_bag/weapon", "weapon");
+
+        var record = new SlotItemRecord
+        {
+            Key = KeyOf(rel),
+            File = rel,
+            ScreenNameId = LocstringId(info, rel, "slot_item_bag/ui_info", "screen_name"),
+            HelpTextId = LocstringId(info, rel, "slot_item_bag/ui_info", "help_text"),
+            Icon = Text(info, rel, "slot_item_bag/ui_info", "icon_name"),
+            WeaponRef = weaponRef,
+            WeaponKey = string.IsNullOrEmpty(weaponRef) ? null : KeyOf(weaponRef!),
+        };
+
+        return new ReadResult<SlotItemRecord>(record, TakeMissing(from));
+    }
+
+    public ReadResult<UpgradeRecord> ReadUpgrade(string path)
+    {
+        var from = _missing.Count;
+        var root = Load(path, out var rel);
+        var bag = Field(root, "upgrade_bag");
+        if (bag is null)
+            throw new InvalidDataException($"{rel}: <instance template=\"upgrade\"> has no upgrade_bag group");
+        var info = Field(bag, "ui_info");
+        var timeCost = Field(bag, "time_cost");
+        var costGroup = Field(timeCost, "cost");
+        var cost = timeCost is null
+            ? null
+            : new EntityCost(
+                Number(timeCost, rel, "upgrade_bag/time_cost", "time_seconds"),
+                Number(costGroup, rel, "upgrade_bag/time_cost/cost", "manpower"),
+                Number(costGroup, rel, "upgrade_bag/time_cost/cost", "munition"),
+                Number(costGroup, rel, "upgrade_bag/time_cost/cost", "fuel"));
+
+        var actions = Field(bag, "actions");
+        var actionNodes = actions?.Elements().Where(e => e.Name.LocalName == "template_reference").ToList()
+            ?? new List<XElement>();
+        if (actions is null)
+            Report(rel, "upgrade_bag/actions", MissingReason.Absent);
+        else if (actionNodes.Count == 0)
+            Report(rel, "upgrade_bag/actions", MissingReason.EmptyString);
+        var slotAdds = actionNodes.Where(e => e.Attribute("value")?.Value == "action\\slot_item_add").ToList();
+        if (slotAdds.Count > 1)
+            Report(rel, "upgrade_bag/actions", MissingReason.AmbiguousExtension, $"{slotAdds.Count} slot_item_add actions; the first is exported");
+        var slotAdd = slotAdds.Count > 0 ? slotAdds[0] : null;
+        var action = slotAdd ?? (actionNodes.Count > 0 ? actionNodes[0] : null);
+        var slotItemRef = slotAdd is null ? null : Reference(slotAdd, rel, "upgrade_bag/actions/slot_item_add", "slot_item");
+
+        var record = new UpgradeRecord
+        {
+            Key = KeyOf(rel),
+            File = rel,
+            ScreenNameId = LocstringId(info, rel, "upgrade_bag/ui_info", "screen_name"),
+            Cost = cost,
+            ActionType = action is null ? null : ExtensionName(action),
+            SlotItemRef = slotItemRef,
+            SlotItemKey = string.IsNullOrEmpty(slotItemRef) ? null : KeyOf(slotItemRef!),
+        };
+
+        return new ReadResult<UpgradeRecord>(record, TakeMissing(from));
+    }
+
+    /// Keys from <c>squad_upgrade_ext/upgrades</c>, in file order. Squads without the extension or with
+    /// an empty list export no upgrades: an empty list is padding (the squad simply has none), not
+    /// missing data, so nothing is reported.
+    private static IReadOnlyList<string> UpgradeKeys(XElement? list) =>
+        list is null
+            ? Array.Empty<string>()
+            : list.Elements().Where(e => e.Name.LocalName == "instance_reference")
+                .Select(e => e.Attribute("value")?.Value)
+                .Where(v => !string.IsNullOrEmpty(v))
+                .Select(v => KeyOf(v!))
+                .ToList();
 
     /// <summary>
     /// Ranks from <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>, in file order
