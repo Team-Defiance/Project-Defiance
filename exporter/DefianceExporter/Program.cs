@@ -24,7 +24,7 @@ internal static class Program
 
     private sealed record Anomaly(string Level, string Root, string File, string Field, string Detail);
 
-    private sealed record WeaponJoin(string Key, bool Resolves);
+    private sealed record WeaponJoin(string Key, bool Resolves, bool Upgrade);
 
     /// Squad key → joined weapon list, built after the read pass.
     private static Dictionary<string, IReadOnlyList<WeaponJoin>> _weaponsBySquad = new(StringComparer.Ordinal);
@@ -159,8 +159,20 @@ internal static class Program
                         if (!resolves)
                             anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "squad_loadout_ext/unit_list",
                             $"weapon key '{weapon.Key}' (hardpoint of entity '{entityKey}') is not exported"));
-                        list.Add(new WeaponJoin(weapon.Key, resolves));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, false));
                     }
+                // Weapons the entity's own upgrade_ext grants (add_weapon / change_weapon, and the
+                // weapon carried by a slot_item_add's slot item). A weapon the loadout already
+                // carries is not listed twice.
+                foreach (var upgradeWeaponKey in entity.UpgradeWeaponRefs)
+                {
+                    if (!seen.Add(upgradeWeaponKey)) continue; // deduplicate
+                    var resolves = weaponByKey.Contains(upgradeWeaponKey);
+                    if (!resolves)
+                        anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "upgrade_ext/standard_upgrades",
+                            $"upgrade weapon key '{upgradeWeaponKey}' (upgrade of entity '{entityKey}') is not exported"));
+                    list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
+                }
             }
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
@@ -573,6 +585,12 @@ internal static class Program
             o["spawner"] = new JsonObject { ["spawn_items"] = items };
         }
 
+        // The entity's own upgrade_ext: which upgrades it offers and which weapons they grant.
+        if (e.UpgradeRefs.Count > 0)
+            o["upgrade_refs"] = new JsonArray(e.UpgradeRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+        if (e.UpgradeWeaponRefs.Count > 0)
+            o["upgrade_weapon_refs"] = new JsonArray(e.UpgradeWeaponRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
         var exts = new JsonArray(e.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
         o["extensions"] = exts;
         if (e.TeamWeaponUserExtension) o["team_weapon_user_ext"] = JsonValue.Create(true);
@@ -671,10 +689,15 @@ internal static class Program
 
         if (_weaponsBySquad.TryGetValue(s.Key, out var joins) && joins.Count > 0)
         {
-            o["weapons"] = new JsonArray(joins.Select(x => (JsonNode)new JsonObject
+            o["weapons"] = new JsonArray(joins.Select(x =>
             {
-                ["key"] = JsonValue.Create(x.Key),
-                ["resolves"] = JsonValue.Create(x.Resolves),
+                var w = new JsonObject
+                {
+                    ["key"] = JsonValue.Create(x.Key),
+                    ["resolves"] = JsonValue.Create(x.Resolves),
+                };
+                if (x.Upgrade) w["upgrade"] = JsonValue.Create(true);
+                return (JsonNode)w;
             }).ToArray());
         }
 

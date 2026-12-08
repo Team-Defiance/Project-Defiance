@@ -209,7 +209,9 @@
     }
 
     /// <summary>
-    /// The squad's default weapons (loadout hardpoints), then the weapons granted by its squad
+    /// The squad's weapons from sbps.json: loadout hardpoint weapons, plus the weapons its
+    /// entities' upgrade_ext grants (flagged as upgrades by the exporter — e.g. the Panzer IV K's
+    /// KwK 40 and pintle MG42). Then the weapons granted by the squad's own squad_upgrade_ext
     /// upgrades: upgrade key → upgrades.json slot_item block → slot_items.json weapon block.
     /// Keys are deduplicated — two upgrade tiers granting the same weapon (e.g. the rifleman
     /// M1918 1st and 2nd upgrades both point at m1918_generic_item_defiance) render once, and
@@ -220,7 +222,7 @@
     {
         var items = squad.Weapons
             .Where(w => w.Key is not null && DataStore.IsVisible(w.Key!))
-            .Select(w => (Key: w.Key!, Upgrade: false))
+            .Select(w => (Key: w.Key!, Upgrade: w.Upgrade))
             .ToList();
         var seen = new HashSet<string>(items.Select(i => i.Key), StringComparer.Ordinal);
         foreach (var upgradeKey in squad.UpgradeKeys)

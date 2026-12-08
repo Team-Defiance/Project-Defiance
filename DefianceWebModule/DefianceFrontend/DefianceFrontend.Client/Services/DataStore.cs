@@ -49,7 +49,11 @@ public sealed class SquadEntry
     /// exported loadout, never authored in manual.json.
     /// </summary>
     public bool CanReinforce => Loadout.Sum(l => l.Num) > 1;
-    public IReadOnlyList<(string? Key, bool Resolves)> Weapons { get; init; } = [];
+    /// <summary>
+    /// The squad's weapons: loadout hardpoint weapons first, then the weapons its entities'
+    /// upgrade_ext grants (add_weapon / change_weapon / slot_item_add), flagged Upgrade.
+    /// </summary>
+    public IReadOnlyList<(string? Key, bool Resolves, bool Upgrade)> Weapons { get; init; } = [];
     /// <summary>Upgrade keys from squad_upgrade_ext/upgrades, in file order.</summary>
     public IReadOnlyList<string> UpgradeKeys { get; init; } = [];
     public JsonElement Raw { get; init; }
@@ -490,12 +494,12 @@ public sealed class DataStore
         return path.EndsWith(".xml", StringComparison.Ordinal) ? path[..^4] : path;
     }
 
-    private static IReadOnlyList<(string? Key, bool Resolves)> WeaponRefs(JsonElement raw)
+    private static IReadOnlyList<(string? Key, bool Resolves, bool Upgrade)> WeaponRefs(JsonElement raw)
     {
-        var list = new List<(string?, bool)>();
+        var list = new List<(string?, bool, bool)>();
         if (!raw.TryGetProperty("weapons", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
         foreach (var row in v.EnumerateArray())
-            list.Add((Str(row, "key"), row.TryGetProperty("resolves", out JsonElement r) && r.ValueKind == JsonValueKind.True));
+            list.Add((Str(row, "key"), Bool(row, "resolves"), Bool(row, "upgrade")));
         return list;
     }
 

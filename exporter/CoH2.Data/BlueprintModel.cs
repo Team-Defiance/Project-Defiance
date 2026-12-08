@@ -226,6 +226,8 @@ public sealed record EntityRecord
     public required IReadOnlyList<Hardpoint> Hardpoints { get; init; } // combat_ext/hardpoints
     public required IReadOnlyList<SpawnItem> Spawns { get; init; }     // spawner_ext/spawn_items, file order (empty without the extension)
     public required IReadOnlyList<string> Extensions { get; init; }    // extension names, in file order
+    public required IReadOnlyList<string> UpgradeRefs { get; init; }   // upgrade_ext/standard_upgrades keys, file order
+    public required IReadOnlyList<string> UpgradeWeaponRefs { get; init; } // weapon keys granted by those upgrades (add_weapon / change_weapon / slot_item_add), deduplicated
     public required bool HasCombatExtension { get; init; }
     public required bool TeamWeaponUserExtension { get; init; }  // team_weapon_user_ext present, no inline fields
     public required bool TeamWeaponExtension { get; init; }      // team_weapon_ext present, no inline fields

@@ -156,6 +156,7 @@ public sealed class BlueprintReader
         var population = Extension(root, "population_ext", rel);
         var ui = Extension(root, "ui_ext", rel);
         var combat = Extension(root, "combat_ext", rel);
+        var upgradeExt = Extension(root, "upgrade_ext", rel);
         var detectCamo = Field(Extension(root, "sight_ext", rel), "detect_camouflage");
         var cost = CostOf(Extension(root, "cost_ext", rel), rel);
 
@@ -188,6 +189,8 @@ public sealed class BlueprintReader
             Hardpoints = HardpointRows(combat, rel),
             Spawns = SpawnItemRows(Extension(root, "spawner_ext", rel), rel),
             Extensions = ExtensionNames(root),
+            UpgradeRefs = UpgradeKeys(Field(upgradeExt, "standard_upgrades")),
+            UpgradeWeaponRefs = UpgradeExtWeaponRefs(upgradeExt),
             HasCombatExtension = combat is not null,
             TeamWeaponUserExtension = Extension(root, "team_weapon_user_ext", rel) is not null,
             TeamWeaponExtension = Extension(root, "team_weapon_ext", rel) is not null,
@@ -329,9 +332,9 @@ public sealed class BlueprintReader
         return new ReadResult<UpgradeRecord>(record, TakeMissing(from));
     }
 
-    /// Keys from <c>squad_upgrade_ext/upgrades</c>, in file order. Squads without the extension or with
-    /// an empty list export no upgrades: an empty list is padding (the squad simply has none), not
-    /// missing data, so nothing is reported.
+    /// Keys from <c>squad_upgrade_ext/upgrades</c> or <c>upgrade_ext/standard_upgrades</c>, in file
+    /// order. Squads/entities without the extension or with an empty list export no upgrades: an
+    /// empty list is padding (the squad simply has none), not missing data, so nothing is reported.
     private static IReadOnlyList<string> UpgradeKeys(XElement? list) =>
         list is null
             ? Array.Empty<string>()
@@ -340,6 +343,94 @@ public sealed class BlueprintReader
                 .Where(v => !string.IsNullOrEmpty(v))
                 .Select(v => KeyOf(v!))
                 .ToList();
+
+    /// <summary>
+    /// Weapon keys granted by <c>upgrade_ext/standard_upgrades</c>, in file order, deduplicated.
+    /// Each referenced upgrade file is read from instances/, and its actions are searched
+    /// recursively so both the flat <c>upgrade_bag/actions</c> list and the nested
+    /// <c>action\requirement_action/action_table</c> variant are covered.
+    /// <c>action\add_weapon</c>/<c>action\change_weapon</c> contribute their own weapon reference;
+    /// <c>action\slot_item_add</c> contributes the weapon of the referenced slot item file. Nothing
+    /// is reported here: an upgrade file outside instances/, or an upgrade with no weapon action,
+    /// is normal data — the exporter reports the resulting unresolved weapon key through the squad
+    /// join instead, and no substitute is invented.
+    /// </summary>
+    private IReadOnlyList<string> UpgradeExtWeaponRefs(XElement? upgradeExt)
+    {
+        var list = Field(upgradeExt, "standard_upgrades");
+        if (list is null) return Array.Empty<string>();
+        var keys = new List<string>();
+        foreach (var entry in list.Elements().Where(e => e.Name.LocalName == "instance_reference"))
+        {
+            var upgradeRef = entry.Attribute("value")?.Value;
+            if (string.IsNullOrEmpty(upgradeRef)) continue; // padding slot, like the squad upgrade list
+            foreach (var weaponRef in WeaponRefsGrantedByUpgrade(upgradeRef!))
+            {
+                var key = KeyOf(weaponRef);
+                if (!keys.Contains(key)) keys.Add(key);
+            }
+        }
+        return keys;
+    }
+
+    /// Weapon references inside one upgrade file: <c>add_weapon</c>/<c>change_weapon</c> at any
+    /// nesting depth, plus the weapon carried by a <c>slot_item_add</c>'s slot item file.
+    private IEnumerable<string> WeaponRefsGrantedByUpgrade(string upgradeRef)
+    {
+        var root = TryLoadReference(upgradeRef);
+        if (root is null) yield break;
+        foreach (var action in root.Descendants().Where(e => e.Name.LocalName == "template_reference"))
+        {
+            switch (action.Attribute("value")?.Value)
+            {
+                case "action\\add_weapon":
+                case "action\\change_weapon":
+                    var weaponRef = ActionWeaponRef(action);
+                    if (!string.IsNullOrEmpty(weaponRef)) yield return weaponRef!;
+                    break;
+                case "action\\slot_item_add":
+                    var slotItemRef = RefRaw(action, "slot_item");
+                    if (string.IsNullOrEmpty(slotItemRef)) break;
+                    var slotWeaponRef = SlotItemWeaponRef(slotItemRef!);
+                    if (!string.IsNullOrEmpty(slotWeaponRef)) yield return slotWeaponRef!;
+                    break;
+            }
+        }
+    }
+
+    /// Load a referenced blueprint without reporting; a ref that does not resolve inside instances/
+    /// (vanilla paths, tables\, dangling mod refs) or cannot be parsed yields null.
+    private XElement? TryLoadReference(string reference)
+    {
+        var open = Path.Combine(_root, reference.Replace('\\', '/') + ".xml");
+        if (!File.Exists(open)) return null;
+        try
+        {
+            return XDocument.Load(open).Root;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// The weapon of an <c>add_weapon</c>/<c>change_weapon</c> action: change_weapon holds the
+    /// <c>instance_reference</c> directly, add_weapon wraps it in a <c>group name="weapon"</c>.
+    private static string? ActionWeaponRef(XElement action)
+    {
+        var field = Field(action, "weapon");
+        if (field is null) return null;
+        return field.Name.LocalName == "instance_reference" ? field.Attribute("value")?.Value : RefRaw(field, "weapon");
+    }
+
+    /// The weapon of <c>slot_item_bag/weapon/weapon</c>, read silently (the slot item's own missing
+    /// values are reported when the exporter reads that file as a root).
+    private string? SlotItemWeaponRef(string slotItemRef)
+    {
+        var root = TryLoadReference(slotItemRef);
+        var bag = root is null ? null : Field(root, "slot_item_bag");
+        return bag is null ? null : RefRaw(Field(bag, "weapon"), "weapon");
+    }
 
     /// <summary>
     /// Ranks from <c>squad_veterancy_ext/race_list/race_data/info/veterancy_rank_info</c>, in file order

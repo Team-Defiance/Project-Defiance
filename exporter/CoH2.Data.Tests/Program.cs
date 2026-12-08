@@ -247,6 +247,24 @@ static class Program
         Eq(@"weapon\aef\small_arms\machine_gun\light_machine_gun\m1918a2_bar_fastfire_defiance", item.WeaponRef, "slot item weapon ref kept raw");
         Eq("m1918a2_bar_fastfire_defiance", item.WeaponKey, "slot item weapon key");
 
+        // ---------- entity upgrade_ext -> weapon keys (flat actions + slot_item_add + nested) ----------
+        var p4 = reader.ReadEntity(Path.Combine(instances, @"ebps\races\west_german\vehicles\panzer\panzer_iv_k_defiance.xml")).Record;
+        Check(p4.UpgradeRefs.Count == 3 && p4.UpgradeRefs.Contains("p4_wg_kwk_40_upgrade"), "upgrade_ext/standard_upgrades keys parsed",
+            $"P4 K upgrades: [{string.Join(", ", p4.UpgradeRefs)}]");
+        Check(p4.UpgradeWeaponRefs.Contains("075mm_kwk40") && p4.UpgradeWeaponRefs.Contains("075mm_kwk40_heat"),
+            "upgrade add_weapon/change_weapon weapon keys",
+            $"P4 K upgrade weapons: [{string.Join(", ", p4.UpgradeWeaponRefs)}], expected 075mm_kwk40 + 075mm_kwk40_heat");
+        Check(p4.UpgradeWeaponRefs.Contains("mg42_pintle_pziv_defiance"), "upgrade slot_item_add resolves through the slot item's weapon",
+            $"P4 K upgrade weapons: [{string.Join(", ", p4.UpgradeWeaponRefs)}], expected mg42_pintle_pziv_defiance");
+        // change_weapon holds its ref directly, add_weapon wraps it in a group: both yield one key per weapon.
+        Eq(4, p4.UpgradeWeaponRefs.Count, "upgrade weapon keys deduplicated (kwk40 add+change, kwk40_heat, rocket gun, pintle MG42)");
+        var scout = reader.ReadEntity(Path.Combine(instances, @"ebps\races\west_german\vehicles\sdkfz_221_223\sdkfz_221_223_defiance.xml")).Record;
+        Check(scout.UpgradeWeaponRefs.Contains("222_scoutcar_mg34_defiance"),
+            "weapon actions nested under action\\delay/delayed_actions are parsed",
+            $"sdkfz 221/223 upgrade weapons: [{string.Join(", ", scout.UpgradeWeaponRefs)}], expected 222_scoutcar_mg34_defiance");
+        Check(rifleman.UpgradeWeaponRefs.Count == 0, "entity with an empty standard_upgrades list exports no upgrade weapons",
+            $"rifleman soldier upgrade weapons: [{string.Join(", ", rifleman.UpgradeWeaponRefs)}]");
+
         Console.WriteLine(_failures == 0 ? "ALL PASS" : _failures + " FAILURE(S)");
         return _failures == 0 ? 0 : 1;
     }
