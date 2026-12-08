@@ -40,7 +40,7 @@ jobs:
         run: |
           client=DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/wwwroot
           mkdir -p "$client/data"
-          cp exporter/out/weapon.json exporter/out/ebps.json exporter/out/sbps.json exporter/out/index.json "$client/data/"
+          cp exporter/out/weapon.json exporter/out/ebps.json exporter/out/sbps.json exporter/out/upgrades.json exporter/out/slot_items.json exporter/out/index.json "$client/data/"
 
       - name: Publish Blazor WASM
         run: dotnet publish DefianceWebModule/DefianceFrontend/DefianceFrontend.Client/DefianceFrontend.Client.csproj -c Release -o web

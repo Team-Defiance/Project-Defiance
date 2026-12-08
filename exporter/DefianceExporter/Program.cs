@@ -10,23 +10,28 @@ using CoH2.Data;
 namespace DefianceExporter;
 
 /// <summary>
-/// Reads instances/weapon, instances/ebps and instances/sbps and writes exporter/out/weapon.json,
-/// ebps.json, sbps.json and index.json, plus exporter/logs/anomalies.log (regenerated every run).
+/// Reads instances/weapon, instances/ebps, instances/sbps, instances/upgrade and instances/slot_item
+/// and writes exporter/out/weapon.json, ebps.json, sbps.json, upgrades.json, slot_items.json and
+/// index.json, plus exporter/logs/anomalies.log (regenerated every run).
 /// Nothing missing is substituted: a null field is simply absent from the JSON, and every reason is
 /// one line in the log (MISSING, EMPTY, AMBIGUOUS, UNRESOLVED, DOT, DUP_KEY, PARSE, UNKNOWN_ROOT).
 /// </summary>
 internal static class Program
 {
-    private static readonly string[] KnownRoots = { "weapon", "ebps", "sbps" };
+    private static readonly string[] KnownRoots = { "weapon", "ebps", "sbps", "upgrade", "slot_item" };
     private static readonly string[] LevelOrder = { "MISSING", "EMPTY", "AMBIGUOUS", "UNRESOLVED", "DOT", "DUP_KEY", "PARSE", "UNKNOWN_ROOT" };
     private static string _instancesRoot = "";
 
     private sealed record Anomaly(string Level, string Root, string File, string Field, string Detail);
 
-    private sealed record WeaponJoin(string Key, bool Resolves);
+    private sealed record WeaponJoin(string Key, bool Resolves, bool Upgrade);
 
     /// Squad key → joined weapon list, built after the read pass.
     private static Dictionary<string, IReadOnlyList<WeaponJoin>> _weaponsBySquad = new(StringComparer.Ordinal);
+
+    /// Upgrade key → whether its slot item was exported; slot item key → whether its weapon was exported.
+    private static Dictionary<string, bool> _slotItemResolvedByUpgrade = new(StringComparer.Ordinal);
+    private static Dictionary<string, bool> _weaponResolvedBySlotItem = new(StringComparer.Ordinal);
 
     /// squad key → level → hand-authored description kept from the previous sbps.json.
     private static Dictionary<string, Dictionary<int, string>> _oldDescriptions = new(StringComparer.Ordinal);
@@ -50,6 +55,8 @@ internal static class Program
         var weapons = new List<WeaponRecord>();
         var entities = new List<EntityRecord>();
         var squads = new List<SquadRecord>();
+        var upgrades = new List<UpgradeRecord>();
+        var slotItems = new List<SlotItemRecord>();
         var index = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         var seenKeys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         int unknownFiles = 0;
@@ -64,7 +71,7 @@ internal static class Program
 
             if (!KnownRoots.Contains(root))
             {
-                anomalies.Add(new Anomaly("UNKNOWN_ROOT", root, rel, "-", $"root '{root}' is not weapon/ebps/sbps; not exported"));
+                anomalies.Add(new Anomaly("UNKNOWN_ROOT", root, rel, "-", $"root '{root}' is not weapon/ebps/sbps/upgrade/slot_item; not exported"));
                 unknownFiles++;
                 continue;
             }
@@ -91,6 +98,22 @@ internal static class Program
                     var res = reader.ReadEntity(path);
                     if (!AddKey(anomalies, seenKeys, root, res.Record.Key, rel)) continue;
                     entities.Add(res.Record);
+                    AddIndex(index, res.Record.Key, rel, root, parts);
+                    foreach (var m in res.Missing) anomalies.Add(Map(anomalies, m));
+                }
+                else if (root == "upgrade")
+                {
+                    var res = reader.ReadUpgrade(path);
+                    if (!AddKey(anomalies, seenKeys, root, res.Record.Key, rel)) continue;
+                    upgrades.Add(res.Record);
+                    AddIndex(index, res.Record.Key, rel, root, parts);
+                    foreach (var m in res.Missing) anomalies.Add(Map(anomalies, m));
+                }
+                else if (root == "slot_item")
+                {
+                    var res = reader.ReadSlotItem(path);
+                    if (!AddKey(anomalies, seenKeys, root, res.Record.Key, rel)) continue;
+                    slotItems.Add(res.Record);
                     AddIndex(index, res.Record.Key, rel, root, parts);
                     foreach (var m in res.Missing) anomalies.Add(Map(anomalies, m));
                 }
@@ -136,10 +159,41 @@ internal static class Program
                         if (!resolves)
                             anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "squad_loadout_ext/unit_list",
                             $"weapon key '{weapon.Key}' (hardpoint of entity '{entityKey}') is not exported"));
-                        list.Add(new WeaponJoin(weapon.Key, resolves));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, false));
                     }
+                // Weapons the entity's own upgrade_ext grants (add_weapon / change_weapon, and the
+                // weapon carried by a slot_item_add's slot item). A weapon the loadout already
+                // carries is not listed twice.
+                foreach (var upgradeWeaponKey in entity.UpgradeWeaponRefs)
+                {
+                    if (!seen.Add(upgradeWeaponKey)) continue; // deduplicate
+                    var resolves = weaponByKey.Contains(upgradeWeaponKey);
+                    if (!resolves)
+                        anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "upgrade_ext/standard_upgrades",
+                            $"upgrade weapon key '{upgradeWeaponKey}' (upgrade of entity '{entityKey}') is not exported"));
+                    list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
+                }
             }
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
+        }
+
+        // Join each upgrade to its slot item and each slot item to its weapon, like squad loadouts.
+        var slotItemKeys = new HashSet<string>(slotItems.Select(s => s.Key), StringComparer.Ordinal);
+        foreach (var u in upgrades)
+        {
+            var resolves = u.SlotItemKey is not null && slotItemKeys.Contains(u.SlotItemKey!);
+            _slotItemResolvedByUpgrade[u.Key] = resolves;
+            if (u.SlotItemKey is not null && !resolves)
+                anomalies.Add(new Anomaly("UNRESOLVED", "upgrade", u.File, "upgrade_bag/actions/slot_item_add",
+                    $"slot item key '{u.SlotItemKey}' is not exported"));
+        }
+        foreach (var si in slotItems)
+        {
+            var resolves = si.WeaponKey is not null && weaponByKey.Contains(si.WeaponKey!);
+            _weaponResolvedBySlotItem[si.Key] = resolves;
+            if (si.WeaponKey is not null && !resolves)
+                anomalies.Add(new Anomaly("UNRESOLVED", "slot_item", si.File, "slot_item_bag/weapon",
+                    $"weapon key '{si.WeaponKey}' is not exported"));
         }
 
         var sorted = anomalies
@@ -155,6 +209,10 @@ internal static class Program
             new JsonArray(entities.OrderBy(e => e.Key, StringComparer.Ordinal).Select(EntityJson).Cast<JsonNode>().ToArray()));
         WriteJson(Path.Combine(outDir, "sbps.json"),
             new JsonArray(squads.OrderBy(s => s.Key, StringComparer.Ordinal).Select(SquadJson).Cast<JsonNode>().ToArray()));
+        WriteJson(Path.Combine(outDir, "upgrades.json"),
+            new JsonArray(upgrades.OrderBy(u => u.Key, StringComparer.Ordinal).Select(UpgradeJson).Cast<JsonNode>().ToArray()));
+        WriteJson(Path.Combine(outDir, "slot_items.json"),
+            new JsonArray(slotItems.OrderBy(s => s.Key, StringComparer.Ordinal).Select(SlotItemJson).Cast<JsonNode>().ToArray()));
 
         var indexNode = new JsonObject();
         foreach (var kv in index.OrderBy(k => k.Key, StringComparer.Ordinal)) indexNode[kv.Key] = kv.Value;
@@ -166,12 +224,12 @@ internal static class Program
         foreach (var a in sorted)
             sb.AppendLine($"{a.Level} | {a.Root} | {a.File} | {a.Field} | {a.Detail}");
         sb.AppendLine();
-        sb.AppendLine($"# files exported: weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count}; files under other roots not exported: {unknownFiles}; ebps files outside ebps/races skipped: {ebpsOutOfScope}");
+        sb.AppendLine($"# files exported: weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count} upgrades={upgrades.Count} slot_items={slotItems.Count}; files under other roots not exported: {unknownFiles}; ebps files outside ebps/races skipped: {ebpsOutOfScope}");
         var totals = LevelOrder.Select(l => $"{l}={sorted.Count(a => a.Level == l)}");
         sb.AppendLine($"# anomaly totals: {string.Join(" ", totals)} total={sorted.Count}");
         File.WriteAllText(Path.Combine(logDir, "anomalies.log"), sb.ToString());
 
-        Console.WriteLine($"exported weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count} index={index.Count} anomalies={sorted.Count}");
+        Console.WriteLine($"exported weapon={weapons.Count} ebps={entities.Count} sbps={squads.Count} upgrades={upgrades.Count} slot_items={slotItems.Count} index={index.Count} anomalies={sorted.Count}");
         return 0;
     }
 
@@ -192,9 +250,10 @@ internal static class Program
 
     private static void AddIndex(Dictionary<string, JsonObject> index, string key, string rel, string root, string[] parts)
     {
-        // Categories come from the instances/ folder path: weapon/<faction>/<category>/..., ebps/races/<faction>/<category>/..., sbps/races/<faction>/<category>/...
-        string? faction = root == "weapon" ? (parts.Length > 1 ? parts[1] : null) : (parts.Length > 2 ? parts[2] : null);
-        string? category = root == "weapon" ? (parts.Length > 2 ? parts[2] : null) : (parts.Length > 3 ? parts[3] : null);
+        // Categories come from the instances/ folder path: weapon/<faction>/<category>/..., ebps/races/<faction>/<category>/..., sbps/races/<faction>/<category>/..., upgrade/<faction>/<category>/..., slot_item/<faction>/<category>/...
+        bool flatLayout = root == "weapon" || root == "upgrade" || root == "slot_item";
+        string? faction = flatLayout ? (parts.Length > 1 ? parts[1] : null) : (parts.Length > 2 ? parts[2] : null);
+        string? category = flatLayout ? (parts.Length > 2 ? parts[2] : null) : (parts.Length > 3 ? parts[3] : null);
         var entry = new JsonObject { ["file"] = rel, ["root"] = root };
         if (faction != null) entry["faction"] = faction;
         if (category != null) entry["category"] = category;
@@ -526,6 +585,12 @@ internal static class Program
             o["spawner"] = new JsonObject { ["spawn_items"] = items };
         }
 
+        // The entity's own upgrade_ext: which upgrades it offers and which weapons they grant.
+        if (e.UpgradeRefs.Count > 0)
+            o["upgrade_refs"] = new JsonArray(e.UpgradeRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+        if (e.UpgradeWeaponRefs.Count > 0)
+            o["upgrade_weapon_refs"] = new JsonArray(e.UpgradeWeaponRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
         var exts = new JsonArray(e.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
         o["extensions"] = exts;
         if (e.TeamWeaponUserExtension) o["team_weapon_user_ext"] = JsonValue.Create(true);
@@ -588,6 +653,9 @@ internal static class Program
         if (s.UpgradeRefs.Count > 0)
             o["upgrade_refs"] = new JsonArray(s.UpgradeRefs.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
 
+        if (s.Upgrades.Count > 0)
+            o["upgrades"] = new JsonArray(s.Upgrades.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+
         if (s.ConstructionGroups.Count > 0)
         {
             var cg = new JsonArray(s.ConstructionGroups.Select(g =>
@@ -621,10 +689,15 @@ internal static class Program
 
         if (_weaponsBySquad.TryGetValue(s.Key, out var joins) && joins.Count > 0)
         {
-            o["weapons"] = new JsonArray(joins.Select(x => (JsonNode)new JsonObject
+            o["weapons"] = new JsonArray(joins.Select(x =>
             {
-                ["key"] = JsonValue.Create(x.Key),
-                ["resolves"] = JsonValue.Create(x.Resolves),
+                var w = new JsonObject
+                {
+                    ["key"] = JsonValue.Create(x.Key),
+                    ["resolves"] = JsonValue.Create(x.Resolves),
+                };
+                if (x.Upgrade) w["upgrade"] = JsonValue.Create(true);
+                return (JsonNode)w;
             }).ToArray());
         }
 
@@ -645,6 +718,38 @@ internal static class Program
         }
 
         o["extensions"] = new JsonArray(s.Extensions.Select(x => (JsonNode)JsonValue.Create(x)).ToArray());
+        return o;
+    }
+
+    private static JsonObject UpgradeJson(UpgradeRecord u)
+    {
+        var o = new JsonObject { ["key"] = u.Key, ["file"] = u.File };
+        Put(o, "screen_name", Str(u.ScreenNameId));
+        if (u.Cost is not null)
+        {
+            var c = new JsonObject();
+            Put(c, "time_seconds", Num(u.Cost.TimeSeconds));
+            Put(c, "manpower", Num(u.Cost.Manpower));
+            Put(c, "munition", Num(u.Cost.Munition));
+            Put(c, "fuel", Num(u.Cost.Fuel));
+            if (c.Count > 0) o["cost"] = c;
+        }
+        Put(o, "action_type", Str(u.ActionType));
+        if (u.SlotItemKey is not null)
+            o["slot_item"] = RefJson(u.SlotItemRef, u.SlotItemKey,
+                _slotItemResolvedByUpgrade.TryGetValue(u.Key, out var resolves) && resolves);
+        return o;
+    }
+
+    private static JsonObject SlotItemJson(SlotItemRecord s)
+    {
+        var o = new JsonObject { ["key"] = s.Key, ["file"] = s.File };
+        Put(o, "screen_name", Str(s.ScreenNameId));
+        Put(o, "help_text", Str(s.HelpTextId));
+        Put(o, "icon", Str(s.Icon));
+        if (s.WeaponKey is not null)
+            o["weapon"] = RefJson(s.WeaponRef, s.WeaponKey,
+                _weaponResolvedBySlotItem.TryGetValue(s.Key, out var resolves) && resolves);
         return o;
     }
 
