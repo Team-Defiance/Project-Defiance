@@ -56,10 +56,13 @@ public sealed class SquadEntry
     /// </summary>
     public double? BaseHp { get; init; }
     /// <summary>
-    /// Extra effective HP the strongest health modifiers can add on top of <see cref="BaseHp"/>:
-    /// the entity's own modifier_apply_ext values plus the best upgrade and best veterancy-rank
-    /// health_maximum / received_damage modifiers, from sbps <c>max_bonus_ehp</c>. The HP sidebar
-    /// renders it as one orange bonus segment; its tooltip notes it assumes max upgrades and vet.
+    /// Extra effective HP the strongest health modifiers can add on top of the squad's effective
+    /// total: the entity's own health_maximum modifiers plus the best upgrade and best
+    /// veterancy-rank health_maximum / received_damage modifiers, from sbps <c>max_bonus_ehp</c>.
+    /// The entity's own received_damage multiplier is <b>not</b> part of the bonus — the sidebar
+    /// already divides base HP by it in its effective total, and re-adding it doubled the pool
+    /// (the IS-2 showed 1210 instead of 1100). The HP sidebar renders the bonus as one orange
+    /// bonus segment; its tooltip notes it assumes max upgrades and vet.
     /// </summary>
     public double? MaxBonusEhp { get; init; }
     /// <summary>

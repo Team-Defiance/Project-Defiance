@@ -872,27 +872,34 @@ internal static class Program
         return (health, damage);
     }
 
-    /// Extra effective HP above <paramref name="baseHp"> at maximum modifiers. Health_maximum is
-    /// applied before received_damage: additions raise the HP ceiling, multiplications scale it;
+    /// Extra effective HP above the entity's frontend effective total (hitpoints ÷ its own
+    /// received_damage multiplier) at maximum modifiers. Health_maximum is applied before
+    /// received_damage: additions raise the HP ceiling, multiplications scale it;
     /// received_damage multiplications scale incoming damage (effective HP = maxHp ÷ multiplier),
-    /// additions scale it by 1 + value. Returns 0 when the best configuration is not an upgrade.
+    /// additions scale it by 1 + value. The entity's own received_damage multiplier is excluded
+    /// from the bonus — the frontend already divides the base HP by it, so counting it in the
+    /// bonus too (base/damage − base) would double it (the IS-2 bug: 990/0.9=1100 shown as 1210).
+    /// Returns 0 when the best configuration is not an upgrade.
     private static double MaxBonusEhp(double baseHp, IReadOnlyList<HealthModifier> defaults,
         (HealthModifier? Health, HealthModifier? Damage) upgrade, (HealthModifier? Health, HealthModifier? Damage) veterancy)
     {
         var healthMods = defaults.Where(m => m.Kind == "health_maximum").ToList();
-        var damageMods = defaults.Where(m => m.Kind == "received_damage").ToList();
         if (upgrade.Health is not null) healthMods.Add(upgrade.Health);
         if (veterancy.Health is not null) healthMods.Add(veterancy.Health);
-        if (upgrade.Damage is not null) damageMods.Add(upgrade.Damage);
-        if (veterancy.Damage is not null) damageMods.Add(veterancy.Damage);
 
-        double maxHp = baseHp, damageMultiplier = 1.0;
+        double defaultDamageMultiplier = 1.0, damageMultiplier = 1.0;
+        foreach (var m in defaults.Where(m => m.Kind == "received_damage"))
+            defaultDamageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
+        damageMultiplier = defaultDamageMultiplier;
+        foreach (var m in new[] { upgrade.Damage, veterancy.Damage })
+            if (m is not null)
+                damageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
+
+        double maxHp = baseHp;
         foreach (var m in healthMods)
             maxHp = m.UsageType == "multiplication" ? maxHp * m.Value : maxHp + m.Value;
-        foreach (var m in damageMods)
-            damageMultiplier *= m.UsageType == "multiplication" ? m.Value : 1.0 + m.Value;
-        if (damageMultiplier <= 0) return 0;
-        var bonus = maxHp / damageMultiplier - baseHp;
+        if (damageMultiplier <= 0 || defaultDamageMultiplier <= 0) return 0;
+        var bonus = maxHp / damageMultiplier - baseHp / defaultDamageMultiplier;
         return bonus > 0 ? bonus : 0;
     }
 
