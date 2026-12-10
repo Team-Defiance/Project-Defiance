@@ -228,6 +228,34 @@ footer {
   color: var(--accent);
 }
 
+/* Weapon-card source cues (Weapons tab). Conservative: the card keeps its dark background;
+   a coloured border-left plus a faint inset left-edge glow marks the source. weapon-card-base
+   = transparent border-left, the card as it always looked. The classes sit on the outer
+   .accordion-item wrapper, never on .accordion-button. No --bg-card variable exists; the
+   accordion uses #1f1f1f, so cards pin to that. */
+.weapon-card-base {
+  background-color: #1f1f1f !important;
+  border-left: 3px solid transparent;
+}
+/* Blue for Upgrades */
+.weapon-card-upgrade {
+  background-color: #1f1f1f !important;
+  border-left: 3px solid #4aa3ff !important;
+  box-shadow: inset 10px 0 15px -10px rgba(74, 163, 255, 0.3);
+}
+/* Yellow/Orange for Veterancy */
+.weapon-card-vet {
+  background-color: #1f1f1f !important;
+  border-left: 3px solid #ffd24a !important;
+  box-shadow: inset 10px 0 15px -10px rgba(255, 210, 74, 0.3);
+}
+/* Red for Dynamic/Quirk */
+.weapon-card-dynamic {
+  background-color: #1f1f1f !important;
+  border-left: 3px solid #ff4a4a !important;
+  box-shadow: inset 10px 0 15px -10px rgba(255, 74, 74, 0.3);
+}
+
 /* ---------------------------------------------------------------------------
    Page classes — no anchor equivalent; used by index.html, units.html
    and unit.html (chart classes included).

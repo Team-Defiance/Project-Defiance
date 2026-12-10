@@ -4,14 +4,21 @@
 @inject DataStore Data
 
 <div class="accordion">
-    @foreach (var weaponKey in WeaponList(Squad))
+    @foreach (var (weaponKey, source) in WeaponList(Squad))
     {
         var found = Data.Weapons.TryGetValue(weaponKey, out WeaponEntry? weapon);
-        var v = found && weapon is not null ? _builder.Build(weapon, maxR => TargetFor(weaponKey, maxR)) : null;
+        var v = found && weapon is not null ? _builder.Build(weapon, maxR => TargetFor(weaponKey, maxR), source) : null;
         var open = _openWeapon == weaponKey;
+        var sourceClass = source switch
+        {
+            "upgrade" => "weapon-card-upgrade",
+            "veterancy" => "weapon-card-vet",
+            "dynamic" => "weapon-card-dynamic",
+            _ => "weapon-card-base",
+        };
         Data.Manual.TryGetValue(weaponKey, out JsonElement manualWeapon);
         var weaponImage = Format.JsonStr(manualWeapon, "image");
-        <div class="accordion-item">
+        <div class="accordion-item @sourceClass">
             <h2 class="accordion-header">
                 <button class="accordion-button @(open ? "" : "collapsed")" type="button" @onclick="() => Toggle(weaponKey)">
                     @if (!string.IsNullOrEmpty(weaponImage))
@@ -208,25 +215,26 @@
     }
 
     /// <summary>
-    /// Every weapon the squad can carry, however it was granted — the tab does not distinguish
-    /// the source. From sbps.json: loadout hardpoint weapons, plus the weapons its entities'
-    /// upgrade_ext grants and the slot_item_add weapons its own action lists grant (e.g. the
-    /// Panzer IV K's KwK 40 and pintle MG42, the Brandenburger's ZB26, the Sturm Offizier's
-    /// veterancy MG42). Then the weapons granted by the squad's own squad_upgrade_ext upgrades:
-    /// upgrade key → upgrades.json slot_items block → slot_items.json weapon block, every slot
-    /// item (the partisans' smg_package adds PPSh-41, MP-40 and Sten together).
-    /// Keys are deduplicated — two upgrade tiers granting the same weapon (e.g. the rifleman
-    /// M1918 1st and 2nd upgrades both point at m1918_generic_item_defiance) render once, and
-    /// a weapon already carried by the loadout is not listed again. Upgrade chains whose slot
-    /// item or weapon is not exported are skipped silently; the anomaly log carries those refs.
+    /// Every weapon the squad can carry, with its source (sbps provenance: base | upgrade |
+    /// veterancy | dynamic). From sbps.json: loadout hardpoint weapons, plus the weapons its
+    /// entities' upgrade_ext grants and the slot_item_add weapons its own action lists grant
+    /// (e.g. the Panzer IV K's KwK 40 and pintle MG42, the Brandenburger's ZB26, the Sturm
+    /// Offizier's veterancy MG42). Then the weapons granted by the squad's own squad_upgrade_ext
+    /// upgrades: upgrade key → upgrades.json slot_items block → slot_items.json weapon block,
+    /// every slot item (the partisans' smg_package adds PPSh-41, MP-40 and Sten together); those
+    /// are labelled "upgrade". Keys are deduplicated — two upgrade tiers granting the same weapon
+    /// (e.g. the rifleman M1918 1st and 2nd upgrades both point at m1918_generic_item_defiance)
+    /// render once, and a weapon already carried by the loadout is not listed again. Upgrade
+    /// chains whose slot item or weapon is not exported are skipped silently; the anomaly log
+    /// carries those refs.
     /// </summary>
-    private List<string> WeaponList(SquadEntry squad)
+    private List<(string Key, string Source)> WeaponList(SquadEntry squad)
     {
         var items = squad.Weapons
             .Where(w => w.Key is not null && DataStore.IsVisible(w.Key!))
-            .Select(w => w.Key!)
+            .Select(w => (Key: w.Key!, Source: w.Source))
             .ToList();
-        var seen = new HashSet<string>(items, StringComparer.Ordinal);
+        var seen = new HashSet<string>(items.Select(w => w.Key), StringComparer.Ordinal);
         foreach (var upgradeKey in squad.UpgradeKeys)
         {
             if (!Data.Upgrades.TryGetValue(upgradeKey, out JsonElement upgrade)
@@ -241,11 +249,24 @@
                 var weaponKey = Format.JsonStr(weaponRef, "key");
                 if (string.IsNullOrEmpty(weaponKey) || !seen.Add(weaponKey!) || !DataStore.IsVisible(weaponKey!))
                     continue;
-                items.Add(weaponKey!);
+                items.Add((weaponKey!, "upgrade"));
             }
         }
-        return items;
+        return items
+            .OrderBy(w => GetSourcePriority(w.Source))
+            .ThenBy(w => w.Key, StringComparer.Ordinal)
+            .ToList();
     }
+
+    // Render order for the Weapons tab: default first, then dynamic, upgrade, veterancy.
+    static int GetSourcePriority(string source) => source switch
+    {
+        "base" => 0,
+        "dynamic" => 1,
+        "upgrade" => 2,
+        "veterancy" => 3,
+        _ => 4,
+    };
 
     private double TargetFor(string weaponKey, double fallback) =>
         _dist.TryGetValue(weaponKey, out double v) ? v : fallback;

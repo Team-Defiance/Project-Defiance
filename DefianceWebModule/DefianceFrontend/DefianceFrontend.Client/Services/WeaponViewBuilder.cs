@@ -38,6 +38,10 @@ public sealed class WeaponView
     public double MinR, MaxR, Dist, ConeFrom, ConeTo, TraverseFrom, TraverseTo, AngleDeg, ScatterRatio, ScatterMax, ScatterOffset, AoeM;
     public double FowAngleMult = 1, FowDistMult = 1;
     public string VizLabel = "";
+    /// <summary>Where the squad gets this weapon: base | upgrade | veterancy | dynamic. Drives the
+    /// weapon card's corner-gradient tint in the Weapons tab (sbps <c>source</c>, or "upgrade" for
+    /// weapons added through the squad's squad_upgrade_ext chain).</summary>
+    public string Source = "base";
     public string Kind = "none"; // nodata | zero | curve | ballistic | error
     public string Points = "", MaxY = "—", MaxD = "—", Dn = "0", Dm = "0", Df = "0";
     public List<(string X, string? Label)> XTicks = [];   // every 5 m; label only every Nth
@@ -56,9 +60,12 @@ public sealed class WeaponViewBuilder
 
     /// <param name="targetFor">Resolves the scatter diagram's target distance, given the weapon's
     /// maximum range as the fallback.</param>
-    public WeaponView Build(WeaponEntry w, Func<double, double> targetFor)
+    /// <param name="source">Provenance of the weapon in this squad (base | upgrade | veterancy |
+    /// dynamic), taken from the sbps weapon row or the squad upgrade chain.</param>
+    public WeaponView Build(WeaponEntry w, Func<double, double> targetFor, string source = "base")
     {
         var v = new WeaponView();
+        v.Source = source;
         v.Description = w.Description ?? "";
         if (w.DotInfo is JsonElement dot && dot.ValueKind == JsonValueKind.Object)
         {

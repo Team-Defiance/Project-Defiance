@@ -230,9 +230,12 @@ public sealed class BlueprintReader
         var upgrades = UpgradeKeys(Field(Extension(root, "squad_upgrade_ext", rel), "upgrades"));
         // Weapons granted straight to the squad by action\slot_item_add: the squad_action_apply_ext
         // lists, plus the rank action lists of squad_veterancy_ext (a vet-level MG42 is granted
-        // this way). Requirements are not parsed — see ExtractSlotItemsFromActions.
-        var actionSlotItems = new List<string>(ExtractSlotItemsFromActions(Extension(root, "squad_action_apply_ext", rel)));
-        foreach (var slotItemKey in ExtractSlotItemsFromActions(vetExt))
+        // this way). Requirements are not parsed — see ExtractSlotItemsFromActions. The vet-rank
+        // keys are kept separately so the exporter can label their weapons as veterancy grants.
+        var applySlotItems = ExtractSlotItemsFromActions(Extension(root, "squad_action_apply_ext", rel)).ToList();
+        var vetSlotItems = ExtractSlotItemsFromActions(vetExt).ToList();
+        var actionSlotItems = new List<string>(applySlotItems);
+        foreach (var slotItemKey in vetSlotItems)
             if (!actionSlotItems.Contains(slotItemKey)) actionSlotItems.Add(slotItemKey);
         // Entities the squad adds to itself with action\add_to_squad_loadout_action (a medic, a
         // squad leader, ...), from squad_action_apply_ext and the rank action lists of
@@ -274,6 +277,7 @@ public sealed class BlueprintReader
             UpgradeRefs = requirements.SelectMany(r => r.Refs).Where(r => r.StartsWith("upgrade\\", StringComparison.Ordinal)).ToList(),
             Upgrades = upgrades,
             ActionSlotItemRefs = actionSlotItems,
+            VeterancySlotItemRefs = vetSlotItems,
             ActionLoadoutRefs = actionLoadoutUnits,
             ConstructionGroups = constructionGroups,
             TeamWeaponExtension = Extension(root, "squad_team_weapon_ext", rel) is not null,
