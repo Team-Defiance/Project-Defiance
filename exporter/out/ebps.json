@@ -7224,8 +7224,8 @@
         },
         {
           "ui_position": 12,
-          "squad_ref": "sbps\\races\\german\\vehicles\\halftrack_squad\\sdkfz_251_halftrack_squad_mp",
-          "squad_key": "sdkfz_251_halftrack_squad_mp"
+          "squad_ref": "sbps\\races\\german\\vehicles\\halftrack_squad\\sdkfz_251_halftrack_squad_defiance",
+          "squad_key": "sdkfz_251_halftrack_squad_defiance"
         },
         {
           "ui_position": 13,
@@ -8768,6 +8768,125 @@
       "camouflage_ext"
     ],
     "team_weapon_user_ext": true
+  },
+  {
+    "key": "halftrack_sdkfz_251_defiance",
+    "file": "ebps/races/german/vehicles/halftrack_sdkfz_251/halftrack_sdkfz_251_defiance.xml",
+    "locstring_id": "11038252",
+    "help_text_id": "11038250",
+    "pbgid": 1073742543,
+    "race": "german",
+    "precise_size": -1,
+    "stats": {
+      "hitpoints": 280,
+      "armor": 16,
+      "rear_armor": 10,
+      "camo_detection_radius": 10,
+      "target_size": 18,
+      "sight": 42,
+      "speed_max": 7.2,
+      "acceleration": 2.1,
+      "rotation_rate_stand": 870,
+      "personnel_pop": 5,
+      "vehicle_pop": 0,
+      "medic_pop": 0,
+      "unit_types": [
+        "vehicle",
+        "vehicle_self_propelled",
+        "halftrack",
+        "tank_awareness_ally",
+        "light_vehicle",
+        "german_vehicles",
+        "251_halftrack",
+        "top_gunner",
+        "salvageable_object"
+      ]
+    },
+    "cost": {
+      "time_seconds": 30,
+      "manpower": 200,
+      "munitions": 0,
+      "fuel": 30
+    },
+    "hardpoints": [
+      {
+        "slot": 1,
+        "parent_hardpoint": -1,
+        "weapons": [
+          {
+            "ref": "weapon\\axis\\flame_throwers\\halftrack_flammenwerfer_fake_mp",
+            "key": "halftrack_flammenwerfer_fake_mp",
+            "type": "default"
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "parent_hardpoint": -1,
+        "weapons": [
+          {
+            "ref": "weapon\\axis\\small_arms\\machine_gun\\light_machine_gun\\mg42_251_defiance",
+            "key": "mg42_251_defiance",
+            "type": "default"
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "parent_hardpoint": -1,
+        "weapons": [
+          {
+            "ref": "weapon\\axis\\small_arms\\machine_gun\\light_machine_gun\\mg42_251_defiance_rear",
+            "key": "mg42_251_defiance_rear",
+            "type": "default"
+          }
+        ]
+      },
+      {
+        "slot": 4,
+        "parent_hardpoint": -1
+      },
+      {
+        "slot": 5,
+        "parent_hardpoint": -1,
+        "weapons": [
+          {
+            "ref": "weapon\\axis\\small_arms\\machine_gun\\light_machine_gun\\halftrack_250_dummy",
+            "key": "halftrack_250_dummy",
+            "type": "default"
+          }
+        ]
+      }
+    ],
+    "extensions": [
+      "entity_blueprint_ext",
+      "sim_entity_ext",
+      "ability_ext",
+      "action_apply_ext",
+      "cost_ext",
+      "health_ext",
+      "hit_object_ext",
+      "line_of_sight_ext",
+      "modifier_ext",
+      "population_ext",
+      "sight_ext",
+      "type_ext",
+      "ui_ext",
+      "attention_gen_ext",
+      "combat_ext",
+      "cover_ext",
+      "modifier_apply_ext",
+      "camouflage_ext",
+      "crew_ext",
+      "crush_ext",
+      "hold_ext",
+      "marker_ext",
+      "moving_ext",
+      "spawner_ext",
+      "obj_cover_ext",
+      "recrewable_ext",
+      "upgrade_ext"
+    ]
   },
   {
     "key": "halftrack_sdkfz_251_mp",
@@ -24059,7 +24178,7 @@
     "race": "british",
     "precise_size": -1,
     "stats": {
-      "hitpoints": 600,
+      "hitpoints": 500,
       "armor": 0,
       "rear_armor": 0,
       "camo_detection_radius": 0,
@@ -24072,7 +24191,7 @@
       ]
     },
     "cost": {
-      "time_seconds": 90,
+      "time_seconds": 80,
       "manpower": 0,
       "munitions": 0,
       "fuel": 0
@@ -24134,7 +24253,7 @@
     "race": "german",
     "precise_size": -1,
     "stats": {
-      "hitpoints": 600,
+      "hitpoints": 500,
       "armor": 0,
       "rear_armor": 0,
       "camo_detection_radius": 0,
@@ -24147,7 +24266,7 @@
       ]
     },
     "cost": {
-      "time_seconds": 90,
+      "time_seconds": 80,
       "manpower": 0,
       "munitions": 0,
       "fuel": 0

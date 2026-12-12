@@ -83,10 +83,10 @@ public sealed class SquadEntry
     /// The squad's weapons: loadout hardpoint weapons first, then the weapons its entities'
     /// upgrade_ext grants (add_weapon / change_weapon / slot_item_add) and the slot_item_add
     /// weapons from the squad's own action lists. Resolves is false when the weapon key is not
-    /// in weapon.json; the sbps `"upgrade"` provenance flag is not read — the Weapons tab shows
-    /// every weapon the squad can carry, whatever granted it.
+    /// in weapon.json. <c>Source</c> is the sbps provenance string — base | upgrade | veterancy |
+    /// dynamic — used to tint the weapon card corner in the Weapons tab.
     /// </summary>
-    public IReadOnlyList<(string? Key, bool Resolves)> Weapons { get; init; } = [];
+    public IReadOnlyList<(string? Key, bool Resolves, string Source)> Weapons { get; init; } = [];
     /// <summary>Upgrade keys from squad_upgrade_ext/upgrades, in file order.</summary>
     public IReadOnlyList<string> UpgradeKeys { get; init; } = [];
     public JsonElement Raw { get; init; }
@@ -545,12 +545,12 @@ public sealed class DataStore
         return path.EndsWith(".xml", StringComparison.Ordinal) ? path[..^4] : path;
     }
 
-    private static IReadOnlyList<(string? Key, bool Resolves)> WeaponRefs(JsonElement raw)
+    private static IReadOnlyList<(string? Key, bool Resolves, string Source)> WeaponRefs(JsonElement raw)
     {
-        var list = new List<(string?, bool)>();
+        var list = new List<(string?, bool, string)>();
         if (!raw.TryGetProperty("weapons", out JsonElement v) || v.ValueKind != JsonValueKind.Array) return list;
         foreach (var row in v.EnumerateArray())
-            list.Add((Str(row, "key"), Bool(row, "resolves")));
+            list.Add((Str(row, "key"), Bool(row, "resolves"), Str(row, "source") ?? "base"));
         return list;
     }
 

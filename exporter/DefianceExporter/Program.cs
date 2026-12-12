@@ -24,7 +24,11 @@ internal static class Program
 
     private sealed record Anomaly(string Level, string Root, string File, string Field, string Detail);
 
-    private sealed record WeaponJoin(string Key, bool Resolves, bool Upgrade);
+    /// Provenance of a squad weapon row: "base" (loadout hardpoint), "upgrade" (entity
+    /// upgrade_ext grant), "veterancy" (slot_item_add from a squad_veterancy_ext rank action),
+    /// "dynamic" (weapon of an add_to_squad_loadout_action entity or a squad_action_apply_ext
+    /// slot item). The frontend tints the weapon card corner by source.
+    private sealed record WeaponJoin(string Key, bool Resolves, string Source);
 
     /// Squad key → joined weapon list, built after the read pass.
     private static Dictionary<string, IReadOnlyList<WeaponJoin>> _weaponsBySquad = new(StringComparer.Ordinal);
@@ -163,7 +167,7 @@ internal static class Program
                         if (!resolves)
                             anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "squad_loadout_ext/unit_list",
                             $"weapon key '{weapon.Key}' (hardpoint of entity '{entityKey}') is not exported"));
-                        list.Add(new WeaponJoin(weapon.Key, resolves, false));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, "base"));
                     }
                 // Weapons the entity's own upgrade_ext grants (add_weapon / change_weapon, and the
                 // weapon carried by a slot_item_add's slot item). A weapon the loadout already
@@ -175,7 +179,7 @@ internal static class Program
                     if (!resolves)
                         anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "upgrade_ext/standard_upgrades",
                             $"upgrade weapon key '{upgradeWeaponKey}' (upgrade of entity '{entityKey}') is not exported"));
-                    list.Add(new WeaponJoin(upgradeWeaponKey, resolves, true));
+                    list.Add(new WeaponJoin(upgradeWeaponKey, resolves, "upgrade"));
                 }
             }
             // Entities the squad adds to itself with action\add_to_squad_loadout_action (the captain's
@@ -202,14 +206,15 @@ internal static class Program
                         if (!resolves)
                             anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/add_to_squad_loadout_action",
                             $"weapon key '{weapon.Key}' (hardpoint of added entity '{entityKey}') is not exported"));
-                        list.Add(new WeaponJoin(weapon.Key, resolves, true));
+                        list.Add(new WeaponJoin(weapon.Key, resolves, "dynamic"));
                     }
             }
             // Slot items the squad applies to itself (squad_action_apply_ext plus veterancy rank
             // actions — e.g. the Brandenburger's ZB26, the Sturm Offizier's vet-level MG42). The
             // requirements behind those actions are not modelled, so the weapon is listed like an
             // upgrade weapon; one the loadout or an entity upgrade already carries is not listed
-            // twice.
+            // twice. Rank-action grants are labelled "veterancy", apply-ext grants "dynamic".
+            var vetGranted = new HashSet<string>(s.VeterancySlotItemRefs, StringComparer.Ordinal);
             foreach (var slotItemKey in s.ActionSlotItemRefs)
             {
                 if (!slotItemByKey.TryGetValue(slotItemKey, out var granted))
@@ -232,7 +237,7 @@ internal static class Program
                 if (!resolves)
                     anomalies.Add(new Anomaly("UNRESOLVED", "sbps", s.File, "actions/slot_item_add",
                         $"weapon key '{grantedWeaponKey}' (slot item '{slotItemKey}' of squad '{s.Key}') is not exported"));
-                list.Add(new WeaponJoin(grantedWeaponKey, resolves, true));
+                list.Add(new WeaponJoin(grantedWeaponKey, resolves, vetGranted.Contains(slotItemKey) ? "veterancy" : "dynamic"));
             }
             _weaponsBySquad[s.Key] = list.OrderBy(x => x.Key, StringComparer.Ordinal).ToList();
         }
@@ -813,7 +818,8 @@ internal static class Program
                     ["key"] = JsonValue.Create(x.Key),
                     ["resolves"] = JsonValue.Create(x.Resolves),
                 };
-                if (x.Upgrade) w["upgrade"] = JsonValue.Create(true);
+                if (x.Source != "base") w["upgrade"] = JsonValue.Create(true);
+                w["source"] = JsonValue.Create(x.Source);
                 return (JsonNode)w;
             }).ToArray());
         }
