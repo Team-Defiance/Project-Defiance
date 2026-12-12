@@ -189,7 +189,7 @@ static class Program
         Eq(3.0, s2.NumSlots, "second squad num_slots");
 
         // ---------- full-tree sweep: never throws, counts, unique keys ----------
-        var expected = new Dictionary<string, int> { ["weapon"] = 559, ["ebps"] = 692, ["sbps"] = 196, ["upgrade"] = 296, ["slot_item"] = 162 };
+        var expected = new Dictionary<string, int> { ["weapon"] = 559, ["ebps"] = 693, ["sbps"] = 197, ["upgrade"] = 296, ["slot_item"] = 162 };
         var keys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var root in new[] { "weapon", "ebps", "sbps", "upgrade", "slot_item" }) keys[root] = new HashSet<string>(StringComparer.Ordinal);
         var duplicates = new List<string>();

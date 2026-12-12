@@ -316,6 +316,7 @@ public sealed record SquadRecord
     public required IReadOnlyList<string> UpgradeRefs { get; init; } // requirement refs under upgrade\
     public required IReadOnlyList<string> Upgrades { get; init; }    // squad_upgrade_ext/upgrades keys, file order
     public required IReadOnlyList<string> ActionSlotItemRefs { get; init; } // slot_item_add keys applied to the squad by its own action lists, file order, deduplicated
+    public required IReadOnlyList<string> VeterancySlotItemRefs { get; init; } // subset granted by squad_veterancy_ext rank actions (vet-level weapons, e.g. the Sturm Offizier MG42)
     public required IReadOnlyList<DynamicLoadout> ActionLoadoutRefs { get; init; } // add_to_squad_loadout_action entities from squad_action_apply_ext + squad_veterancy_ext rank actions, file order, same entity summed
     public required IReadOnlyList<ConstructionGroup> ConstructionGroups { get; init; } // squad_engineer_ext/construction_groups
     public required bool TeamWeaponExtension { get; init; }  // squad_team_weapon_ext present, no inline fields
