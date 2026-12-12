@@ -15375,6 +15375,129 @@
     ]
   },
   {
+    "key": "sdkfz_251_halftrack_squad_defiance",
+    "file": "sbps/races/german/vehicles/halftrack_squad/sdkfz_251_halftrack_squad_defiance.xml",
+    "faction": "german",
+    "pbgid": 1073742044,
+    "screen_name": "79",
+    "capture_rate_multiplier": 0,
+    "revert_rate_multiplier": 4,
+    "num_slots": 6,
+    "default_stance_name": "stance_attack",
+    "race_data": [
+      {
+        "ext_key": "racebps\\german",
+        "screen_name_id": "79"
+      },
+      {
+        "ext_key": "racebps\\soviet",
+        "screen_name_id": "11007036"
+      },
+      {
+        "ext_key": "racebps\\west_german",
+        "screen_name_id": "11007036"
+      },
+      {
+        "ext_key": "racebps\\aef",
+        "screen_name_id": "11007036"
+      },
+      {
+        "ext_key": "racebps\\british",
+        "screen_name_id": "11007036"
+      },
+      {
+        "ext_key": "",
+        "screen_name_id": "11007036"
+      }
+    ],
+    "loadout": [
+      {
+        "type_ref": "ebps\\races\\german\\vehicles\\halftrack_sdkfz_251\\halftrack_sdkfz_251_defiance",
+        "num": 1
+      }
+    ],
+    "squad_type": [
+      "251_halftrack",
+      "light_vehicle",
+      "vehicle"
+    ],
+    "upgrades": [
+      "spotting_scopes_defiance"
+    ],
+    "base_hp": 280,
+    "max_bonus_ehp": 0,
+    "weapons": [
+      {
+        "key": "halftrack_250_dummy",
+        "resolves": false,
+        "source": "base"
+      },
+      {
+        "key": "halftrack_flammenwerfer_fake_mp",
+        "resolves": false,
+        "source": "base"
+      },
+      {
+        "key": "mg42_251_defiance",
+        "resolves": true,
+        "source": "base"
+      },
+      {
+        "key": "mg42_251_defiance_rear",
+        "resolves": true,
+        "source": "base"
+      }
+    ],
+    "veterancy": {
+      "levels": [
+        {
+          "level": 1,
+          "xp": 540,
+          "description": ""
+        },
+        {
+          "level": 2,
+          "xp": 1080,
+          "description": ""
+        },
+        {
+          "level": 3,
+          "xp": 2160,
+          "description": ""
+        },
+        {
+          "level": 4,
+          "xp": 3240,
+          "description": ""
+        },
+        {
+          "level": 5,
+          "xp": 4320,
+          "description": ""
+        }
+      ]
+    },
+    "extensions": [
+      "squad_blueprint_ext",
+      "squad_ui_ext",
+      "squad_combat_stance_ext",
+      "squad_formation_ext",
+      "squad_item_slot_ext",
+      "squad_loadout_ext",
+      "squad_modifier_ext",
+      "squad_requirement_ext",
+      "squad_upgrade_apply_ext",
+      "squad_upgrade_ext",
+      "squad_action_apply_ext",
+      "squad_combat_behaviour_ext",
+      "squad_ability_ext",
+      "squad_veterancy_ext",
+      "squad_retreat_ext",
+      "squad_type_ext",
+      "squad_capture_strategic_point_ext"
+    ]
+  },
+  {
     "key": "sdkfz_251_halftrack_squad_mp",
     "file": "sbps/races/german/vehicles/halftrack_squad/sdkfz_251_halftrack_squad_mp.xml",
     "faction": "german",
