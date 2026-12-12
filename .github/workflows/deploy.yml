@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-          workloads: wasm
+          workloads: wasm-tools
 
       - name: Exporter data gate
         run: dotnet run --project exporter/CoH2.Data.Tests -c Release -- "${{ github.workspace }}"
