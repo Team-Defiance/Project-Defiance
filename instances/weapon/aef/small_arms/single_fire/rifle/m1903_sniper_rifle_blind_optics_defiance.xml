@@ -546,7 +546,7 @@
 		<group name="reload">
 			<group name="duration">
 				<float name="max" value="4.5" />
-				<float name="min" value="4" />
+				<float name="min" value="4.5" />
 			</group>
 			<group name="duration_multiplier">
 				<float name="far" value="1" />
@@ -554,8 +554,8 @@
 				<float name="mid" value="1" />
 			</group>
 			<group name="frequency">
-				<float name="max" value="9" />
-				<float name="min" value="9" />
+				<float name="max" value="4" />
+				<float name="min" value="4" />
 			</group>
 			<list name="on_reload_actions">
 			</list>

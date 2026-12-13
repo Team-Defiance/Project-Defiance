@@ -224,7 +224,7 @@
 			<float name="explosion_time" value="0" />
 			<group name="terrain_hit">
 				<float name="chance_splat_only" value="0" />
-				<enum name="cover_type" value="tp_negative" />
+				<enum name="cover_type" value="tp_light" />
 				<group name="deformation">
 					<string name="deform_decal_file" value="mortar_crater" />
 					<bool name="limited" value="True" />
@@ -446,9 +446,6 @@
 			<bool name="ui_can_scuttle" value="False" />
 			<instance_reference name="wreck_entity" value="" />
 			<list name="death_actions">
-				<template_reference name="action" value="action\detonate">
-					<uniqueid name="id" value="1073796899" />
-				</template_reference>
 			</list>
 			<float name="armor" value="5" />
 			<float name="rear_armor" value="0" />
